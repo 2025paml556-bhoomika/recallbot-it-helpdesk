@@ -18,6 +18,9 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 KB_DIR = DATA / "kb"
 
+# The four ablation configs. Kept here, not imported, so this script has no
+# dependency on the rest of src/. tests/test_run.py checks the two agree.
+ABLATION_CONFIGS = ("no_rag", "hybrid", "hybrid_sem", "hybrid_mem")
 REQUIRED_CATEGORIES = ("R", "U", "F", "E", "K", "N", "S")
 KB_SUBTYPES = ("code", "paraphrase", "versioned")
 
@@ -83,6 +86,13 @@ def validate_conversation(failures: list[str]) -> None:
 
     kb_sessions = {t["session"] for t in turns if "kb_question" in t["tags"]}
     check(kb_sessions == {"A", "B"}, "knowledge-base questions appear in both sessions", failures)
+
+    wrong = [
+        turn["turn"]
+        for turn in turns
+        if set(turn.get("expect") or {}) != set(ABLATION_CONFIGS)
+    ]
+    check(not wrong, f"every turn has one expect block per config {ABLATION_CONFIGS} (bad turns: {wrong})", failures)
 
 
 def validate_questions(failures: list[str]) -> None:

@@ -5,6 +5,8 @@ reply, builds one `actual` dict, and returns the list of fields that differ.
 A turn with no `expect` block has nothing to compare and passes.
 
 How the contract is read:
+  - `expect` on a turn holds one block per ablation config (no_rag, hybrid,
+    hybrid_sem, hybrid_mem). Only the block for the running config is used.
   - a list means any one of the values is acceptable
         (intent, tool, citation); inside reply_contains an inner list is
         any-of and each outer item is required
@@ -95,10 +97,33 @@ def compare(expect: dict, actual: dict) -> list[dict]:
     return misses
 
 
+def expect_for(turn: dict, config: str | None) -> dict:
+    """The expectation a turn holds for one ablation config.
+
+    Every config has its own block. There is no shared block and no
+    fallback: a config reads different memory, so it earns a different
+    answer. A turn with no `expect` at all has nothing to compare. A turn
+    with an `expect` that lacks this config is a mistake in the data, and
+    it is raised, not skipped.
+    """
+    blocks = turn.get("expect")
+    if not blocks:
+        return {}
+    if config not in blocks:
+        raise KeyError(
+            f"turn {turn.get('turn')} has no expect block for config {config!r}; "
+            f"it has {sorted(blocks)}"
+        )
+    return blocks[config]
+
+
 def check_turn(turn: dict, session, decision: dict, reply: str) -> dict:
-    """The record stored on the transcript for one turn."""
+    """The record stored on the transcript for one turn.
+
+    The block compared is the one for the config the session runs under.
+    """
     actual = capture(session, decision, reply)
-    expect = turn.get("expect") or {}
+    expect = expect_for(turn, session.config)
     misses = compare(expect, actual)
     return {"expect": expect, "actual": actual, "misses": misses, "passed": not misses}
 
