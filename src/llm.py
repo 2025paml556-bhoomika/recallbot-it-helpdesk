@@ -1,8 +1,7 @@
 """One wrapper for chat calls.
 
-Calls go to the LLM gateway, which has the OpenAI chat completions API.
-Tokens are taken from the response usage field (prompt_tokens and
-completion_tokens), which are the API's own token counts, not a local estimate.
+Tokens are taken from Ollama's usage-style counts (prompt_eval_count and
+eval_count), which are the API's own token counts, not a local estimate.
 A call that fails raises and writes nothing to the log.
 """
 
@@ -13,10 +12,10 @@ from typing import Any
 
 import requests
 
-from src.config import CHAT_MODEL, GATEWAY_API_KEY, GATEWAY_URL
+from src.config import CHAT_MODEL, OLLAMA_HOST
 from src.logger import log_call
 
-_CHAT_URL = f"{GATEWAY_URL.rstrip('/')}/v1/chat/completions"
+_CHAT_URL = f"{OLLAMA_HOST.rstrip('/')}/api/chat"
 
 
 class LLMError(RuntimeError):
@@ -100,24 +99,20 @@ def chat(
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
 
-    payload: dict[str, Any] = {
+    options: dict[str, Any] = {"temperature": temperature}
+    if top_p is not None:
+        options["top_p"] = top_p
+
+    payload = {
         "model": model_name,
         "messages": messages,
         "stream": False,
-        "temperature": temperature,
+        "options": options,
     }
-    # The gateway rejects a call that sets both temperature and top_p for
-    # Claude models, so top_p is not sent. temperature is the one that is kept.
-    # The log records the top_p that was sent, which is None.
-    top_p = None
-
-    if not GATEWAY_API_KEY:
-        raise LLMError("LLM_GW_API_KEY is not set. Add it to .env or the environment.")
-    headers = {"Authorization": f"Bearer {GATEWAY_API_KEY}"}
 
     start = time.time()
     try:
-        response = requests.post(_CHAT_URL, json=payload, headers=headers, timeout=timeout)
+        response = requests.post(_CHAT_URL, json=payload, timeout=timeout)
     except requests.RequestException as exc:
         raise LLMError(f"Chat call to {model_name} failed before a response: {exc}") from exc
 
@@ -129,12 +124,12 @@ def chat(
 
     try:
         body = response.json()
-        reply = body["choices"][0]["message"]["content"]
-        # The gateway reports token counts in the usage field.
-        # Do not recount them with a tokenizer.
-        input_tokens = int(body["usage"]["prompt_tokens"])
-        output_tokens = int(body["usage"]["completion_tokens"])
-    except (KeyError, IndexError, TypeError, ValueError, requests.JSONDecodeError) as exc:
+        reply = body["message"]["content"]
+        # Ollama reports token counts in the response, equivalent to an
+        # OpenAI-style usage field. Do not recount them with a tokenizer.
+        input_tokens = int(body["prompt_eval_count"])
+        output_tokens = int(body["eval_count"])
+    except (KeyError, TypeError, ValueError, requests.JSONDecodeError) as exc:
         raise LLMError(
             f"Chat call to {model_name} returned a response with no usage counts"
         ) from exc
@@ -158,8 +153,8 @@ def chat(
             "temperature": temperature,
             "top_p": top_p,
             "usage": {
-                "prompt_tokens": input_tokens,
-                "completion_tokens": output_tokens,
+                "prompt_eval_count": input_tokens,
+                "eval_count": output_tokens,
             },
         },
     )
