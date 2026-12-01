@@ -16,21 +16,40 @@ ROOT = Path(__file__).resolve().parent.parent
 K_TURNS = 4
 CONTEXT_WINDOW = 4096
 
-# Chat model. Ollama serves it locally; the Hugging Face id is the matching
-# tokenizer used when an API response has no usage field.
+def _load_dotenv(path: Path) -> None:
+    """Copy KEY=VALUE lines from a .env file into os.environ.
+
+    A variable that is already set in the environment is not replaced.
+    """
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.removeprefix("export ").strip()
+        value = value.strip().strip('"').strip("'")
+        if key:
+            os.environ.setdefault(key, value)
+
+
+_load_dotenv(ROOT / ".env")
+
+# Chat model. The LLM gateway serves it through the OpenAI chat API.
+# To use another gateway model, set RECALLBOT_CHAT_MODEL, for example
+# RECALLBOT_CHAT_MODEL=anthropic/claude-sonnet-4-6. The logs record the model
+# used, so runs made with different models are not mixed up.
 #
-# The default is qwen3:4b-instruct, the non-thinking build. Plain qwen3:4b is
-# the thinking-only build and spends thousands of tokens reasoning per call,
-# and no setting turns that off. To use another model that Ollama has, set
-# RECALLBOT_CHAT_MODEL, for example RECALLBOT_CHAT_MODEL=qwen2.5:3b. The logs
-# record the model used, so runs made with different models are not mixed up.
-#
-# TOKENIZER_MODEL is only used to count tokens against the prompt budget.
-# Qwen3 uses the same vocabulary as Qwen2.5, so the Qwen2.5 tokenizer counts
-# its prompts correctly and no second tokenizer has to be downloaded.
-CHAT_MODEL = os.environ.get("RECALLBOT_CHAT_MODEL", "qwen3:4b-instruct")
+# TOKENIZER_MODEL is only used to count tokens against the prompt budget and
+# to chunk the knowledge base. The call logs use the gateway's own usage counts.
+CHAT_MODEL = os.environ.get("RECALLBOT_CHAT_MODEL", "claude-haiku-4-5")
 TOKENIZER_MODEL = "Qwen/Qwen2.5-3B"
-OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
+
+# LLM gateway. The key is read from the environment or from .env (ignored by
+# git). It is never written to a file that is committed.
+GATEWAY_URL = os.environ.get("LLM_GW_URL", "http://localhost:8000")
+GATEWAY_API_KEY = os.environ.get("LLM_GW_API_KEY", "")
 
 # Change this string at the start of every run. Do not edit past log lines.
 RUN_ID = os.environ.get("RECALLBOT_RUN_ID", "r01")
