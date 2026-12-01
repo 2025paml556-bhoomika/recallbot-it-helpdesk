@@ -1103,6 +1103,12 @@ class Session:
         # the model invents an office when it is asked to reword the miss.
         if intent == "recall_fact":
             return FALLBACK
+        # A knowledge-base question that reaches this point was not searched.
+        # decide() returns "none" for ask_kb only when the config reads no
+        # knowledge base (no_rag). It is an IT question with no source to
+        # answer from, so it gets the exact fallback and not the refusal.
+        if intent == "ask_kb":
+            return FALLBACK
         # "I'll remember that" is only true when a row was written. A
         # provide_info turn that stored nothing gets the refusal instead,
         # so the bot does not claim to have kept a colour it dropped.
