@@ -2,8 +2,8 @@
 
 Corporate IT helpdesk bot for PCA MZG517 Mini Project 1 (variant V06, twist A: multi-user isolation).
 
-**Chat model (every configuration):** `claude-haiku-4-5`, served by the LLM gateway (OpenAI chat API).
-**Tokenizer (prompt budget and chunking):** `Qwen/Qwen2.5-3B`. Logged token counts come from the gateway's usage field.
+**Chat model (every configuration):** `qwen3:4b-instruct` served by [Ollama](https://ollama.com).
+**Tokenizer (when a response has no usage field):** `Qwen/Qwen2.5-3B` (Qwen3 shares its vocabulary).
 **Context window:** 4,096 tokens. **Short-term window k:** 4 turns.
 
 ## Setup
@@ -23,13 +23,12 @@ uv run python -m src.llm_smoke
 
 To change dependencies use `uv add <pkg>` / `uv remove <pkg>` (add `--dev` for test-only tools), then commit `pyproject.toml` and `uv.lock`. `requirements.txt` is kept only for tools that need it; `uv.lock` is the source of truth.
 
-The LLM gateway must be running. It listens on `http://localhost:8000` by default. Put the key in a `.env` file in the repository root (the file is git-ignored):
+Ollama must be running with the chosen model pulled once:
 
-```text
-LLM_GW_API_KEY=<your key>
+```bash
+ollama pull qwen3:4b-instruct
+ollama serve   # if it is not already running
 ```
-
-Optional settings: `LLM_GW_URL` (gateway address) and `RECALLBOT_CHAT_MODEL` (gateway model id).
 
 ## Run
 
@@ -94,7 +93,7 @@ Prints the vector count after one year (knowledge-base chunks plus 100,000 users
 
 ## Logging
 
-`src.logger.log_call()` only appends. Each successful LLM, embedding or tool call adds one JSON line with `ts`, `run_id`, `config`, `user`, `session`, `turn`, `call_type`, `model`, `input_tokens`, `output_tokens`, `retrieved_tokens` and `latency_ms`. Token counts are the gateway's `prompt_tokens` and `completion_tokens`. A failed call writes nothing. Embeddings of new queries, facts and episodes are logged with the user, session and turn they belong to. Rebuilding an index from text that was already embedded is not logged again.
+`src.logger.log_call()` only appends. Each successful LLM, embedding or tool call adds one JSON line with `ts`, `run_id`, `config`, `user`, `session`, `turn`, `call_type`, `model`, `input_tokens`, `output_tokens`, `retrieved_tokens` and `latency_ms`. Token counts are the API's `prompt_eval_count` and `eval_count`. A failed call writes nothing. Embeddings of new queries, facts and episodes are logged with the user, session and turn they belong to. Rebuilding an index from text that was already embedded is not logged again.
 
 The test suite never writes to `logs/calls.jsonl`: `tests/conftest.py` sends every log line to a temporary file, and fails the run if the real log grows.
 
