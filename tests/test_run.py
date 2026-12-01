@@ -186,6 +186,67 @@ def test_the_run_writes_a_transcript(tmp_path, monkeypatch):
     assert written["sessions"][0]["session"] == "A"
 
 
+def test_each_turn_holds_one_expect_block_per_config():
+    from src.run_history import load_turns
+    from src.validate_data import ABLATION_CONFIGS as DATA_CONFIGS
+
+    assert DATA_CONFIGS == ABLATION_CONFIGS
+    turns = load_turns("A") + load_turns("B")
+    assert len(turns) == 60
+    for turn in turns:
+        assert set(turn["expect"]) == set(ABLATION_CONFIGS), turn["turn"]
+        # No shared block: every key is a config name.
+        assert not (set(turn["expect"]) - set(ABLATION_CONFIGS))
+
+
+def test_the_checker_compares_a_turn_with_the_block_of_its_config():
+    from src.turn_check import expect_for
+
+    turn = {
+        "turn": 27,
+        "expect": {
+            "no_rag": {"reply_is_unknown": True},
+            "hybrid": {"reply_is_unknown": True},
+            "hybrid_sem": {"reply_is_unknown": False, "citation": "mem"},
+            "hybrid_mem": {"reply_is_unknown": False, "citation": "mem"},
+        },
+    }
+    assert expect_for(turn, "no_rag") == {"reply_is_unknown": True}
+    assert expect_for(turn, "hybrid_sem")["citation"] == "mem"
+
+
+def test_a_turn_with_no_block_for_the_config_is_an_error():
+    from src.turn_check import expect_for
+
+    turn = {"turn": 3, "expect": {"no_rag": {}}}
+    with pytest.raises(KeyError):
+        expect_for(turn, "hybrid_mem")
+    # No expect at all means nothing to compare.
+    assert expect_for({"turn": 4}, "hybrid_mem") == {}
+
+
+def test_what_a_config_cannot_read_is_not_expected_of_it():
+    """A turn that needs the KB, facts or episodes does not ask for them below that config."""
+    from src.run_history import load_turns
+
+    turns = {t["turn"]: t["expect"] for t in load_turns("A") + load_turns("B")}
+    # Turn 9 is a knowledge-base question.
+    assert "tool" not in turns[9]["no_rag"]
+    assert turns[9]["no_rag"]["reply_is_unknown"] is True
+    for config in ("hybrid", "hybrid_sem", "hybrid_mem"):
+        assert turns[9][config]["tool"] == "search_kb"
+    # Turn 27 recalls a stored fact: only hybrid_sem and hybrid_mem can.
+    for config in ("no_rag", "hybrid"):
+        assert turns[27][config]["reply_is_unknown"] is True
+        assert "tool" not in turns[27][config]
+    for config in ("hybrid_sem", "hybrid_mem"):
+        assert turns[27][config]["tool"] == "recall_fact"
+    # Turn 26 recalls an episode: only hybrid_mem can.
+    for config in ("no_rag", "hybrid", "hybrid_sem"):
+        assert "Thursday" in turns[26][config]["reply_not_contains"]
+    assert "Thursday" in turns[26]["hybrid_mem"]["reply_contains"]
+
+
 def _session(tmp_path, config: str, user: str = "U1") -> Session:
     return Session(
         user,

@@ -35,4 +35,4 @@ models/
 memory/*
 !memory/.gitkeep
 results/*
-logs/calls.jsonl
+logs/*
