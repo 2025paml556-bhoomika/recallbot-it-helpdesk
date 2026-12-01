@@ -82,6 +82,24 @@ def test_no_rag_does_not_search_the_knowledge_base(tmp_path, monkeypatch):
     assert session.reply(text, decision) == FALLBACK
 
 
+def test_no_rag_answers_a_labelled_kb_question_with_the_fallback(tmp_path, monkeypatch):
+    """The label is ask_kb, not recall_fact. It must not get the out_of_scope refusal."""
+    searched = []
+    monkeypatch.setattr("src.agent.search_kb", lambda *a, **k: searched.append(a) or [])
+
+    session = _session(tmp_path, "no_rag")
+    text = "The VPN fails with ERR-VPN-809. What does that mean?"
+    labelled = session.ingest(text)
+    assert labelled["intent"] == "ask_kb"
+    decision = session.decide(text)
+
+    assert decision["action"] == "none"
+    assert not searched
+    said = session.reply(text, decision)
+    assert said == FALLBACK
+    assert "only help with IT" not in said
+
+
 def test_hybrid_searches_and_the_earlier_config_does_not(tmp_path, monkeypatch):
     monkeypatch.setattr(
         "src.agent.search_kb",
