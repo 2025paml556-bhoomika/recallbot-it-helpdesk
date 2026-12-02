@@ -47,8 +47,8 @@ def _log_len() -> int:
 def _scripted(replies: dict[str, dict]):
     """Stand in for understand(), keyed by the user text.
 
-    A sentence with no scripted reply falls through to the real function, so
-    "yes" and "no" still hit the rules and make no model call.
+    A sentence with no scripted reply falls through to the real function,
+    which calls the model. Script every sentence a test sends.
     """
 
     def fake(text, **kwargs):
@@ -67,28 +67,6 @@ def _scripted(replies: dict[str, dict]):
         }
 
     return fake
-
-
-def test_rules_are_ingested_without_a_model_call_or_a_log_line(tmp_path):
-    before = _log_len()
-    session = Session("U1", "A", memory=Memory("U1", "A", root=tmp_path))
-
-    yes = session.ingest("yes")
-    assert yes["intent"] == "confirm"
-    assert yes["source"] == "rule"
-    assert yes["turn"] == 1
-
-    no = session.ingest("no")
-    assert no["intent"] == "reject"
-    assert no["source"] == "rule"
-    assert no["turn"] == 2
-
-    ticket = session.ingest("TCK-1001")
-    assert ticket["intent"] == "check_ticket"
-    assert ticket["source"] == "rule"
-    assert ticket["slots"]["ticket_id"] == "TCK-1001"
-
-    assert _log_len() == before
 
 
 def test_a_later_turn_keeps_slots_from_earlier_turns(monkeypatch, tmp_path):
@@ -191,6 +169,7 @@ def test_confirm_holds_the_gathered_slots(monkeypatch, tmp_path):
                         "time": "4 pm",
                     },
                 },
+                "yes": {"intent": "confirm"},
             }
         ),
     )
@@ -198,15 +177,12 @@ def test_confirm_holds_the_gathered_slots(monkeypatch, tmp_path):
     session.ingest("Come to the Pune office on Thursday at 4 pm.")
     assert session.missing_booking_slots() == []
 
-    before = _log_len()
     confirmed = session.ingest("yes")
     assert confirmed["intent"] == "confirm"
-    assert confirmed["source"] == "rule"
     assert confirmed["slots"]["location"] == "Pune office"
     assert confirmed["slots"]["date"] == "Thursday"
     assert confirmed["slots"]["time"] == "4 pm"
     assert session.pending_booking is True
-    assert _log_len() == before
 
 
 def test_reject_drops_the_pending_booking_and_changes_no_slot(monkeypatch, tmp_path):
@@ -624,15 +600,14 @@ def test_yes_after_a_complete_booking_writes_exactly_one_row(monkeypatch, tmp_pa
 
 
 def test_yes_with_nothing_pending_calls_no_tool(monkeypatch, tmp_path):
+    monkeypatch.setattr("src.agent.understand", _scripted({"yes": {"intent": "confirm"}}))
     db_path = tmp_path / "helpdesk.sqlite"
-    before = _log_len()
     session = Session("U1", "A", db_path=db_path, memory=Memory("U1", "A", root=tmp_path))
     session.ingest("yes")
     decision = session.decide("yes")
 
     assert decision == {"action": ACTION_NONE}
     assert _rows(db_path, "slots") == []
-    assert _log_len() == before
 
 
 def test_no_drops_the_booking_and_writes_nothing(monkeypatch, tmp_path):
@@ -648,6 +623,7 @@ def test_no_drops_the_booking_and_writes_nothing(monkeypatch, tmp_path):
                         "time": "4 pm",
                     },
                 },
+                "no": {"intent": "reject"},
             }
         ),
     )
@@ -656,7 +632,6 @@ def test_no_drops_the_booking_and_writes_nothing(monkeypatch, tmp_path):
     session.ingest("Pune office, Thursday at 4 pm.")
     session.decide("Pune office, Thursday at 4 pm.")
 
-    before = _log_len()
     session.ingest("no")
     decision = session.decide("no")
 
@@ -664,7 +639,6 @@ def test_no_drops_the_booking_and_writes_nothing(monkeypatch, tmp_path):
     assert session.pending_booking is False
     assert session.awaiting_confirmation is False
     assert _rows(db_path, "slots") == []
-    assert _log_len() == before
 
 
 def test_a_fix_issue_answer_labelled_provide_info_still_asks_for_the_day(monkeypatch, tmp_path):
@@ -1731,21 +1705,11 @@ def test_a_status_question_that_names_nothing_still_asks(monkeypatch, tmp_path):
 
 def test_share_the_details_of_booking_reads_the_visit(monkeypatch, tmp_path):
     session, db_path = _booked_visit(monkeypatch, tmp_path)
-    monkeypatch.setattr(
-        "src.agent.understand",
-        _scripted({"Share the details of booking": {"intent": "book_slot", "slots": {}}}),
-    )
-    # The live path corrects book_slot before decide(). This test covers the
-    # lookup itself when the sentence still arrives labelled book_slot, which
-    # is what used to ask "Which day works for the visit?".
+    # No code corrects the label now. The model must say check_ticket.
     text = "Share the details of booking"
-    # Re-label the way understand() does, so a book_slot mislabel is corrected.
-    from src.nlu import _apply_known_codes, empty_slots
-    corrected = _apply_known_codes(text, {"intent": "book_slot", "slots": empty_slots()})
-    assert corrected["intent"] == "check_ticket"
     monkeypatch.setattr(
         "src.agent.understand",
-        _scripted({text: corrected}),
+        _scripted({text: {"intent": "check_ticket", "slots": {}}}),
     )
     session.ingest(text)
     decision = session.decide(text)
