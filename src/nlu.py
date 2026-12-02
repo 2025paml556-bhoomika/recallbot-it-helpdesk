@@ -2,7 +2,8 @@
 
 Every sentence goes to the chat model at temperature 0, which must reply
 with JSON and nothing else. No rule picks the intent and no code edits the
-slots after the model replies.
+slots after the model replies. The one exception is forget_request, which
+src.agent calls before it labels a sentence.
 
 The model labels the sentence. It does not answer it, and it does not call a
 tool. A slot the user did not state stays null; the parser drops any extra
@@ -96,7 +97,7 @@ Intent meanings:
 - fix_issue: something is broken and the user wants it fixed or raised as a ticket
 - ask_kb: a question about a policy, an error code, a procedure, or how something works
 - book_slot: the user is asking for a visit, answering a booking question with a place, a floor, a desk, a day, or a time, or changing the time, day, or place of a visit they already booked. A short reply that is only a place or a time is book_slot, not provide_info. When the message says the assistant just asked for an office, a floor, a desk, a day, or a time, the user's reply is the answer to that question: label it book_slot, never provide_info, and copy the place, day, or time into the matching slot. "Can I change the timing of my booking?", "Reschedule my visit", and "Move it to 4 pm" are book_slot, never out_of_scope and never provide_info. If they name a new time, day, or place, copy it into that slot. If they only ask to change it and name nothing new, leave that slot null.
-- confirm: the user agrees to go ahead, including "yes", "go ahead", and "book that". "ok" and "okay" are not confirm.
+- confirm: the user agrees to go ahead, including "yes", "go ahead", and "book that". "ok" and "okay" are not confirm. confirm answers a question the assistant just asked. A sentence that picks one option over another, such as "rather than", "instead of", or "I would prefer", states a decision. It is provide_info, even when it says "go ahead", unless the message has a "The assistant just asked" line that it answers.
 - reject: the user says no, or withdraws a day or a booking, including "no" and "leave Friday"
 - check_ticket: the user asks about an existing ticket, or about the last issue they raised, or about a visit that was already booked. "What was the last issue I raised?", "What is the last ticket I raised?", "Is there any ticket raised for me?", "What is my last booking?", and "Share the details of booking" are check_ticket, never book_slot and never recall_fact. Leave ticket_id null unless they named an id such as TCK-0001.
 - provide_info: the user introduces themselves or states or changes a standing fact (their name, their laptop model, which office they sit in, their manager). A request to change their own office is provide_info, not out_of_scope and not book_slot. "Update my location from Pune to Gurugram", "I have shifted from Pune to Gurugram", and "Change my office to Gurugram" are provide_info. Put only the new place in location, for example "Gurugram", and leave every other slot null. A question is never provide_info. A statement about a tool the user uses, such as "I connect from home with Cisco AnyConnect", is provide_info, not ask_kb.
@@ -115,6 +116,7 @@ Reply with the JSON object only. Examples:
 "What was the last issue I raised?" -> {"intent": "check_ticket", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
 "What is my last booking?" -> {"intent": "check_ticket", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
 "Share the details of booking" -> {"intent": "check_ticket", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
+"I would like to go ahead with the new dock instead of another fix." -> {"intent": "provide_info", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
 
 Rules for slots:
 - Copy only what the user stated in this message. Use null for anything they did not state.
@@ -130,14 +132,6 @@ class NLUError(RuntimeError):
 
 def empty_slots() -> dict:
     return {name: None for name in SLOT_NAMES}
-
-
-# "The same time is fine" names no clock time. src.agent reads this pattern
-# to fill the time from the visit that was last booked.
-_SAME_TIME = re.compile(
-    r"\b(?:same|that)\s+time\b|\btime\s+is\s+fine\b",
-    re.IGNORECASE,
-)
 
 
 def _extract_json(reply: str) -> dict:
@@ -177,38 +171,6 @@ def _normalise(parsed: dict) -> dict:
             continue
         slots[name] = value.strip()
     return {"intent": intent, "slots": slots, "source": "llm"}
-
-
-# "Go ahead with the refresh" states a decision. It does not answer a booking
-# question. A confirm needs an open question, or a booking word in the sentence.
-_BOOKING_WORD = re.compile(
-    r"\b(?:book|booking|schedule|scheduled|visit|appointment|slot|reserve)\b",
-    re.IGNORECASE,
-)
-_SHORT_REPLY_WORDS = 6
-
-
-def _demote_idle_confirm(text: str, result: dict, pending_question: str | None) -> dict:
-    """Relabel a long, unprompted "go ahead" sentence as provide_info.
-
-    A confirm with no open question and no booking word is a stated
-    decision, not a yes.
-    """
-    if result["intent"] != "confirm" or pending_question:
-        return result
-    if len(text.split()) <= _SHORT_REPLY_WORDS or _BOOKING_WORD.search(text):
-        return result
-    result["intent"] = "provide_info"
-    return result
-
-
-# The labelled set writes locations in one form. The model paraphrases
-# "third" as "3rd" and the other way round, which is the same place.
-_LOCATION_WORDS = (
-    ("third", "3rd"),
-    ("second", "2nd"),
-    ("first", "1st"),
-)
 
 
 def _user_prompt(text: str, pending_question: str | None) -> str:
@@ -261,8 +223,7 @@ def understand(
         trace=trace,
         retrieved_tokens=0,
     )
-    result = _normalise(_extract_json(reply))
-    return _demote_idle_confirm(text, result, pending_question)
+    return _normalise(_extract_json(reply))
 
 
 def main() -> None:

@@ -27,7 +27,7 @@ from src.context_builder import assert_budget, assemble
 from src.history import STRATEGIES, window_text
 from src.llm import chat
 from src.memory import Memory
-from src.nlu import SLOT_NAMES, _SAME_TIME, forget_request, understand
+from src.nlu import SLOT_NAMES, forget_request, understand
 from src.search_kb import RELEVANCE_THRESHOLD
 from src.tools import (
     NOT_FOUND,
@@ -233,6 +233,13 @@ _PERSON_NAME = re.compile(r"\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+\b")
 # It is read from the visit table only when episodic memory is on. The other
 # configurations read no past event, so for them it stays an unanswered question.
 _PAST_BOOKING = re.compile(r"\bwhat\b.{0,20}\b(?:did|have)\s+i\s+book(?:ed)?\b", re.IGNORECASE)
+
+# "The same time is fine" names no clock time. The visit being changed
+# still has one, and decide() copies it from last_booked.
+_SAME_TIME = re.compile(
+    r"\b(?:same|that)\s+time\b|\btime\s+is\s+fine\b",
+    re.IGNORECASE,
+)
 
 _UPDATE_WORDS = re.compile(r"\b(?:updated|changed|moved|rescheduled)\b", re.IGNORECASE)
 

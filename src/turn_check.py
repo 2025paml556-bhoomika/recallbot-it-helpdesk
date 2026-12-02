@@ -21,8 +21,15 @@ import re
 
 from src.agent import ACTION_ASK, ACTION_TOOL, FALLBACK, _CITATION
 from src.db import connect
-from src.nlu import _LOCATION_WORDS
 from src.run_history import UNKNOWN
+
+
+# The labelled set writes floors as 3rd, 2nd, 1st. A slot may say third.
+_LOCATION_WORDS = (
+    ("third", "3rd"),
+    ("second", "2nd"),
+    ("first", "1st"),
+)
 
 
 def capture(session, decision: dict, reply: str) -> dict:

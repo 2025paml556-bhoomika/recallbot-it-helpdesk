@@ -253,28 +253,14 @@ def test_the_same_time_goes_to_the_model_with_or_without_a_question(monkeypatch)
     assert len(seen) == 2
 
 
-def test_a_long_go_ahead_with_no_open_question_is_a_stated_decision(monkeypatch):
-    def fake(prompt, **kwargs):
-        return '{"intent": "confirm", "slots": {}}'
-
-    monkeypatch.setattr("src.nlu.chat", fake)
-
-    decision = understand(
+def test_a_long_go_ahead_keeps_the_model_label(monkeypatch):
+    """No code demotes confirm to provide_info. The model label is kept."""
+    monkeypatch.setattr(
+        "src.nlu.chat",
+        lambda *args, **kwargs: '{"intent": "confirm", "slots": {}}',
+    )
+    result = understand(
         "Given that, I'd like to go ahead with the refresh rather than another repair."
     )
-    assert decision["intent"] == "provide_info"
-
-    # A booking word keeps the label.
-    booking = understand("I'd like to go ahead and book the visit for the refresh.")
-    assert booking["intent"] == "confirm"
-
-    # An open question keeps the label.
-    answer = understand(
-        "Given that, I'd like to go ahead with the refresh rather than another repair.",
-        pending_question="Shall I book it?",
-    )
-    assert answer["intent"] == "confirm"
-
-    # A short reply keeps the label.
-    short = understand("Yes, please go ahead now.")
-    assert short["intent"] == "confirm"
+    assert result["intent"] == "confirm"
+    assert result["source"] == "llm"
