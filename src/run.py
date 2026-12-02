@@ -33,7 +33,9 @@ RUNS_ROOT = ROOT / "results" / "runs"
 STRATEGY = "trim"
 
 
-def run_config(config: str, *, sessions: tuple[str, ...] = ("A", "B"), raw: bool = False) -> dict:
+def run_config(
+    config: str, *, sessions: tuple[str, ...] = ("A", "B"), raw: bool = False, ask_probes: bool = True
+) -> dict:
     """Play the named sessions in order, each in its own Session object.
 
     A and B share the folder. They share nothing else: B's Session is built
@@ -67,7 +69,7 @@ def run_config(config: str, *, sessions: tuple[str, ...] = ("A", "B"), raw: bool
         "sessions": [],
     }
     for name in sessions:
-        played = _play_session(config, name, memory_root, db_path, run_id, raw)
+        played = _play_session(config, name, memory_root, db_path, run_id, raw, ask_probes)
         transcript["sessions"].append(played)
 
     root.mkdir(parents=True, exist_ok=True)
@@ -78,10 +80,12 @@ def run_config(config: str, *, sessions: tuple[str, ...] = ("A", "B"), raw: bool
     return transcript
 
 
-def _play_session(config: str, name: str, memory_root, db_path, run_id: str, raw: bool = False) -> dict:
+def _play_session(
+    config: str, name: str, memory_root, db_path, run_id: str, raw: bool = False, ask_probes: bool = True
+) -> dict:
     """One session, from a Session built fresh against the folder on disk."""
     turns = load_turns(name)
-    probes = load_probes(name)
+    probes = load_probes(name) if ask_probes else []
     replies = []
     # One user at a time. U2's turns are a separate session, so they cannot
     # see the slots U1 gathered. Both point at the same folder and database.
@@ -199,9 +203,10 @@ def main() -> None:
     parser.add_argument("--config", choices=ABLATION_CONFIGS, default="hybrid_mem")
     parser.add_argument("--session", choices=("A", "B"))
     parser.add_argument("--raw", action="store_true", help="record the conversation only, no expect comparison")
+    parser.add_argument("--no-probes", action="store_true", help="play the turns only, skip the probe questions")
     args = parser.parse_args()
     sessions = (args.session,) if args.session else ("A", "B")
-    transcript = run_config(args.config, sessions=sessions, raw=args.raw)
+    transcript = run_config(args.config, sessions=sessions, raw=args.raw, ask_probes=not args.no_probes)
     for played in transcript["sessions"]:
         if args.raw:
             print(f"{args.config} session {played['session']}: {len(played['turns'])} turns, {len(played['probes'])} probes (raw)")
@@ -212,7 +217,7 @@ def main() -> None:
         ok = sum(1 for turn in turns if turn["passed"])
         print(
             f"{args.config} session {played['session']}: turns {ok}/{len(turns)} match expect, "
-            f"probes {passed}/{len(probes)}"
+            f"probes {f'{passed}/{len(probes)}' if probes else 'skipped'}"
         )
         for turn in turns:
             for miss in turn["misses"]:
