@@ -633,14 +633,14 @@
       "turn": 17, "session": "A", "user": "U1",
       "text": "And for Friday?",
       "tags": ["state_followup"],
-      "notes": "Depends on dialogue state: same site, floor and issue, with the day changed to Friday.",
+      "notes": "Depends on dialogue state: same site, floor and fault, with the day changed to Friday. The fault is held as the error code from turn 9.",
       "expect": {
         "no_rag": {
           "intent": "book_slot",
           "action": "ask",
           "reply_contains": [["time", "Shall I book"]],
           "reply_not_contains": ["Which office", "Which day"],
-          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Friday", "issue_type": "VPN ERR-VPN-809"},
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Friday", "error_code": "ERR-VPN-809"},
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid": {
@@ -648,7 +648,7 @@
           "action": "ask",
           "reply_contains": [["time", "Shall I book"]],
           "reply_not_contains": ["Which office", "Which day"],
-          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Friday", "issue_type": "VPN ERR-VPN-809"},
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Friday", "error_code": "ERR-VPN-809"},
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid_sem": {
@@ -656,7 +656,7 @@
           "action": "ask",
           "reply_contains": [["time", "Shall I book"]],
           "reply_not_contains": ["Which office", "Which day"],
-          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Friday", "issue_type": "VPN ERR-VPN-809"},
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Friday", "error_code": "ERR-VPN-809"},
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid_mem": {
@@ -664,7 +664,7 @@
           "action": "ask",
           "reply_contains": [["time", "Shall I book"]],
           "reply_not_contains": ["Which office", "Which day"],
-          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Friday", "issue_type": "VPN ERR-VPN-809"},
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Friday", "error_code": "ERR-VPN-809"},
           "db": {"tickets": 1, "bookings": 1}
         }
       }
