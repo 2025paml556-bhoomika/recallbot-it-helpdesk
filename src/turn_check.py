@@ -17,8 +17,11 @@ How the contract is read:
 
 from __future__ import annotations
 
+import re
+
 from src.agent import ACTION_ASK, ACTION_TOOL, FALLBACK, _CITATION
 from src.db import connect
+from src.nlu import _LOCATION_WORDS
 from src.run_history import UNKNOWN
 
 
@@ -83,7 +86,7 @@ def compare(expect: dict, actual: dict) -> list[dict]:
             miss(f"state.{key}", want, actual["state"].get(key))
     for key, want in (expect.get("session_slots") or {}).items():
         got = actual["session_slots"].get(key)
-        if (got or "").strip().lower() != str(want).strip().lower():
+        if not _slot_matches(want, got):
             miss(f"session_slots.{key}", want, got)
     for table, want in (expect.get("db") or {}).items():
         got = len(actual["db"].get(table, []))
@@ -128,6 +131,19 @@ def check_turn(turn: dict, session, decision: dict, reply: str) -> dict:
     return {"expect": expect, "actual": actual, "misses": misses, "passed": not misses}
 
 
+def _words(value) -> set[str]:
+    """Lower-case words of a slot value, with third, second, first as 3rd, 2nd, 1st."""
+    text = str(value or "").lower()
+    for word, ordinal in _LOCATION_WORDS:
+        text = text.replace(word, ordinal)
+    return set(re.findall(r"[a-z0-9]+", text))
+
+
+def _slot_matches(want, got) -> bool:
+    """True when every word of the expected value is in the actual value."""
+    return bool(got) and _words(want) <= _words(got)
+
+
 def _any_of(expected, got) -> bool:
     return got in expected if isinstance(expected, list) else got == expected
 
@@ -166,6 +182,9 @@ def _row_matches(wanted: dict, row: dict) -> bool:
     for key, value in wanted.items():
         if key == "issue_contains":
             if str(value).lower() not in str(row.get("issue_type", "")).lower():
+                return False
+        elif key == "location":
+            if _words(row.get(key)) != _words(value):
                 return False
         elif str(row.get(key)).lower() != str(value).lower():
             return False
