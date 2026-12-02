@@ -223,18 +223,24 @@ def is_ack(text: str) -> bool:
     return _THANKS_WORD.search(body) is not None
 
 
+_UPDATE_WORDS = re.compile(r"\b(?:updated|changed|moved|rescheduled)\b", re.IGNORECASE)
+
+
 def _booking_confirmation(said: str, result: dict, updated: bool) -> str:
     """Replace a reply that asks to confirm a visit already written.
 
     The model is told the row exists and still sometimes ends with
     "Shall I book that visit?". A reply with no question is kept, even when
     it shortens the place: the tool text already named the full location.
+    A reply to a changed visit must say it was changed. "Already booked"
+    hides that the row was updated, so that reply is replaced too.
     """
     if not isinstance(result, dict):
         return said
     lowered = (said or "").lower()
     asks_again = "?" in (said or "") or "shall i book" in lowered
-    if said and not asks_again:
+    says_updated = bool(_UPDATE_WORDS.search(said or ""))
+    if said and not asks_again and (says_updated or not updated):
         return said
     place = result.get("location") or ""
     day = result.get("date") or ""
@@ -1037,10 +1043,11 @@ class Session:
             )
         elif name in ("book_it_slot", "update_slot"):
             verb = "Updated" if name == "update_slot" else "Booked"
+            done = "updated" if name == "update_slot" else "booked"
             shown = (
                 f"{verb} slot {result['slot_id']} at {result['location']} "
                 f"on {result['date']} at {result['time']}, status {result['status']}. "
-                "This visit is already written. Tell the user it is booked. "
+                f"This visit is already written. Tell the user it is {done}. "
                 "Do not ask a question."
             )
         else:
