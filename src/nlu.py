@@ -317,6 +317,29 @@ def _keep_full_place(text: str, result: dict, pending_question: str | None) -> d
     return result
 
 
+# "Go ahead with the refresh" states a decision. It does not answer a booking
+# question. A confirm needs an open question, or a booking word in the sentence.
+_BOOKING_WORD = re.compile(
+    r"\b(?:book|booking|schedule|scheduled|visit|appointment|slot|reserve)\b",
+    re.IGNORECASE,
+)
+_SHORT_REPLY_WORDS = 6
+
+
+def _demote_idle_confirm(text: str, result: dict, pending_question: str | None) -> dict:
+    """Relabel a long, unprompted "go ahead" sentence as provide_info.
+
+    A bare "yes" is a rule hit and never reaches this code. A confirm with
+    no open question and no booking word is a stated decision, not a yes.
+    """
+    if result["intent"] != "confirm" or pending_question:
+        return result
+    if len(text.split()) <= _SHORT_REPLY_WORDS or _BOOKING_WORD.search(text):
+        return result
+    result["intent"] = "provide_info"
+    return result
+
+
 # The labelled set writes locations in one form. The model paraphrases
 # "third" as "3rd" and the other way round, which is the same place.
 _LOCATION_WORDS = (
@@ -449,7 +472,8 @@ def understand(
     )
     result = _normalise(_extract_json(reply))
     result = _apply_known_codes(text, result)
-    return _keep_full_place(text, result, pending_question)
+    result = _keep_full_place(text, result, pending_question)
+    return _demote_idle_confirm(text, result, pending_question)
 
 
 def main() -> None:

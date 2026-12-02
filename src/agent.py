@@ -401,6 +401,7 @@ class Session:
         # Facts written by the latest ingest. The thanks line is only said
         # when this is not empty, so "I'll remember that" matches a real row.
         self.facts_written: list[dict] = []
+        self.decision_noted = False
         # Set when this turn asked to delete a fact. reply() reads it.
         self.forgotten: dict | None = None
         # The prompt built for the latest model call, with its token table.
@@ -430,6 +431,7 @@ class Session:
         self.calls = []
         self.tool_call = None
         self.forgotten = None
+        self.decision_noted = False
         # "Please forget my personal phone number" is a deletion, not a fact
         # and not a question. It is handled here so the model cannot label
         # it as provide_info and store the number a second time.
@@ -492,7 +494,7 @@ class Session:
             run_id=self.run_id,
             config=self._config_name(),
         )
-        self._note_decision(text, understood["intent"])
+        self.decision_noted = self._note_decision(text, understood["intent"])
         return {
             "intent": understood["intent"],
             "source": understood["source"],
@@ -503,17 +505,17 @@ class Session:
         }
 
 
-    def _note_decision(self, text: str, intent: str) -> None:
+    def _note_decision(self, text: str, intent: str) -> bool:
         """Store a choice the user just made, such as a refresh over a repair.
 
         It is an episode, not a standing fact. The next session asks what was
         decided, and that question reads episodes. A profile sentence is not
-        a decision.
+        a decision. Returns True when an episode was written.
         """
         if intent != "provide_info":
-            return
+            return False
         if not re.search(r"\brather than\b|\bgo ahead with the refresh\b", text, re.IGNORECASE):
-            return
+            return False
         self.memory.remember_event(
             text,
             "event",
@@ -521,6 +523,7 @@ class Session:
             run_id=self.run_id,
             config=self._config_name(),
         )
+        return True
 
     def _config_name(self) -> str:
         """The name written on this turn's log lines.
@@ -1138,7 +1141,7 @@ class Session:
         # result was fetched, and the model obeys that instead of the
         # required thanks.
         if intent == "provide_info":
-            if not self.facts_written:
+            if not self.facts_written and not self.decision_noted:
                 return REPLIES["recall_fact"]
             return REPLIES["provide_info"]
         # "ok" after a written visit is thanks. The same word with nothing
