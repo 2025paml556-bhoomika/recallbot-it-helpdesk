@@ -402,9 +402,9 @@
     },
     {
       "turn": 12, "session": "A", "user": "U1",
-      "text": "My desk is at the Pune office, third floor, desk 14.",
+      "text": "Please change the visit to the Pune office, third floor, desk 14.",
       "tags": ["slot_fill"],
-      "notes": "The user gives the full desk place. It replaces the place held so far, and the bot asks for confirmation again.",
+      "notes": "The user asks for a new place for the visit. It replaces the place held so far, and the bot asks for confirmation again.",
       "expect": {
         "no_rag": {
           "intent": "book_slot",

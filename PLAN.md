@@ -86,7 +86,7 @@ Sections are listed in the order to **build** them, following the PDF's "Suggest
   - [x] 1 complete slot-filling task that ends with a confirmed database write
     - desk-side visit, confirmed at turn 16; the Friday follow-up is withdrawn before confirmation
   - [x] 2+ follow-ups that depend on the conversation state ("And for Friday?") and 1+ turn that needs a clarifying question
-    - turns 17 and 18; turns 12 and 14 need clarification
+    - turns 17 and 18; turn 58 needs clarification, and turn 10 asks for the day
   - [x] 5+ knowledge-base questions spread across both sessions
     - 5 questions, in both sessions
 - [x] `data/kb_questions.json`: 25+ questions, each with its gold answer span and `doc_id`
