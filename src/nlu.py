@@ -25,10 +25,17 @@ INTENTS = (
     "book_slot",
     "confirm",
     "reject",
-    "check_ticket",
     "provide_info",
-    "recall_fact",
+    "recall",
     "out_of_scope",
+)
+
+# Where a recall is read from. Only the intent recall carries one.
+TARGETS = (
+    "fact",
+    "ticket",
+    "booking",
+    "episode",
 )
 
 SLOT_NAMES = (
@@ -44,9 +51,10 @@ SLOT_NAMES = (
 
 SYSTEM_PROMPT = """You label one IT helpdesk message. Reply with a single JSON object and no other text.
 
-The object has two keys:
-- "intent": one of fix_issue, ask_kb, book_slot, confirm, reject, check_ticket, provide_info, recall_fact, out_of_scope
+The object has two keys, and a third key only when the intent is recall:
+- "intent": one of fix_issue, ask_kb, book_slot, confirm, reject, provide_info, recall, out_of_scope
 - "slots": an object with exactly these keys: issue_type, error_code, urgency, location, date, time, asset_id, ticket_id
+- "target": only when the intent is recall. One of fact, ticket, booking, episode. Leave it out for every other intent.
 
 Intent meanings:
 - fix_issue: something is broken and the user wants it fixed or raised as a ticket
@@ -54,9 +62,13 @@ Intent meanings:
 - book_slot: the user is asking for a visit, answering a booking question with a place, a floor, a desk, a day, or a time, or changing the time, day, or place of a visit they already booked. A short reply that is only a place or a time is book_slot, not provide_info. When the message says the assistant just asked for an office, a floor, a desk, a day, or a time, the user's reply is the answer to that question: label it book_slot, never provide_info, and copy the place, day, or time into the matching slot. "Can I change the timing of my booking?", "Reschedule my visit", and "Move it to 4 pm" are book_slot, never out_of_scope and never provide_info. If they name a new time, day, or place, copy it into that slot. If they only ask to change it and name nothing new, leave that slot null.
 - confirm: the user agrees to go ahead, including "yes", "go ahead", and "book that". "ok" and "okay" are not confirm. confirm answers a yes or no question, such as "Shall I book that visit?". An answer to a question about a place, a day, or a time is book_slot, not confirm. A sentence that picks one option over another, such as "rather than", "instead of", or "I would prefer", states a decision. It is provide_info, even when it says "go ahead", unless the message has a "The assistant just asked" line with a yes or no question.
 - reject: the user says no, or withdraws a day or a booking, including "no" and "leave Friday"
-- check_ticket: the user asks about an existing ticket, or about the last issue they raised, or about a visit that was already booked. "What was the last issue I raised?", "What is the last ticket I raised?", "Is there any ticket raised for me?", "What is my last booking?", and "Share the details of booking" are check_ticket, never book_slot and never recall_fact. Leave ticket_id null unless they named an id such as TCK-0001.
 - provide_info: the user introduces themselves or states or changes a standing fact (their name, their laptop model, which office they sit in, their manager). A request to change their own office is provide_info, not out_of_scope and not book_slot. "Update my location from Pune to Gurugram", "I have shifted from Pune to Gurugram", and "Change my office to Gurugram" are provide_info. Put only the new place in location, for example "Gurugram", and leave every other slot null. A question is never provide_info. A statement about a tool the user uses, such as "I connect from home with Cisco AnyConnect", is provide_info, not ask_kb.
-- recall_fact: the user asks what you already know about them, such as "Where do I sit?" or "Which laptop do I use?". They are not stating a new fact and they are not asking about a policy. A question about what you have on file for a person is recall_fact, even when it says "her" or "him". A question about a ticket, an issue they raised, or a booking is check_ticket, not recall_fact. Every slot stays null.
+- recall: the user asks the assistant to read back something it already holds. They are not stating a new fact and they are not asking about a policy. Every slot stays null, except ticket_id when they name an id such as TCK-0001. The target says what is read:
+  - fact: a standing fact about a person, such as "Where do I sit?" or "Which laptop do I use?". A question about what you have on file for a person is a fact, even when it says "her" or "him".
+  - ticket: an existing ticket, or the last issue they raised, such as "What was the last issue I raised?", "What is the last ticket I raised?", and "Is there any ticket raised for me?".
+  - booking: a visit that was already booked, such as "What is my last booking?", "Share the details of booking", and "What did I book last time?".
+  - episode: something that happened or was decided in an earlier session, such as "What did we do last time?".
+  A recall is never book_slot. A question about a ticket or a booking is never a fact.
 - out_of_scope: not an IT helpdesk matter. Greetings, thanks, "ok", "okay", and "hope your day is going well" are out_of_scope, not provide_info and not confirm. Changing the user's own office, desk, or laptop is provide_info, never out_of_scope. Changing the time, day, or place of a booked visit is book_slot, never out_of_scope.
 
 A question about policy, a cycle, a model the user would get, or how something works is ask_kb, even if it mentions a laptop or a printer.
@@ -68,9 +80,11 @@ Reply with the JSON object only. Examples:
 "Can I change the timing of my booking?" -> {"intent": "book_slot", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
 "Move it to 4 pm." -> {"intent": "book_slot", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": "4 pm", "asset_id": null, "ticket_id": null}}
 "Update my location from Pune to Gurugram" -> {"intent": "provide_info", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": "Gurugram", "date": null, "time": null, "asset_id": null, "ticket_id": null}}
-"What was the last issue I raised?" -> {"intent": "check_ticket", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
-"What is my last booking?" -> {"intent": "check_ticket", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
-"Share the details of booking" -> {"intent": "check_ticket", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
+"What was the last issue I raised?" -> {"intent": "recall", "target": "ticket", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
+"What is my last booking?" -> {"intent": "recall", "target": "booking", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
+"Share the details of booking" -> {"intent": "recall", "target": "booking", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
+"Where do I sit?" -> {"intent": "recall", "target": "fact", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
+"What did we do last time?" -> {"intent": "recall", "target": "episode", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
 "I would like to go ahead with the new dock instead of another fix." -> {"intent": "provide_info", "slots": {"issue_type": null, "error_code": null, "urgency": null, "location": null, "date": null, "time": null, "asset_id": null, "ticket_id": null}}
 
 Rules for slots:
@@ -125,7 +139,13 @@ def _normalise(parsed: dict) -> dict:
         if not isinstance(value, str) or not value.strip():
             continue
         slots[name] = value.strip()
-    return {"intent": intent, "slots": slots, "source": "llm"}
+    result = {"intent": intent, "slots": slots, "source": "llm"}
+    if intent == "recall":
+        target = parsed.get("target")
+        if target not in TARGETS:
+            raise NLUError(f"NLU reply had an unknown recall target: {target!r}")
+        result["target"] = target
+    return result
 
 
 def _user_prompt(text: str, pending_question: str | None) -> str:

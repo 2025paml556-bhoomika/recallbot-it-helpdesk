@@ -147,19 +147,37 @@ def test_the_model_label_is_kept_for_an_office_move(monkeypatch):
     assert result["slots"]["location"] is None
 
 
-def test_the_model_label_is_kept_for_a_last_issue(monkeypatch):
-    """No code turns recall_fact into check_ticket."""
-    payload = json.dumps({"intent": "recall_fact", "slots": {}})
-    monkeypatch.setattr("src.nlu.chat", lambda *args, **kwargs: payload)
-    result = understand("Whats the last issue I raised?")
-    assert result["intent"] == "recall_fact"
+def test_a_recall_keeps_the_target_the_model_named(monkeypatch):
+    """No code turns one target into another."""
+    for target in ("fact", "ticket", "booking", "episode"):
+        payload = json.dumps({"intent": "recall", "target": target, "slots": {}})
+        monkeypatch.setattr("src.nlu.chat", lambda *args, payload=payload, **kwargs: payload)
+        result = understand("Whats the last issue I raised?")
+        assert result["intent"] == "recall"
+        assert result["target"] == target
 
 
-def test_where_do_i_sit_stays_recall_fact(monkeypatch):
-    payload = json.dumps({"intent": "recall_fact", "slots": {}})
+def test_a_recall_without_a_known_target_is_refused(monkeypatch):
+    for payload in (
+        json.dumps({"intent": "recall", "slots": {}}),
+        json.dumps({"intent": "recall", "target": "weather", "slots": {}}),
+    ):
+        monkeypatch.setattr("src.nlu.chat", lambda *args, payload=payload, **kwargs: payload)
+        with pytest.raises(NLUError):
+            understand("Where do I sit?")
+
+
+def test_only_a_recall_carries_a_target(monkeypatch):
+    payload = json.dumps({"intent": "provide_info", "target": "fact", "slots": {}})
     monkeypatch.setattr("src.nlu.chat", lambda *args, **kwargs: payload)
-    result = understand("Where do I sit?")
-    assert result["intent"] == "recall_fact"
+    assert "target" not in understand("I sit in Pune.")
+
+
+def test_the_old_recall_intents_are_gone():
+    assert "check_ticket" not in INTENTS
+    assert "recall_fact" not in INTENTS
+    assert "recall" in INTENTS
+
 
 def test_the_model_label_and_slots_are_kept_for_booking_details(monkeypatch):
     """No code turns book_slot into check_ticket or clears the slots."""

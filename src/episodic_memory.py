@@ -336,7 +336,17 @@ class EpisodicMemory:
         )
 
     def _next_id(self) -> str:
-        return f"ep-{len(self._read()) + 1:04d}"
+        """One more than the highest id in the file.
+
+        A forget removes rows, so the row count can fall below an id that
+        is still in use. The highest id never falls.
+        """
+        highest = 0
+        for row in self._read():
+            digits = str(row.get("id", "")).rsplit("-", 1)[-1]
+            if digits.isdigit():
+                highest = max(highest, int(digits))
+        return f"ep-{highest + 1:04d}"
 
     def _append(self, record: dict) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)

@@ -228,6 +228,46 @@ def test_a_second_user_never_receives_the_first_users_facts(tmp_path):
     assert store.active("U1")[0]["value"] == "Pune"
 
 
+def test_a_forget_does_not_make_two_facts_share_an_id(tmp_path):
+    """An id comes from the row count. A forget lowers the count.
+
+    The next write must not reuse an id that is still in the file.
+    """
+    store = SemanticMemory(tmp_path)
+    store.remember("U1", "location", "Pune", turn=1)
+    store.remember("U1", "asset_id", "LAP-T14G3", turn=2)
+    store.remember("U1", "manager", "Priya Nair", turn=3)
+    store.forget("U1", "location")
+    store.remember("U2", "manager", "Kavita Rao", turn=1)
+
+    ids = [row["id"] for row in store._read()]
+    assert len(ids) == len(set(ids))
+
+
+def test_an_update_for_one_user_does_not_supersede_another_users_fact(tmp_path):
+    store = SemanticMemory(tmp_path)
+    store.remember("U1", "location", "Pune", turn=1)
+    store.remember("U1", "asset_id", "LAP-T14G3", turn=2)
+    store.remember("U1", "manager", "Priya Nair", turn=3)
+    store.forget("U1", "location")
+    store.remember("U2", "manager", "Kavita Rao", turn=1)
+    store.remember("U2", "manager", "Anil Rao", turn=2)
+
+    assert [row["value"] for row in store.active("U1") if row["key"] == "manager"] == ["Priya Nair"]
+
+
+def test_a_forget_does_not_make_two_episodes_share_an_id(tmp_path):
+    store = EpisodicMemory(tmp_path)
+    store.add("U1", "Raised TCK-0001 for the VPN fault.", "ticket")
+    store.add("U1", "Raised TCK-0002 for the laptop screen.", "ticket")
+    store.add("U1", "Booked a Thursday visit at 4 pm.", "booking")
+    store.forget("U1", "TCK-0001")
+    store.add("U2", "Reported the Wi-Fi dropping in Bengaluru.", "event")
+
+    ids = [row["id"] for row in store._read()]
+    assert len(ids) == len(set(ids))
+
+
 def test_a_new_episode_and_a_query_are_logged_and_a_rebuild_is_not(tmp_path, monkeypatch):
     """Embedding a new episode and a recall query writes an embed line each.
 
@@ -399,7 +439,7 @@ def test_asking_where_i_sit_does_not_write_a_fact(tmp_path):
 
     memory = Memory("U1", "B", root=tmp_path)
     memory.semantic.remember("U1", "location", "Pune office", turn=1)
-    written = memory.record_turn("Where do I sit?", "recall_fact", {}, turn=2)
+    written = memory.record_turn("Where do I sit?", "recall", {}, turn=2)
     assert written == []
     assert memory.semantic.active("U1")[0]["value"] == "Pune office"
 
@@ -509,7 +549,7 @@ def test_each_session_is_its_own_conversation_file(tmp_path):
         }],
     )
     second = ConversationLog("U1", "S-2", root=tmp_path)
-    second.append("Where do I sit?", "You sit at Pune office.", turn=1, intent="recall_fact")
+    second.append("Where do I sit?", "You sit at Pune office.", turn=1, intent="recall")
 
     assert first.path != second.path
     assert first.path.name == _session_filename("U1", "S-1")
@@ -545,7 +585,7 @@ def test_clear_user_removes_only_that_users_memory(tmp_path):
     first.episodic.add("U1", "Raised TCK-0001 for VPN.", "ticket", session="S-1")
     first.conversation.append("I sit at Pune.", "Noted.", turn=1, intent="provide_info")
     other_session = Memory("U1", "S-2", root=tmp_path)
-    other_session.conversation.append("Where do I sit?", "Pune.", turn=1, intent="recall_fact")
+    other_session.conversation.append("Where do I sit?", "Pune.", turn=1, intent="recall")
 
     second = Memory("U2", "S-1", root=tmp_path)
     second.semantic.remember("U2", "location", "Hyderabad", 1)
@@ -826,7 +866,7 @@ def test_the_window_quotes_only_completed_turns():
     history = [
         {"text": "I sit at the Pune office.", "bot": "Noted."},
         {"text": "Where do I sit?", "bot": "Pune."},
-        {"text": "And the floor?", "intent": "recall_fact"},
+        {"text": "And the floor?", "intent": "recall"},
     ]
     done = earlier_turns(history)
     assert [row["user"] for row in done] == ["I sit at the Pune office.", "Where do I sit?"]

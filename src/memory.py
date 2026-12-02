@@ -47,9 +47,9 @@ You are given the turns. Write one short paragraph a later session can read.
 # is flattened. Two ids that flatten to the same name would share a file.
 _UNSAFE = re.compile(r"[^A-Za-z0-9._-]+")
 
-# An intent that states nothing worth remembering. recall_fact is a question
+# An intent that states nothing worth remembering. recall is a question
 # about a fact already stored, so writing it would store the question itself.
-_SKIP_INTENTS = ("confirm", "reject", "out_of_scope", "recall_fact")
+_SKIP_INTENTS = ("confirm", "reject", "out_of_scope", "recall")
 
 
 def _session_filename(user: str, session: str) -> str:
@@ -213,7 +213,7 @@ class Memory:
     ) -> list[dict]:
         """Write the facts this turn stated. Returns the records written.
 
-        confirm, reject, out_of_scope and recall_fact state no fact and log
+        confirm, reject, out_of_scope and recall state no fact and log
         nothing. Anything else is handed to the semantic store, which itself
         writes nothing for small talk. A turn that is extracted is logged as
         call_type "extract", including one that states no fact.

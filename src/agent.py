@@ -102,15 +102,6 @@ FACT_REPLIES = {
     "note": "You told me: {value}",
 }
 
-# A past event is not a standing fact. "What did we do last time?" is about
-# an episode, not the office or the laptop, so it is not scored as either.
-_PAST_EVENT = re.compile(
-    r"\b(?:last time|previously|earlier|before)\b"
-    r"|\bwhat did (?:we|i|you)\b"
-    r"|\bwhat happened\b",
-    re.IGNORECASE,
-)
-
 # The reply instructions live in skills/ and are read from disk on each
 # reply, so editing the file changes the next session without a code change.
 # system_prompt_v1.md is the persona. book_slot_steps_v1.md is how a visit
@@ -183,9 +174,6 @@ CARRIED_SLOTS = (
     "ticket_id",
 )
 
-# "What was the last issue I raised?" and "my last booking" name no id.
-# The model files both under check_ticket or recall_fact. A booking word
-# reads the newest visit; anything else about a ticket reads the newest ticket.
 # A message that is only a hello. "Hi, my VPN is down" is a fault, not a
 # greeting, because the words after the hello are still there.
 _GREETING = re.compile(
@@ -310,14 +298,9 @@ def _booking_confirmation(said: str, result: dict, updated: bool) -> str:
     return f"{verb} the visit at {place} on {day} at {clock}."
 
 
-_LAST_BOOKING = re.compile(
-    r"\b(?:last|latest|recent|previous|my)\b.{0,40}\b(?:booking|visit|appointment|slot)\b"
-    r"|\b(?:booking|visit|appointment|slot)\b.{0,40}\b(?:last|latest|recent|previous)\b"
-    r"|\b(?:share|show|give|tell|what|whats|what's)\b.{0,40}\b(?:detail|details|status|info|information)\b.{0,40}\b(?:booking|visit|appointment|slot)\b"
-    r"|\b(?:detail|details|status)\b.{0,30}\b(?:booking|visit|appointment|slot)\b"
-    r"|\b(?:booking|visit|appointment|slot)\b.{0,30}\b(?:detail|details|status)\b",
-    re.IGNORECASE,
-)
+# "What was the last issue I raised?" names no id. The target says the user
+# wants a ticket. This pattern only tells "the newest ticket" from "which
+# ticket?", which the bot asks back.
 _LAST_TICKET = re.compile(
     r"\b(?:last|latest|recent|previous|any)\b.{0,40}\b(?:ticket|issue|problem|fault)s?\b"
     r"|\b(?:ticket|issue|problem|fault)s?\b.{0,40}\b(?:last|latest|recent|previous|raised|for me)\b"
@@ -536,6 +519,8 @@ class Session:
             "message_slots": dict(understood["slots"]),
             "slots": self.slots_so_far(),
         }
+        if "target" in understood:
+            snapshot["target"] = understood["target"]
         self.history.append(snapshot)
         if understood["intent"] == "book_slot" and self._reschedule(understood["slots"]):
             # The sentence asked to change a visit. The slot it named is
@@ -556,7 +541,7 @@ class Session:
             config=self._config_name(),
         )
         self.decision_noted = self._note_decision(text, understood["intent"])
-        return {
+        labelled = {
             "intent": understood["intent"],
             "source": understood["source"],
             "message_slots": dict(understood["slots"]),
@@ -564,6 +549,9 @@ class Session:
             "recalled": self.recalled,
             "turn": self.turn,
         }
+        if "target" in understood:
+            labelled["target"] = understood["target"]
+        return labelled
 
 
     def _note_decision(self, text: str, intent: str) -> bool:
@@ -763,13 +751,8 @@ class Session:
                 {"query": text},
             )
 
-        if intent == "check_ticket":
-            return self._lookup_record(text)
-
-        if intent == "recall_fact" and self._asks_for_record(text):
-            # "Last ticket" is sometimes labelled as a memory question. The
-            # ticket and the visit live in the helpdesk tables, not in facts.
-            return self._lookup_record(text)
+        if intent == "recall":
+            return self._recall(text, self.history[-1].get("target"))
 
         if intent == "fix_issue":
             if self.slots.get("ticket_id"):
@@ -792,39 +775,6 @@ class Session:
             # collecting. A provide_info turn with nothing left to ask is a
             # standing fact, not a yes, so it does not confirm the visit.
             return self._advance_booking()
-
-        if intent == "recall_fact" or self._asks_for_episode(text):
-            # A past event lives in the episode log, not in the fact store
-            # and not in the ticket table. "What did we do last time?" is
-            # often labelled out_of_scope, so the wording is checked too.
-            if self._asks_for_episode(text):
-                # Episodes are off until hybrid_mem. The question is then a
-                # miss, which is the point of the earlier configurations.
-                if not self.uses["episodic"]:
-                    return {"action": ACTION_NONE}
-                episode = self._episode_for(text)
-                if episode is None:
-                    return {"action": ACTION_NONE}
-                return self._tool(
-                    "recall_episode",
-                    episode,
-                    {"text": episode.get("text"), "type": episode.get("type")},
-                )
-            # Answered from memory, not from the knowledge base. A question
-            # states no new fact, so nothing is written on this turn either.
-            # Facts are off for no_rag and hybrid. hybrid_sem is the first
-            # configuration that may answer from the fact store.
-            if not self.uses["semantic"]:
-                return {"action": ACTION_NONE}
-            # The store holds only this user's facts. A question about
-            # another person has no answer there, so the closest fact of
-            # this user must not be read back as that person's fact.
-            if self._asks_about_other(text):
-                return {"action": ACTION_NONE}
-            fact = self._fact_for(text)
-            if fact is None:
-                return {"action": ACTION_NONE}
-            return self._tool("recall_fact", fact, {"key": fact.get("key"), "value": fact.get("value")})
 
         if intent == "confirm":
             if self.pending_booking and self.awaiting_confirmation and not self.missing_booking_slots():
@@ -897,35 +847,73 @@ class Session:
         # reject, provide_info, out_of_scope: nothing to call and nothing to ask.
         return {"action": ACTION_NONE}
 
-    def _asks_for_record(self, text: str) -> bool:
-        """True when the sentence asks for a ticket or a booking, not a fact."""
-        return bool(
-            _LAST_TICKET.search(text) or _LAST_BOOKING.search(text) or self._asks_past_booking(text)
-        )
+    def _recall(self, text: str, target: str | None) -> dict:
+        """Read back what the user asked for. The model named the source.
+
+        ticket and booking read the helpdesk tables. episode reads the
+        episode log. Anything else is a standing fact.
+        """
+        if target in ("ticket", "booking"):
+            return self._lookup_record(text, target)
+
+        if target == "episode":
+            # Episodes are off until hybrid_mem. The question is then a
+            # miss, which is the point of the earlier configurations.
+            if not self.uses["episodic"]:
+                return {"action": ACTION_NONE}
+            episode = self._episode_for(text)
+            if episode is None:
+                return {"action": ACTION_NONE}
+            return self._tool(
+                "recall_episode",
+                episode,
+                {"text": episode.get("text"), "type": episode.get("type")},
+            )
+
+        # Answered from memory, not from the knowledge base. A question
+        # states no new fact, so nothing is written on this turn either.
+        # Facts are off for no_rag and hybrid. hybrid_sem is the first
+        # configuration that may answer from the fact store.
+        if not self.uses["semantic"]:
+            return {"action": ACTION_NONE}
+        # The store holds only this user's facts. A question about
+        # another person has no answer there, so the closest fact of
+        # this user must not be read back as that person's fact.
+        if self._asks_about_other(text):
+            return {"action": ACTION_NONE}
+        fact = self._fact_for(text)
+        if fact is None:
+            return {"action": ACTION_NONE}
+        return self._tool("recall_fact", fact, {"key": fact.get("key"), "value": fact.get("value")})
 
     def _asks_past_booking(self, text: str) -> bool:
         """True when the sentence asks what was booked and episodic memory is on."""
         return bool(self.uses["episodic"] and _PAST_BOOKING.search(text or ""))
 
-    def _lookup_record(self, text: str) -> dict:
-        """Read the ticket or visit this sentence is asking about.
+    def _lookup_record(self, text: str, target: str) -> dict:
+        """Read the ticket or visit the model said this sentence is about.
 
-        A named ticket id still reads that ticket. "My last booking" reads
-        the newest visit, because a ticket row cannot answer it. "My last
-        issue" names no id, so it reads the newest ticket owned by this user.
-        A status question that names neither is asked back.
+        A booking reads the newest visit, because a ticket row cannot answer
+        it. A named ticket id still reads that ticket. "My last issue" names
+        no id, so it reads the newest ticket owned by this user. A status
+        question that names neither is asked back.
         """
-        if self._asks_past_booking(text):
-            # A close episode answers first. When none passes the cut-off,
-            # the newest visit row is the record of what was booked.
-            episode = self._episode_for(text)
-            if episode is not None:
-                return self._tool(
-                    "recall_episode",
-                    episode,
-                    {"text": episode.get("text"), "type": episode.get("type")},
-                )
-        if _LAST_BOOKING.search(text) or self._asks_past_booking(text):
+        if target == "booking":
+            # "What did I book last time?" asks about a past event. Without
+            # episodic memory the bot has no record of it, so it is a miss.
+            # The visit table answers it only when episodes are on.
+            if not self.uses["episodic"] and _PAST_BOOKING.search(text or ""):
+                return {"action": ACTION_NONE}
+            if self._asks_past_booking(text):
+                # A close episode answers first. When none passes the cut-off,
+                # the newest visit row is the record of what was booked.
+                episode = self._episode_for(text)
+                if episode is not None:
+                    return self._tool(
+                        "recall_episode",
+                        episode,
+                        {"text": episode.get("text"), "type": episode.get("type")},
+                    )
             found = latest_booking(
                 self.user,
                 config=self._config_name(),
@@ -964,17 +952,6 @@ class Session:
             db_path=self._db_path(),
         )
         return self._tool("get_ticket", found, {"ticket_id": ticket_id, "user": self.user})
-
-    def _asks_for_episode(self, text: str) -> bool:
-        """True when the sentence asks what happened before, not for a fact.
-
-        "Where do I sit?" is a standing fact. "What did we do last time?"
-        is an episode. A ticket or a booking still goes to the helpdesk
-        tables, so those sentences are not treated as episodes.
-        """
-        if self._asks_for_record(text):
-            return False
-        return _PAST_EVENT.search(text or "") is not None
 
     def _asks_about_other(self, text: str) -> bool:
         """True when the question is about a named person who is not the asker.
@@ -1213,15 +1190,10 @@ class Session:
         # Only the hello gets the greeting line, so the refusal stays a refusal.
         if intent == "out_of_scope" and is_greeting(text):
             intent = "greeting"
-        # "What did we do last time?" with nothing stored is not a refusal
-        # of a payroll question. It is a memory miss.
-        if self._asks_for_episode(text) and intent in ("out_of_scope", "recall_fact"):
-            # Nothing stored is close enough. The fallback is exact, and the
-            # model is not asked to soften it into a guess.
-            return FALLBACK
-        # A question about the user that matched nothing stored. Same reason:
-        # the model invents an office when it is asked to reword the miss.
-        if intent == "recall_fact":
+        # A recall that matched nothing stored. The fallback is exact, and the
+        # model is not asked to soften it into a guess: it invents an office
+        # when it is asked to reword the miss.
+        if intent == "recall":
             return FALLBACK
         # A knowledge-base question that reaches this point was not searched.
         # decide() returns "none" for ask_kb only when the config reads no
