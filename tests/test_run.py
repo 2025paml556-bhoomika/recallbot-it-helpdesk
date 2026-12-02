@@ -12,7 +12,6 @@ import json
 import pytest
 
 from src.agent import FALLBACK, Session
-from src.nlu import _rule_based
 from src.config import ABLATION_CONFIGS, ABLATION_USES
 from src.memory import Memory
 from src.run import run_config
@@ -20,10 +19,9 @@ from src.run import run_config
 
 @pytest.fixture(autouse=True)
 def no_model(monkeypatch):
-    """Label by a rule stand-in and phrase a tool result as itself."""
+    """Label by a keyword stand-in and phrase a tool result as itself."""
     def understand(text, **kwargs):
-        ruled = _rule_based(text)
-        return ruled if ruled is not None else _label(text)
+        return _label(text)
 
     def chat(prompt, **kwargs):
         return "Stub reply."

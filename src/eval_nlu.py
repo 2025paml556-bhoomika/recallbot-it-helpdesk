@@ -23,14 +23,8 @@ def load_labels(path=LABELS_PATH) -> list[dict]:
 
 
 def slots_match(predicted: dict, expected: dict) -> bool:
-    from src.nlu import _same_place
-
     for name, value in expected.items():
         got = predicted.get(name)
-        if name == "location" and isinstance(got, str) and isinstance(value, str):
-            if not _same_place(got, value):
-                return False
-            continue
         if got != value:
             return False
     return True

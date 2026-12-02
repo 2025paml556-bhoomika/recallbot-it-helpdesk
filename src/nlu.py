@@ -1,8 +1,8 @@
 """Hybrid intent and slot detection.
 
-Rules run first. A short yes or no, a ticket id on its own, or an asset id is
-unambiguous, so those never spend a model call. Everything else goes to the
-chat model at temperature 0, which must reply with JSON and nothing else.
+Every sentence goes to the chat model at temperature 0, which must reply
+with JSON and nothing else. No rule picks the intent and no code edits the
+slots after the model replies.
 
 The model labels the sentence. It does not answer it, and it does not call a
 tool. A slot the user did not state stays null; the parser drops any extra
@@ -41,22 +41,6 @@ SLOT_NAMES = (
     "asset_id",
     "ticket_id",
 )
-
-# Codes the knowledge base and the test conversation actually use. A rule
-# matches these rather than any token that looks like a code, so a made-up
-# string is not promoted to an error code.
-ERROR_CODES = (
-    "ERR-VPN-809",
-    "ERR-VPN-104",
-    "ERR-VPN-440",
-    "ERR-WIFI-220",
-    "ERR-PRINT-017",
-    "ERR-MFA-003",
-)
-
-TICKET_RE = re.compile(r"\bTCK-\d+\b", re.IGNORECASE)
-ASSET_RE = re.compile(r"\bLAP-[A-Z0-9]+\b", re.IGNORECASE)
-ERROR_RE = re.compile(r"\b(?:" + "|".join(ERROR_CODES) + r")\b", re.IGNORECASE)
 
 # "Please forget my personal phone number. Don't keep 98220 11435."
 # The key is named in words. The value, when the sentence gives one, is
@@ -101,59 +85,6 @@ def forget_request(text: str) -> dict | None:
             return {"key": key, "value": value}
     return None
 
-
-_YES = re.compile(
-    r"^(yes|yeah|yep|sure|go ahead|please do|book it|confirm)[\s.!]*$",
-    re.IGNORECASE,
-)
-# "ok" after a booking is an acknowledgement, not another yes. It must not
-# be labelled confirm, which replies "there is nothing waiting to book".
-_ACK = re.compile(
-    r"^(ok|okay|thanks|thank you|thx|cheers|got it|alright|cool)[\s.!]*$",
-    re.IGNORECASE,
-)
-_NO = re.compile(
-    r"^(no|nope|nah|don'?t|do not|stop|cancel|never mind)[\s.!]*$",
-    re.IGNORECASE,
-)
-
-# An explicit change of the user's own office. The destination is the new
-# fact and the origin is not. A bare "to the Pune office" is not a change:
-# that sentence is usually answering a booking question.
-_MOVE_TO = re.compile(
-    r"\b(?:"
-    r"(?:update|change|set)\s+my\s+(?:location|office)\s+(?:from\s+.+?\s+)?to"
-    r"|(?:moved|shifting|shifted|moving)\s+from\s+.+?\s+to"
-    r")\s+([A-Z][A-Za-z]+(?:\s+office)?)",
-    re.IGNORECASE,
-)
-
-# Changing a booked visit, as opposed to a standing fact such as "change my
-# office". The verb has to sit next to a visit word, so "change my office to
-# Gurugram" is not a reschedule.
-# A question about the user's own ticket or visit, not a standing fact.
-_LAST_RECORD = re.compile(
-    r"\b(?:ticket|issue|problem|fault|booking|visit|appointment)s?\b",
-    re.IGNORECASE,
-)
-
-# "Share the details of booking" asks to read a visit, not to book one.
-# "Book a visit" and "change the timing of my booking" are requests, not reads.
-_BOOKING_DETAILS = re.compile(
-    r"\b(?:share|show|give|tell|what|whats|what's)\b.{0,40}\b(?:detail|details|status|info|information)\b"
-    r"|\b(?:detail|details|status)\b.{0,30}\b(?:booking|visit|appointment|slot)\b"
-    r"|\b(?:booking|visit|appointment|slot)\b.{0,30}\b(?:detail|details|status)\b",
-    re.IGNORECASE,
-)
-
-_RESCHEDULE = re.compile(
-    r"\b(?:"
-    r"(?:change|move|reschedule|shift|update)\s+(?:the\s+|my\s+)?(?:timing|time|day|date|slot|booking|visit|appointment)"
-    r"|(?:change|move|reschedule|shift)\s+it\b"
-    r"|reschedule\b"
-    r")",
-    re.IGNORECASE,
-)
 
 SYSTEM_PROMPT = """You label one IT helpdesk message. Reply with a single JSON object and no other text.
 
@@ -201,40 +132,12 @@ def empty_slots() -> dict:
     return {name: None for name in SLOT_NAMES}
 
 
-def _rule_based(text: str) -> dict | None:
-    """Labels a sentence only when a rule is unambiguous. Otherwise None."""
-    stripped = text.strip()
-    if _YES.match(stripped):
-        return {"intent": "confirm", "slots": empty_slots(), "source": "rule"}
-    if _ACK.match(stripped):
-        return {"intent": "out_of_scope", "slots": empty_slots(), "source": "rule"}
-    if _NO.match(stripped):
-        return {"intent": "reject", "slots": empty_slots(), "source": "rule"}
-
-    # A ticket id with no other request is a status check. A longer sentence
-    # that merely mentions one still goes to the model.
-    if TICKET_RE.fullmatch(stripped):
-        slots = empty_slots()
-        slots["ticket_id"] = TICKET_RE.fullmatch(stripped).group(0).upper()
-        return {"intent": "check_ticket", "slots": slots, "source": "rule"}
-
-    return None
-
-
-# "The same time is fine" answers a booking question by pointing at the time
-# already given. It names no clock time, so the model calls it confirm and the
-# visit is written with no time. It is the time answer, not the yes.
+# "The same time is fine" names no clock time. src.agent reads this pattern
+# to fill the time from the visit that was last booked.
 _SAME_TIME = re.compile(
     r"\b(?:same|that)\s+time\b|\btime\s+is\s+fine\b",
     re.IGNORECASE,
 )
-
-
-def _same_time(text: str) -> dict | None:
-    """A reply that reuses the time already on the visit, without naming one."""
-    if not _SAME_TIME.search(text or ""):
-        return None
-    return {"intent": "book_slot", "slots": empty_slots(), "source": "rule"}
 
 
 def _extract_json(reply: str) -> dict:
@@ -276,47 +179,6 @@ def _normalise(parsed: dict) -> dict:
     return {"intent": intent, "slots": slots, "source": "llm"}
 
 
-# A place the user named while answering "which office, floor, and desk?".
-# The model often keeps only the city ("Pune office") and drops the floor
-# and the desk. The whole reply is the place when the question asked for one
-# and the reply itself is not a day or a clock time.
-_PLACE_QUESTION = re.compile(r"\b(?:office|floor|desk)\b", re.IGNORECASE)
-_CLOCK_TIME = re.compile(
-    r"\b\d{1,2}(?::\d{2})?\s*(?:am|pm)\b|\b(?:morning|afternoon|evening|noon)\b",
-    re.IGNORECASE,
-)
-_WEEKDAY = re.compile(
-    r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|today)\b",
-    re.IGNORECASE,
-)
-
-
-def _looks_like_place(text: str) -> bool:
-    """True when the sentence names a place and is not only a day or a time."""
-    stripped = text.strip()
-    if not stripped or _CLOCK_TIME.search(stripped) or _WEEKDAY.search(stripped):
-        return False
-    return _PLACE_QUESTION.search(stripped) is not None
-
-
-def _keep_full_place(text: str, result: dict, pending_question: str | None) -> dict:
-    """Put the floor and the desk back when the model kept only the city.
-
-    Runs only on the answer to the place question. A standing "I sit at the
-    Pune office" is not rewritten, and a day or a time is left in its slot.
-    """
-    question = pending_question or ""
-    if not _PLACE_QUESTION.search(question):
-        return result
-    if not _looks_like_place(text):
-        return result
-    result["intent"] = "book_slot"
-    result["slots"]["location"] = re.sub(r"\s+", " ", text).strip(" .")
-    result["slots"]["date"] = None
-    result["slots"]["time"] = None
-    return result
-
-
 # "Go ahead with the refresh" states a decision. It does not answer a booking
 # question. A confirm needs an open question, or a booking word in the sentence.
 _BOOKING_WORD = re.compile(
@@ -329,8 +191,8 @@ _SHORT_REPLY_WORDS = 6
 def _demote_idle_confirm(text: str, result: dict, pending_question: str | None) -> dict:
     """Relabel a long, unprompted "go ahead" sentence as provide_info.
 
-    A bare "yes" is a rule hit and never reaches this code. A confirm with
-    no open question and no booking word is a stated decision, not a yes.
+    A confirm with no open question and no booking word is a stated
+    decision, not a yes.
     """
     if result["intent"] != "confirm" or pending_question:
         return result
@@ -347,69 +209,6 @@ _LOCATION_WORDS = (
     ("second", "2nd"),
     ("first", "1st"),
 )
-
-
-def _place_tokens(value: str) -> set[str]:
-    text = value.lower().replace(",", " ")
-    for word, ordinal in _LOCATION_WORDS:
-        text = text.replace(word, ordinal)
-    return set(text.split())
-
-
-def _same_place(predicted: str, expected: str) -> bool:
-    """True when both name the same place, ignoring word order and 3rd/third."""
-    return _place_tokens(predicted) == _place_tokens(expected)
-
-
-def _apply_known_codes(text: str, result: dict) -> dict:
-    """Fill a code the model left null when the sentence states it verbatim.
-
-    This only copies a code that is literally present. It never invents one,
-    and it never overwrites a value the model already extracted.
-    """
-    slots = result["slots"]
-    if slots["error_code"] is None:
-        found = ERROR_RE.search(text)
-        if found:
-            slots["error_code"] = found.group(0).upper()
-    if slots["ticket_id"] is None:
-        found = TICKET_RE.search(text)
-        if found:
-            slots["ticket_id"] = found.group(0).upper()
-    if slots["asset_id"] is None:
-        found = ASSET_RE.search(text)
-        if found:
-            slots["asset_id"] = found.group(0).upper()
-    # "desk 14" is a place. A model that parks it in time has mis-labelled a
-    # location, and the slot is cleared rather than kept as a clock time.
-    time_value = slots["time"]
-    if isinstance(time_value, str) and re.fullmatch(r"desk\s*\d+", time_value.strip(), re.IGNORECASE):
-        slots["time"] = None
-        if slots["location"] and "desk" not in slots["location"].lower():
-            slots["location"] = f"{slots['location']}, {time_value.strip()}"
-    # "Update my location from Pune to Gurugram" states a new office. qwen2.5:3b
-    # often labels that as provide_info but leaves location null, or calls the
-    # whole sentence out_of_scope. The new place is the destination of the move.
-    moved = _MOVE_TO.search(text)
-    if moved and slots["location"] is None:
-        result["intent"] = "provide_info"
-        slots["location"] = moved.group(1).strip(" .")
-    # "Can I change the timing of my booking?" is a visit change. qwen2.5:3b
-    # often calls that out_of_scope. A standing office move is left alone.
-    elif result["intent"] == "out_of_scope" and _RESCHEDULE.search(text) and moved is None:
-        result["intent"] = "book_slot"
-    # "What was the last issue I raised?" is a ticket lookup. The same model
-    # often files it as recall_fact, which never opens the ticket table.
-    elif result["intent"] == "recall_fact" and _LAST_RECORD.search(text):
-        result["intent"] = "check_ticket"
-    # "Share the details of booking" is a read. qwen2.5:3b often calls it
-    # book_slot, which then asks for a day and a time the user did not request.
-    elif result["intent"] in ("book_slot", "ask_kb", "recall_fact") and _BOOKING_DETAILS.search(text) and moved is None:
-        if not _RESCHEDULE.search(text):
-            result["intent"] = "check_ticket"
-            for name in ("location", "date", "time"):
-                result["slots"][name] = None
-    return result
 
 
 def _user_prompt(text: str, pending_question: str | None) -> str:
@@ -439,22 +238,14 @@ def understand(
 ) -> dict:
     """Label one user sentence.
 
-    Returns {"intent", "slots", "source"}. source is "rule" or "llm".
-    A rule hit makes no model call and writes no log line. An LLM hit is
-    logged by chat() as call_type "nlu" with the API's own token counts.
+    Returns {"intent", "slots", "source"}. source is always "llm".
+    Every call is logged by chat() as call_type "nlu" with the API's own
+    token counts.
     When trace is a list, the system prompt, the user prompt and the model
     reply are appended to it so the session file can record the call.
     pending_question is the line the assistant asked on the previous turn,
-    when that question is still unanswered. It is not sent for a rule hit.
+    when that question is still unanswered.
     """
-    ruled = _rule_based(text)
-    if ruled is not None:
-        return ruled
-    # Only while a visit question is open. Said on its own, "same time" is
-    # not a booking answer and the model may label it however it reads.
-    if pending_question and _same_time(text) is not None:
-        return _same_time(text)
-
     # Labelling reads the sentence only. No chunk or memory is retrieved,
 # so retrieved_tokens is 0.
     reply = chat(
@@ -471,8 +262,6 @@ def understand(
         retrieved_tokens=0,
     )
     result = _normalise(_extract_json(reply))
-    result = _apply_known_codes(text, result)
-    result = _keep_full_place(text, result, pending_question)
     return _demote_idle_confirm(text, result, pending_question)
 
 
