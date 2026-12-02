@@ -1688,37 +1688,37 @@
       "turn": 45, "session": "B", "user": "U2",
       "text": "My laptop keeps dropping off CORP-WIFI. Please raise a ticket for it.",
       "tags": ["slot_fill"],
-      "notes": "U2's first fault report. Nothing is written until U2 confirms.",
+      "notes": "U2's first fault report. Turns 31 to 33 already gave the office and a time, so the only open slot is the day. Nothing is written until U2 confirms.",
       "expect": {
         "no_rag": {
           "intent": "fix_issue",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk", "office"]],
+          "ask_slot": "date",
+          "reply_contains": [["day", "when", "date"]],
           "state": {"pending_booking": true, "awaiting_confirmation": false},
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid": {
           "intent": "fix_issue",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk", "office"]],
+          "ask_slot": "date",
+          "reply_contains": [["day", "when", "date"]],
           "state": {"pending_booking": true, "awaiting_confirmation": false},
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid_sem": {
           "intent": "fix_issue",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk", "office"]],
+          "ask_slot": "date",
+          "reply_contains": [["day", "when", "date"]],
           "state": {"pending_booking": true, "awaiting_confirmation": false},
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid_mem": {
           "intent": "fix_issue",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk", "office"]],
+          "ask_slot": "date",
+          "reply_contains": [["day", "when", "date"]],
           "state": {"pending_booking": true, "awaiting_confirmation": false},
           "db": {"tickets": 1, "bookings": 1}
         }
