@@ -320,36 +320,37 @@
       "text": "It's been doing this all week and it's blocking the month-end close. I'd like it raised as a ticket.",
       "tags": ["event"],
       "events": [{"type": "ticket_raised", "summary": "Ticket requested for the ERR-VPN-809 VPN failure"}],
+      "notes": "Turns 3 and 5 already gave the office and a time. The visit starts with those values, so the only open slot is the day.",
       "expect": {
         "no_rag": {
           "intent": "fix_issue",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk", "office"]],
+          "ask_slot": "date",
+          "reply_contains": [["day", "when", "date"]],
           "state": {"pending_booking": true, "awaiting_confirmation": false},
           "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid": {
           "intent": "fix_issue",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk", "office"]],
+          "ask_slot": "date",
+          "reply_contains": [["day", "when", "date"]],
           "state": {"pending_booking": true, "awaiting_confirmation": false},
           "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid_sem": {
           "intent": "fix_issue",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk", "office"]],
+          "ask_slot": "date",
+          "reply_contains": [["day", "when", "date"]],
           "state": {"pending_booking": true, "awaiting_confirmation": false},
           "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid_mem": {
           "intent": "fix_issue",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk", "office"]],
+          "ask_slot": "date",
+          "reply_contains": [["day", "when", "date"]],
           "state": {"pending_booking": true, "awaiting_confirmation": false},
           "db": {"tickets": 0, "bookings": 0}
         }
@@ -357,149 +358,181 @@
     },
     {
       "turn": 11, "session": "A", "user": "U1",
-      "text": "Can someone from the desk come to my desk and look at it?",
+      "text": "Thursday, please.",
       "tags": ["slot_fill"],
-      "slots": {"issue_type": "VPN failure ERR-VPN-809"},
+      "notes": "This answers the day question from turn 10. Place and time are already held, so the bot asks for confirmation.",
       "expect": {
         "no_rag": {
-          "intent": ["book_slot", "fix_issue"],
+          "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk", "office"]],
-          "session_slots": {"issue_type": "VPN ERR-VPN-809"}
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "session_slots": {"date": "Thursday"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
+          "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid": {
-          "intent": ["book_slot", "fix_issue"],
+          "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk", "office"]],
-          "session_slots": {"issue_type": "VPN ERR-VPN-809"}
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "session_slots": {"date": "Thursday"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
+          "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid_sem": {
-          "intent": ["book_slot", "fix_issue"],
+          "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk", "office"]],
-          "session_slots": {"issue_type": "VPN ERR-VPN-809"}
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "session_slots": {"date": "Thursday"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
+          "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid_mem": {
-          "intent": ["book_slot", "fix_issue"],
+          "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk", "office"]],
-          "session_slots": {"issue_type": "VPN ERR-VPN-809"}
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "session_slots": {"date": "Thursday"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
+          "db": {"tickets": 0, "bookings": 0}
         }
       }
     },
     {
       "turn": 12, "session": "A", "user": "U1",
-      "text": "The Pune office.",
-      "tags": ["slot_fill", "needs_clarification"],
-      "notes": "The site is known but the floor was never given as a slot, so the bot should ask which floor before booking.",
+      "text": "My desk is at the Pune office, third floor, desk 14.",
+      "tags": ["slot_fill"],
+      "notes": "The user gives the full desk place. It replaces the place held so far, and the bot asks for confirmation again.",
       "expect": {
         "no_rag": {
           "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk"]],
-          "reply_not_contains": ["Which day", "What time", "Shall I book"],
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Thursday"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
           "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid": {
           "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk"]],
-          "reply_not_contains": ["Which day", "What time", "Shall I book"],
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Thursday"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
           "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid_sem": {
           "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk"]],
-          "reply_not_contains": ["Which day", "What time", "Shall I book"],
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Thursday"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
           "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid_mem": {
           "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "location",
-          "reply_contains": [["floor", "desk"]],
-          "reply_not_contains": ["Which day", "What time", "Shall I book"],
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Thursday"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
           "db": {"tickets": 0, "bookings": 0}
         }
       }
     },
     {
       "turn": 13, "session": "A", "user": "U1",
-      "text": "Third floor, desk 14.",
+      "text": "Make it 4 pm.",
       "tags": ["slot_fill"],
-      "slots": {"location": "Pune office, 3rd floor, desk 14"},
+      "notes": "The user replaces the time held so far. The visit is not booked until the user confirms.",
       "expect": {
         "no_rag": {
           "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "date",
-          "reply_contains": [["day", "when", "date"]],
-          "session_slots": {"location": "Pune office, 3rd floor, desk 14"}
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Thursday", "time": "4 pm"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
+          "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid": {
           "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "date",
-          "reply_contains": [["day", "when", "date"]],
-          "session_slots": {"location": "Pune office, 3rd floor, desk 14"}
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Thursday", "time": "4 pm"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
+          "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid_sem": {
           "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "date",
-          "reply_contains": [["day", "when", "date"]],
-          "session_slots": {"location": "Pune office, 3rd floor, desk 14"}
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Thursday", "time": "4 pm"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
+          "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid_mem": {
           "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "date",
-          "reply_contains": [["day", "when", "date"]],
-          "session_slots": {"location": "Pune office, 3rd floor, desk 14"}
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Thursday", "time": "4 pm"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
+          "db": {"tickets": 0, "bookings": 0}
         }
       }
     },
     {
       "turn": 14, "session": "A", "user": "U1",
-      "text": "Thursday, please.",
-      "tags": ["slot_fill", "needs_clarification"],
-      "notes": "The day is known but not the time, so the bot should ask for a time of day.",
+      "text": "Can you keep it on Thursday?",
+      "tags": ["slot_fill"],
+      "notes": "A question about a held slot changes no slot. The bot still waits for confirmation.",
       "expect": {
         "no_rag": {
           "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "time",
-          "reply_contains": [["time", "what time", "o'clock"]],
-          "session_slots": {"date": "Thursday"}
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "reply_not_contains": ["Which day", "What time", "Which office"],
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Thursday", "time": "4 pm"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
+          "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid": {
           "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "time",
-          "reply_contains": [["time", "what time", "o'clock"]],
-          "session_slots": {"date": "Thursday"}
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "reply_not_contains": ["Which day", "What time", "Which office"],
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Thursday", "time": "4 pm"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
+          "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid_sem": {
           "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "time",
-          "reply_contains": [["time", "what time", "o'clock"]],
-          "session_slots": {"date": "Thursday"}
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "reply_not_contains": ["Which day", "What time", "Which office"],
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Thursday", "time": "4 pm"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
+          "db": {"tickets": 0, "bookings": 0}
         },
         "hybrid_mem": {
           "intent": "book_slot",
           "action": "ask",
-          "ask_slot": "time",
-          "reply_contains": [["time", "what time", "o'clock"]],
-          "session_slots": {"date": "Thursday"}
+          "ask_slot": null,
+          "reply_contains": [["Shall I book", "confirm"]],
+          "reply_not_contains": ["Which day", "What time", "Which office"],
+          "session_slots": {"location": "Pune office, 3rd floor, desk 14", "date": "Thursday", "time": "4 pm"},
+          "state": {"pending_booking": true, "awaiting_confirmation": true},
+          "db": {"tickets": 0, "bookings": 0}
         }
       }
     },
