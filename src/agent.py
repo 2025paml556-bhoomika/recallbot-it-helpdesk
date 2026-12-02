@@ -204,9 +204,23 @@ def is_greeting(text: str) -> bool:
     return _GREETING.match(text or "") is not None
 
 
+# A short closing sentence that carries thanks, such as "Thanks, that's all
+# for today." or "Great, thanks for the help today." It has no question mark
+# and few words. A longer sentence is a request, so it is not matched.
+# The caller only uses this when the NLU already labelled the turn
+# out_of_scope or confirm, so a thanks before a real request is not affected.
+_THANKS_WORD = re.compile(r"\b(?:thanks|thank you|thx|cheers|appreciate)\b", re.IGNORECASE)
+_CLOSING_MAX_WORDS = 10
+
+
 def is_ack(text: str) -> bool:
     """True when the message is only thanks or "ok", with no request after it."""
-    return _ACK.match(text or "") is not None
+    body = text or ""
+    if _ACK.match(body) is not None:
+        return True
+    if "?" in body or len(body.split()) > _CLOSING_MAX_WORDS:
+        return False
+    return _THANKS_WORD.search(body) is not None
 
 
 def _booking_confirmation(said: str, result: dict, updated: bool) -> str:
