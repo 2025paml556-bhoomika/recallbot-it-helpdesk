@@ -1237,16 +1237,23 @@ class Session:
     def _kept_hits(self, hits: list[dict]) -> list[dict]:
         """The hits the reply may quote.
 
-        A dense hit below the relevance cut-off is dropped. Hybrid scores
-        are rank-fusion scores, not cosines, so only a dense score is
-        compared. An empty list means the question has no passage.
+        A dense hit below the relevance cut-off is dropped. A hybrid score
+        is a rank-fusion score, not a cosine, so each hybrid hit carries its
+        cosine in dense_score. A hybrid hit found only by BM25 has a cosine
+        of 0, so the hybrid hits are judged as a set: when the best cosine
+        is below the cut-off, all of them are dropped. An empty list means
+        the question has no passage.
         """
-        kept = []
-        for hit in hits or []:
-            if hit.get("mode") == "dense" and hit.get("score", 0) < RELEVANCE_THRESHOLD:
-                continue
-            kept.append(hit)
-        return kept
+        hits = list(hits or [])
+        # A hybrid hit with no dense_score has no cosine, so it is not judged.
+        scored = [hit for hit in hits if hit.get("mode") == "hybrid" and "dense_score" in hit]
+        if scored and max(hit["dense_score"] for hit in scored) < RELEVANCE_THRESHOLD:
+            hits = [hit for hit in hits if hit not in scored]
+        return [
+            hit
+            for hit in hits
+            if not (hit.get("mode") == "dense" and hit.get("score", 0) < RELEVANCE_THRESHOLD)
+        ]
 
     def _passages(self, hits: list[dict]) -> str:
         """The passages the reply may quote, each labelled with its cite id.

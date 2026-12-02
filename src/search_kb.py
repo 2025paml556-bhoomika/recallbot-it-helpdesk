@@ -25,9 +25,12 @@ MODES = ("dense", "bm25", "hybrid")
 FUSE_DEPTH = 20
 
 # Cosine similarity below this is treated as "nothing relevant" (T4.15).
-# In-scope questions on this index sit well above it; the cafeteria question
-# does not. Step 9 uses the same cut-off for the "I don't know" fallback.
-RELEVANCE_THRESHOLD = 0.30
+# Measured on this index (top-1 dense score, chunk sizes 128 and 512):
+#   cafeteria questions   0.224 to 0.309
+#   in-scope questions    0.377 to 0.735
+# The cut-off lies in the gap. Measure again if the KB or the embedder changes.
+# Step 9 uses the same cut-off for the "I don't know" fallback.
+RELEVANCE_THRESHOLD = 0.34
 
 _bm25_cache: dict[int | None, tuple[BM25, list[dict]]] = {}
 
@@ -132,8 +135,8 @@ def search_hybrid(
         _, meta = load()
     by_id = {row["chunk_id"]: row for row in _chunks_of(meta, size)}
 
-    dense_ids = [
-        row["chunk_id"]
+    dense_rows = [
+        row
         for row in search_dense(
             query,
             top_k=FUSE_DEPTH,
@@ -146,14 +149,21 @@ def search_hybrid(
         )
         if row["chunk_id"] in by_id
     ]
+    dense_ids = [row["chunk_id"] for row in dense_rows]
+    # The fused score is a rank score. It cannot say if a chunk is relevant.
+    # The cosine can, so each hit keeps its own. A chunk that is not in the
+    # dense ranking gets 0.0.
+    cosine = {row["chunk_id"]: row["score"] for row in dense_rows}
     bm25, bm25_rows = bm25_index(size, meta)
     bm25_ids = [bm25_rows[i]["chunk_id"] for i, _ in bm25.search(query, top_k=FUSE_DEPTH)]
 
     fused = fuse([dense_ids, bm25_ids])
-    return [
-        _hit(by_id[chunk_id], rank, score, "hybrid")
-        for rank, (chunk_id, score) in enumerate(fused[:top_k], start=1)
-    ]
+    hits = []
+    for rank, (chunk_id, score) in enumerate(fused[:top_k], start=1):
+        hit = _hit(by_id[chunk_id], rank, score, "hybrid")
+        hit["dense_score"] = cosine.get(chunk_id, 0.0)
+        hits.append(hit)
+    return hits
 
 
 def search_kb(
