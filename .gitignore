@@ -36,3 +36,5 @@ memory/*
 !memory/.gitkeep
 results/*
 logs/*
+ui_server.err
+ui_server.log

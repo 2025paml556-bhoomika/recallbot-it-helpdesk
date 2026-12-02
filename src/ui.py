@@ -39,17 +39,19 @@ _sessions: dict[tuple[str, str], Session] = {}
 _lock = threading.Lock()
 
 
-def get_session(user: str, session: str, strategy: str = "full") -> Session:
+def get_session(user: str, session: str, strategy: str = "full", config: str | None = None) -> Session:
     # The page sends the id it minted for this tab. A missing one still has
-    # to name something, but a real tab always sends its own. The strategy is
-    # fixed when the session is created: changing it in the page starts a new
-    # conversation, so a chat is never half full and half trim.
+    # to name something, but a real tab always sends its own. The strategy and
+    # the config are fixed when the session is created: changing either in the
+    # page starts a new conversation, so a chat is never half one and half the
+    # other. A config of None reads every memory, as the page always did.
     chosen = strategy if strategy in STRATEGIES else "full"
+    ablation = config if config in ABLATION_CONFIGS else None
     key = (user.strip() or "U1", session.strip() or "tab")
     with _lock:
         found = _sessions.get(key)
         if found is None:
-            found = Session(*key, strategy=chosen)
+            found = Session(*key, strategy=chosen, config=ablation)
             found.run_id = f"stm-{chosen}"
             _sessions[key] = found
         return found
@@ -141,9 +143,9 @@ def _changed_slot(decision: dict) -> int | None:
     return slot_id if isinstance(slot_id, int) else None
 
 
-def turn(user: str, session: str, text: str, strategy: str = "full") -> dict:
+def turn(user: str, session: str, text: str, strategy: str = "full", config: str | None = None) -> dict:
     """One user message through the real agent. Recall is captured before write."""
-    current = get_session(user, session, strategy)
+    current = get_session(user, session, strategy, config)
     labelled = current.ingest(text)
     decision = current.decide(text)
     said = current.reply(text, decision)
@@ -170,6 +172,7 @@ def turn(user: str, session: str, text: str, strategy: str = "full") -> dict:
         "state": snapshot(user),
         "changed_slot": _changed_slot(decision),
         "strategy": current.strategy,
+        "config": current.config or "live",
         "window": current._history_block(),
     }
 
@@ -254,7 +257,8 @@ class Handler(BaseHTTPRequestHandler):
                     self._send_json({"error": "type a message first"}, status=400)
                     return
                 strategy = str(body.get("strategy") or "full")
-                self._send_json(turn(user, session, text, strategy))
+                config = str(body.get("config") or "live")
+                self._send_json(turn(user, session, text, strategy, config))
             elif path == "/api/forget":
                 self._send_json(forget(user, session, str(body.get("value") or "")))
             elif path == "/api/end":
@@ -374,6 +378,15 @@ PAGE = """<!DOCTYPE html>
       <option value="summary">summary</option>
     </select>
   </label>
+  <label>Config
+    <select id="config">
+      <option value="live">live (all memory)</option>
+      <option value="no_rag">no_rag</option>
+      <option value="hybrid">hybrid</option>
+      <option value="hybrid_sem">hybrid_sem</option>
+      <option value="hybrid_mem">hybrid_mem</option>
+    </select>
+  </label>
   <button type="button" class="ghost" id="do-clear">Clear this user</button>
   <label>Saved run
     <select id="run-config"></select>
@@ -439,7 +452,12 @@ if (!sessionId) {
 $("session-label").textContent = "Session " + sessionId;
 
 function who() {
-  return { user: $("user").value, session: sessionId, strategy: $("strategy").value };
+  return {
+    user: $("user").value,
+    session: sessionId,
+    strategy: $("strategy").value,
+    config: $("config").value,
+  };
 }
 
 function add(cls, text) {
@@ -547,6 +565,7 @@ $("composer").addEventListener("submit", async (event) => {
       " · turn " + data.turn + " · " + data.strategy +
       " · action " + data.action +
       (data.tool ? " (" + data.tool + ")" : "") +
+      " | config " + data.config +
       (data.window ? "<br><b>window sent:</b><br>" +
         data.window.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\\n/g, "<br>")
         : "<br><b>window sent:</b> none"));
@@ -598,6 +617,12 @@ $("do-clear").addEventListener("click", async () => {
   } catch (err) {
     note('<span class="error">' + err.message + "</span>");
   }
+});
+
+$("config").addEventListener("change", () => {
+  // The config decides which memories the bot may read. It is fixed when
+  // the session starts, so a new choice needs a new session.
+  freshSession();
 });
 
 $("strategy").addEventListener("change", () => {
