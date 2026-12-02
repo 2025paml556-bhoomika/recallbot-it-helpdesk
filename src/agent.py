@@ -27,7 +27,7 @@ from src.context_builder import assert_budget, assemble
 from src.history import STRATEGIES, window_text
 from src.llm import chat
 from src.memory import Memory
-from src.nlu import SLOT_NAMES, forget_request, understand
+from src.nlu import SLOT_NAMES, understand
 from src.search_kb import RELEVANCE_THRESHOLD
 from src.tools import (
     NOT_FOUND,
@@ -242,6 +242,49 @@ _SAME_TIME = re.compile(
 )
 
 _UPDATE_WORDS = re.compile(r"\b(?:updated|changed|moved|rescheduled)\b", re.IGNORECASE)
+
+# "Please forget my personal phone number. Don't keep 98220 11435."
+# The key is named in words. The value, when the sentence gives one, is
+# the thing that must also leave the episodes and the notes.
+_FORGET = re.compile(
+    r"\b(?:forget|delete|erase|remove|don'?t keep|do not keep)\b",
+    re.IGNORECASE,
+)
+_FORGET_KEY = (
+    ("personal_phone", re.compile(r"\b(?:phone|mobile)\b", re.IGNORECASE)),
+    ("manager", re.compile(r"\bmanager\b", re.IGNORECASE)),
+    ("office", re.compile(r"\boffice\b", re.IGNORECASE)),
+    ("location", re.compile(r"\b(?:location|where i sit)\b", re.IGNORECASE)),
+    ("laptop_model", re.compile(r"\blaptop model\b", re.IGNORECASE)),
+    ("asset_id", re.compile(r"\blaptop\b", re.IGNORECASE)),
+    ("department", re.compile(r"\bdepartment\b", re.IGNORECASE)),
+    ("contact_time", re.compile(r"\b(?:call|contact)\b", re.IGNORECASE)),
+    ("vpn_client", re.compile(r"\bvpn\b", re.IGNORECASE)),
+    ("os", re.compile(r"\b(?:operating system|windows|macos)\b", re.IGNORECASE)),
+)
+_FORGET_PHONE = re.compile(r"\b(\d{5}\s*\d{5})\b")
+
+
+def forget_request(text: str) -> dict | None:
+    """The fact a sentence asks to delete, or None when it asks nothing.
+
+    Returns {"key", "value"}. value is None when the sentence names the
+    fact but not the value. "Please forget my personal phone number" is a
+    deletion. "What number did I give you?" is not, because it never says
+    forget.
+    """
+    if not _FORGET.search(text or ""):
+        return None
+    for key, pattern in _FORGET_KEY:
+        if pattern.search(text):
+            value = None
+            if key == "personal_phone":
+                phone = _FORGET_PHONE.search(text)
+                if phone:
+                    digits = re.sub(r"\s+", "", phone.group(1))
+                    value = f"{digits[:5]} {digits[5:]}"
+            return {"key": key, "value": value}
+    return None
 
 
 def _booking_confirmation(said: str, result: dict, updated: bool) -> str:

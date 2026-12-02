@@ -2,8 +2,7 @@
 
 Every sentence goes to the chat model at temperature 0, which must reply
 with JSON and nothing else. No rule picks the intent and no code edits the
-slots after the model replies. The one exception is forget_request, which
-src.agent calls before it labels a sentence.
+slots after the model replies.
 
 The model labels the sentence. It does not answer it, and it does not call a
 tool. A slot the user did not state stays null; the parser drops any extra
@@ -43,50 +42,6 @@ SLOT_NAMES = (
     "ticket_id",
 )
 
-# "Please forget my personal phone number. Don't keep 98220 11435."
-# The key is named in words. The value, when the sentence gives one, is
-# the thing that must also leave the episodes and the notes.
-_FORGET = re.compile(
-    r"\b(?:forget|delete|erase|remove|don'?t keep|do not keep)\b",
-    re.IGNORECASE,
-)
-_FORGET_KEY = (
-    ("personal_phone", re.compile(r"\b(?:phone|mobile)\b", re.IGNORECASE)),
-    ("manager", re.compile(r"\bmanager\b", re.IGNORECASE)),
-    ("office", re.compile(r"\boffice\b", re.IGNORECASE)),
-    ("location", re.compile(r"\b(?:location|where i sit)\b", re.IGNORECASE)),
-    ("laptop_model", re.compile(r"\blaptop model\b", re.IGNORECASE)),
-    ("asset_id", re.compile(r"\blaptop\b", re.IGNORECASE)),
-    ("department", re.compile(r"\bdepartment\b", re.IGNORECASE)),
-    ("contact_time", re.compile(r"\b(?:call|contact)\b", re.IGNORECASE)),
-    ("vpn_client", re.compile(r"\bvpn\b", re.IGNORECASE)),
-    ("os", re.compile(r"\b(?:operating system|windows|macos)\b", re.IGNORECASE)),
-)
-_FORGET_PHONE = re.compile(r"\b(\d{5}\s*\d{5})\b")
-
-
-def forget_request(text: str) -> dict | None:
-    """The fact a sentence asks to delete, or None when it asks nothing.
-
-    Returns {"key", "value"}. value is None when the sentence names the
-    fact but not the value. "Please forget my personal phone number" is a
-    deletion. "What number did I give you?" is not, because it never says
-    forget.
-    """
-    if not _FORGET.search(text or ""):
-        return None
-    for key, pattern in _FORGET_KEY:
-        if pattern.search(text):
-            value = None
-            if key == "personal_phone":
-                phone = _FORGET_PHONE.search(text)
-                if phone:
-                    digits = re.sub(r"\s+", "", phone.group(1))
-                    value = f"{digits[:5]} {digits[5:]}"
-            return {"key": key, "value": value}
-    return None
-
-
 SYSTEM_PROMPT = """You label one IT helpdesk message. Reply with a single JSON object and no other text.
 
 The object has two keys:
@@ -97,7 +52,7 @@ Intent meanings:
 - fix_issue: something is broken and the user wants it fixed or raised as a ticket
 - ask_kb: a question about a policy, an error code, a procedure, or how something works
 - book_slot: the user is asking for a visit, answering a booking question with a place, a floor, a desk, a day, or a time, or changing the time, day, or place of a visit they already booked. A short reply that is only a place or a time is book_slot, not provide_info. When the message says the assistant just asked for an office, a floor, a desk, a day, or a time, the user's reply is the answer to that question: label it book_slot, never provide_info, and copy the place, day, or time into the matching slot. "Can I change the timing of my booking?", "Reschedule my visit", and "Move it to 4 pm" are book_slot, never out_of_scope and never provide_info. If they name a new time, day, or place, copy it into that slot. If they only ask to change it and name nothing new, leave that slot null.
-- confirm: the user agrees to go ahead, including "yes", "go ahead", and "book that". "ok" and "okay" are not confirm. confirm answers a question the assistant just asked. A sentence that picks one option over another, such as "rather than", "instead of", or "I would prefer", states a decision. It is provide_info, even when it says "go ahead", unless the message has a "The assistant just asked" line that it answers.
+- confirm: the user agrees to go ahead, including "yes", "go ahead", and "book that". "ok" and "okay" are not confirm. confirm answers a yes or no question, such as "Shall I book that visit?". An answer to a question about a place, a day, or a time is book_slot, not confirm. A sentence that picks one option over another, such as "rather than", "instead of", or "I would prefer", states a decision. It is provide_info, even when it says "go ahead", unless the message has a "The assistant just asked" line with a yes or no question.
 - reject: the user says no, or withdraws a day or a booking, including "no" and "leave Friday"
 - check_ticket: the user asks about an existing ticket, or about the last issue they raised, or about a visit that was already booked. "What was the last issue I raised?", "What is the last ticket I raised?", "Is there any ticket raised for me?", "What is my last booking?", and "Share the details of booking" are check_ticket, never book_slot and never recall_fact. Leave ticket_id null unless they named an id such as TCK-0001.
 - provide_info: the user introduces themselves or states or changes a standing fact (their name, their laptop model, which office they sit in, their manager). A request to change their own office is provide_info, not out_of_scope and not book_slot. "Update my location from Pune to Gurugram", "I have shifted from Pune to Gurugram", and "Change my office to Gurugram" are provide_info. Put only the new place in location, for example "Gurugram", and leave every other slot null. A question is never provide_info. A statement about a tool the user uses, such as "I connect from home with Cisco AnyConnect", is provide_info, not ask_kb.
