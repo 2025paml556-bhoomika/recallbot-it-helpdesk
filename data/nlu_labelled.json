@@ -127,7 +127,8 @@
     {
       "id": "N19",
       "text": "What is the status of ticket TCK-1001?",
-      "intent": "check_ticket",
+      "intent": "recall",
+      "target": "ticket",
       "slots": {
         "ticket_id": "TCK-1001"
       }
@@ -155,7 +156,8 @@
     {
       "id": "N23",
       "text": "TCK-1001",
-      "intent": "check_ticket",
+      "intent": "recall",
+      "target": "ticket",
       "slots": {
         "ticket_id": "TCK-1001"
       }
@@ -169,13 +171,15 @@
     {
       "id": "N25",
       "text": "Where do I sit?",
-      "intent": "recall_fact",
+      "intent": "recall",
+      "target": "fact",
       "slots": {}
     },
     {
       "id": "N26",
       "text": "Which laptop do I use?",
-      "intent": "recall_fact",
+      "intent": "recall",
+      "target": "fact",
       "slots": {}
     },
     {

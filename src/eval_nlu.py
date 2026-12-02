@@ -37,6 +37,8 @@ def score(labels: list[dict] | None = None) -> dict:
     for item in labels:
         predicted = understand(item["text"])
         intent_ok = predicted["intent"] == item["intent"]
+        if intent_ok and "target" in item:
+            intent_ok = predicted.get("target") == item["target"]
         slots_ok = slots_match(predicted["slots"], item["slots"])
         rows.append(
             {

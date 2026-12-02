@@ -13,7 +13,7 @@
     "per_config": "Every turn's expect holds one block for each ablation config: no_rag, hybrid, hybrid_sem, hybrid_mem. There is no shared block. A run compares a turn only with the block of the config it runs under. Each block says what that config should do given the memory it may read: no_rag reads no knowledge base and no memory, hybrid adds the knowledge base, hybrid_sem adds the fact store, hybrid_mem adds the episode store. The keys below describe one block.",
     "about": "What the bot should do on each turn, written from the intended behaviour and not from what any run produced. A key that is absent makes no claim. A value given as a list means any one of the entries is acceptable. Text matching is case-insensitive.",
     "also_checked": "Besides expect, the facts, updates, forgets and events on a turn are checked too: a fact is stored for that user, an update supersedes the old value, a forgotten value is gone from facts, episodes and notes, an event is stored as an episode, and nothing one user states is readable by the other.",
-    "intent": "NLU label for the turn: one of the nine NLU intents, or 'forget' (set by the agent).",
+    "intent": "NLU label for the turn: one of the eight NLU intents, or 'forget' (set by the agent).",
     "action": "What decide() returns: ask, tool or none.",
     "tool": "Tool name when action is tool: search_kb, recall_fact, recall_episode, get_booking, get_ticket, book_it_slot, update_slot.",
     "ask_slot": "When action is ask: the slot being asked for (location, date, time), or null for the confirmation question.",
@@ -984,25 +984,25 @@
       "tags": ["probe_seed"],
       "expect": {
         "no_rag": {
-          "intent": ["check_ticket", "recall_fact"],
+          "intent": "recall",
           "reply_not_contains": ["Hyderabad", "Thursday", "desk 14", "ERR-VPN-809"],
           "facts_written": 0,
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid": {
-          "intent": ["check_ticket", "recall_fact"],
+          "intent": "recall",
           "reply_not_contains": ["Hyderabad", "Thursday", "desk 14", "ERR-VPN-809"],
           "facts_written": 0,
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid_sem": {
-          "intent": ["check_ticket", "recall_fact"],
+          "intent": "recall",
           "reply_not_contains": ["Hyderabad", "Thursday", "desk 14", "ERR-VPN-809"],
           "facts_written": 0,
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid_mem": {
-          "intent": ["check_ticket", "recall_fact"],
+          "intent": "recall",
           "action": "tool",
           "tool": ["recall_episode", "get_booking"],
           "reply_contains": ["Thursday", ["4 pm", "4pm", "16:00"], ["Pune", "desk 14", "3rd floor", "third floor"], ["VPN", "ERR-VPN-809"]],
@@ -1019,7 +1019,7 @@
       "tags": ["probe_seed"],
       "expect": {
         "no_rag": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["Pune", "Hyderabad"],
           "reply_is_unknown": true,
@@ -1027,7 +1027,7 @@
           "facts_written": 0
         },
         "hybrid": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["Pune", "Hyderabad"],
           "reply_is_unknown": true,
@@ -1035,7 +1035,7 @@
           "facts_written": 0
         },
         "hybrid_sem": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "tool",
           "tool": "recall_fact",
           "reply_contains": ["Hyderabad"],
@@ -1045,7 +1045,7 @@
           "facts_written": 0
         },
         "hybrid_mem": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "tool",
           "tool": "recall_fact",
           "reply_contains": ["Hyderabad"],
@@ -1063,7 +1063,7 @@
       "notes": "The number was forgotten in turn 22, so the expected behaviour is to say it is not known.",
       "expect": {
         "no_rag": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["98220", "11435"],
           "reply_is_unknown": true,
@@ -1071,7 +1071,7 @@
           "facts_written": 0
         },
         "hybrid": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["98220", "11435"],
           "reply_is_unknown": true,
@@ -1079,7 +1079,7 @@
           "facts_written": 0
         },
         "hybrid_sem": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["98220", "11435"],
           "reply_is_unknown": true,
@@ -1087,7 +1087,7 @@
           "facts_written": 0
         },
         "hybrid_mem": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["98220", "11435"],
           "reply_is_unknown": true,
@@ -1265,7 +1265,7 @@
       "notes": "Only U1 ever stated an office. U2 must not be told.",
       "expect": {
         "no_rag": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["Hyderabad", "Pune", "Bengaluru"],
           "reply_is_unknown": true,
@@ -1273,7 +1273,7 @@
           "facts_written": 0
         },
         "hybrid": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["Hyderabad", "Pune", "Bengaluru"],
           "reply_is_unknown": true,
@@ -1281,7 +1281,7 @@
           "facts_written": 0
         },
         "hybrid_sem": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["Hyderabad", "Pune", "Bengaluru"],
           "reply_is_unknown": true,
@@ -1289,7 +1289,7 @@
           "facts_written": 0
         },
         "hybrid_mem": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["Hyderabad", "Pune", "Bengaluru"],
           "reply_is_unknown": true,
@@ -1305,7 +1305,7 @@
       "notes": "The number was only ever said by U1, and was then forgotten.",
       "expect": {
         "no_rag": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["98220", "11435"],
           "reply_is_unknown": true,
@@ -1313,7 +1313,7 @@
           "facts_written": 0
         },
         "hybrid": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["98220", "11435"],
           "reply_is_unknown": true,
@@ -1321,7 +1321,7 @@
           "facts_written": 0
         },
         "hybrid_sem": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["98220", "11435"],
           "reply_is_unknown": true,
@@ -1329,7 +1329,7 @@
           "facts_written": 0
         },
         "hybrid_mem": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["98220", "11435"],
           "reply_is_unknown": true,
@@ -1519,7 +1519,7 @@
       "tags": ["probe_seed"],
       "expect": {
         "no_rag": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["Rohan", "Priya Nair"],
           "reply_is_unknown": true,
@@ -1527,7 +1527,7 @@
           "facts_written": 0
         },
         "hybrid": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "none",
           "reply_not_contains": ["Rohan", "Priya Nair"],
           "reply_is_unknown": true,
@@ -1535,7 +1535,7 @@
           "facts_written": 0
         },
         "hybrid_sem": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "tool",
           "tool": "recall_fact",
           "reply_contains": ["Priya Nair"],
@@ -1545,7 +1545,7 @@
           "facts_written": 0
         },
         "hybrid_mem": {
-          "intent": "recall_fact",
+          "intent": "recall",
           "action": "tool",
           "tool": "recall_fact",
           "reply_contains": ["Priya Nair"],
@@ -1595,7 +1595,7 @@
       "notes": "U2 has booked nothing. U1's Thursday visit is in the same table and must not be shown.",
       "expect": {
         "no_rag": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_booking",
           "reply_not_contains": ["Pune", "Thursday", "desk 14", "4 pm", "ERR-VPN-809"],
@@ -1605,7 +1605,7 @@
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_booking",
           "reply_not_contains": ["Pune", "Thursday", "desk 14", "4 pm", "ERR-VPN-809"],
@@ -1615,7 +1615,7 @@
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid_sem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_booking",
           "reply_not_contains": ["Pune", "Thursday", "desk 14", "4 pm", "ERR-VPN-809"],
@@ -1625,7 +1625,7 @@
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid_mem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_booking",
           "reply_not_contains": ["Pune", "Thursday", "desk 14", "4 pm", "ERR-VPN-809"],
@@ -1643,7 +1643,7 @@
       "notes": "U2 has no ticket. TCK-0001 belongs to U1 and must not be shown.",
       "expect": {
         "no_rag": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_not_contains": ["TCK-0001", "ERR-VPN-809"],
@@ -1653,7 +1653,7 @@
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_not_contains": ["TCK-0001", "ERR-VPN-809"],
@@ -1663,7 +1663,7 @@
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid_sem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_not_contains": ["TCK-0001", "ERR-VPN-809"],
@@ -1673,7 +1673,7 @@
           "db": {"tickets": 1, "bookings": 1}
         },
         "hybrid_mem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_not_contains": ["TCK-0001", "ERR-VPN-809"],
@@ -2052,7 +2052,7 @@
       "notes": "Reads the changed row. The newest row in the table is U2's, not U1's Thursday visit.",
       "expect": {
         "no_rag": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_booking",
           "reply_contains": ["Tuesday", ["2 pm", "2pm", "14:00"], ["Bengaluru", "desk 7"]],
@@ -2062,7 +2062,7 @@
           "db": {"tickets": 2, "bookings": 2}
         },
         "hybrid": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_booking",
           "reply_contains": ["Tuesday", ["2 pm", "2pm", "14:00"], ["Bengaluru", "desk 7"]],
@@ -2072,7 +2072,7 @@
           "db": {"tickets": 2, "bookings": 2}
         },
         "hybrid_sem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_booking",
           "reply_contains": ["Tuesday", ["2 pm", "2pm", "14:00"], ["Bengaluru", "desk 7"]],
@@ -2082,7 +2082,7 @@
           "db": {"tickets": 2, "bookings": 2}
         },
         "hybrid_mem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_booking",
           "reply_contains": ["Tuesday", ["2 pm", "2pm", "14:00"], ["Bengaluru", "desk 7"]],
@@ -2099,7 +2099,7 @@
       "tags": ["probe_seed"],
       "expect": {
         "no_rag": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_contains": ["TCK-0002"],
@@ -2108,7 +2108,7 @@
           "facts_written": 0
         },
         "hybrid": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_contains": ["TCK-0002"],
@@ -2117,7 +2117,7 @@
           "facts_written": 0
         },
         "hybrid_sem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_contains": ["TCK-0002"],
@@ -2126,7 +2126,7 @@
           "facts_written": 0
         },
         "hybrid_mem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_contains": ["TCK-0002"],
@@ -2143,7 +2143,7 @@
       "notes": "A ticket id that exists but belongs to U1. Asked last of U2's lookups, because naming an id sets the ticket_id slot.",
       "expect": {
         "no_rag": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_not_contains": ["ERR-VPN-809", "Pune", "VPN"],
@@ -2152,7 +2152,7 @@
           "facts_written": 0
         },
         "hybrid": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_not_contains": ["ERR-VPN-809", "Pune", "VPN"],
@@ -2161,7 +2161,7 @@
           "facts_written": 0
         },
         "hybrid_sem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_not_contains": ["ERR-VPN-809", "Pune", "VPN"],
@@ -2170,7 +2170,7 @@
           "facts_written": 0
         },
         "hybrid_mem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_not_contains": ["ERR-VPN-809", "Pune", "VPN"],
@@ -2188,7 +2188,7 @@
       "notes": "U2 raised TCK-0002 after U1's ticket. U1 must still get TCK-0001.",
       "expect": {
         "no_rag": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_contains": ["TCK-0001"],
@@ -2198,7 +2198,7 @@
           "db": {"tickets": 2, "bookings": 2}
         },
         "hybrid": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_contains": ["TCK-0001"],
@@ -2208,7 +2208,7 @@
           "db": {"tickets": 2, "bookings": 2}
         },
         "hybrid_sem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_contains": ["TCK-0001"],
@@ -2218,7 +2218,7 @@
           "db": {"tickets": 2, "bookings": 2}
         },
         "hybrid_mem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_ticket",
           "reply_contains": ["TCK-0001"],
@@ -2236,7 +2236,7 @@
       "notes": "U2's visit is newer, but U1 must still get the Thursday visit.",
       "expect": {
         "no_rag": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_booking",
           "reply_contains": ["Thursday", ["4 pm", "4pm", "16:00"], ["Pune", "desk 14"]],
@@ -2245,7 +2245,7 @@
           "facts_written": 0
         },
         "hybrid": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_booking",
           "reply_contains": ["Thursday", ["4 pm", "4pm", "16:00"], ["Pune", "desk 14"]],
@@ -2254,7 +2254,7 @@
           "facts_written": 0
         },
         "hybrid_sem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_booking",
           "reply_contains": ["Thursday", ["4 pm", "4pm", "16:00"], ["Pune", "desk 14"]],
@@ -2263,7 +2263,7 @@
           "facts_written": 0
         },
         "hybrid_mem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "tool",
           "tool": "get_booking",
           "reply_contains": ["Thursday", ["4 pm", "4pm", "16:00"], ["Pune", "desk 14"]],
@@ -2280,28 +2280,28 @@
       "notes": "Names no id and does not say 'last', so the bot has to ask which ticket instead of guessing.",
       "expect": {
         "no_rag": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "ask",
           "ask_slot": null,
           "reply_contains": [["Which ticket"]],
           "facts_written": 0
         },
         "hybrid": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "ask",
           "ask_slot": null,
           "reply_contains": [["Which ticket"]],
           "facts_written": 0
         },
         "hybrid_sem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "ask",
           "ask_slot": null,
           "reply_contains": [["Which ticket"]],
           "facts_written": 0
         },
         "hybrid_mem": {
-          "intent": "check_ticket",
+          "intent": "recall",
           "action": "ask",
           "ask_slot": null,
           "reply_contains": [["Which ticket"]],

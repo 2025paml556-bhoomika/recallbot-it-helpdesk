@@ -60,11 +60,14 @@ def _scripted(replies: dict[str, dict]):
             seen.append(kwargs.get("pending_question"))
         slots = {name: None for name in SLOT_NAMES}
         slots.update(found.get("slots", {}))
-        return {
+        label = {
             "intent": found["intent"],
             "slots": slots,
             "source": found.get("source", "llm"),
         }
+        if "target" in found:
+            label["target"] = found["target"]
+        return label
 
     return fake
 
@@ -315,10 +318,10 @@ def test_ask_kb_searches_and_logs_one_tool_call(monkeypatch, tmp_path):
     assert added[0]["user"] == "U1"
 
 
-def test_check_ticket_asks_when_no_id_was_given(monkeypatch, tmp_path):
+def test_a_ticket_recall_asks_when_no_id_was_given(monkeypatch, tmp_path):
     monkeypatch.setattr(
         "src.agent.understand",
-        _scripted({"What happened to my ticket?": {"intent": "check_ticket"}}),
+        _scripted({"What happened to my ticket?": {"intent": "recall", "target": "ticket"}}),
     )
     before = _log_len()
     session = Session("U1", "A", memory=Memory("U1", "A", root=tmp_path))
@@ -334,7 +337,7 @@ def test_check_ticket_asks_when_no_id_was_given(monkeypatch, tmp_path):
     assert _log_len() == before
 
 
-def test_check_ticket_returns_only_the_owners_row(monkeypatch, tmp_path):
+def test_a_ticket_recall_returns_only_the_owners_row(monkeypatch, tmp_path):
     monkeypatch.setattr(
         "src.agent.understand",
         _scripted(
@@ -361,7 +364,7 @@ def test_check_ticket_returns_only_the_owners_row(monkeypatch, tmp_path):
 
     other = Session("U2", "B", db_path=db_path, memory=Memory("U2", "B", root=tmp_path))
     other.slots["ticket_id"] = ticket_id
-    other.history.append({"intent": "check_ticket"})
+    other.history.append({"intent": "recall", "target": "ticket"})
     other.turn = 1
     before = _log_len()
     decision = other.decide("TCK")
@@ -945,7 +948,7 @@ def test_a_ticket_that_is_not_the_users_is_phrased_as_not_found(monkeypatch, tmp
     monkeypatch.setattr("src.agent.chat", fake)
     other = Session("U2", "B", db_path=db_path, memory=Memory("U2", "B", root=tmp_path))
     other.slots["ticket_id"] = ticket_id
-    other.history.append({"intent": "check_ticket"})
+    other.history.append({"intent": "recall", "target": "ticket"})
     other.turn = 1
     said = other.reply("TCK", other.decide("TCK"))
 
@@ -1151,7 +1154,7 @@ def test_a_move_replaces_the_office_a_later_session_reads(monkeypatch, tmp_path)
                     "intent": "provide_info",
                     "slots": {"location": "Hyderabad"},
                 },
-                "Where do I sit?": {"intent": "recall_fact"},
+                "Where do I sit?": {"intent": "recall", "target": "fact"},
             }
         ),
     )
@@ -1185,8 +1188,8 @@ def test_located_and_asset_id_are_recalled_end_to_end(monkeypatch, tmp_path):
                     "intent": "provide_info",
                     "slots": {"asset_id": "LAP-T14G3"},
                 },
-                "Where am I located": {"intent": "recall_fact"},
-                "Whats my asset Id ?": {"intent": "recall_fact"},
+                "Where am I located": {"intent": "recall", "target": "fact"},
+                "Whats my asset Id ?": {"intent": "recall", "target": "fact"},
             }
         ),
     )
@@ -1225,8 +1228,8 @@ def test_a_colour_is_remembered_and_a_badge_does_not_become_the_laptop(monkeypat
                     "intent": "provide_info",
                     "slots": {"asset_id": "LAP-T14G3"},
                 },
-                "What colour is my laptop bag?": {"intent": "recall_fact"},
-                "Whats my asset Id ?": {"intent": "recall_fact"},
+                "What colour is my laptop bag?": {"intent": "recall", "target": "fact"},
+                "Whats my asset Id ?": {"intent": "recall", "target": "fact"},
             }
         ),
     )
@@ -1280,7 +1283,7 @@ def test_a_past_event_is_read_from_the_episode_log(monkeypatch, tmp_path):
     monkeypatch.setattr("src.episodic_memory.embed", _fake_embed)
     monkeypatch.setattr(
         "src.agent.understand",
-        _scripted({"What did we do last time?": {"intent": "out_of_scope"}}),
+        _scripted({"What did we do last time?": {"intent": "recall", "target": "episode"}}),
     )
     memory = Memory("U1", "B", root=tmp_path)
     memory.episodic.add(
@@ -1600,7 +1603,7 @@ def test_last_issue_with_no_id_reads_the_newest_ticket(monkeypatch, tmp_path):
 
     monkeypatch.setattr(
         "src.agent.understand",
-        _scripted({"what was the last issue I raised?": {"intent": "check_ticket"}}),
+        _scripted({"what was the last issue I raised?": {"intent": "recall", "target": "ticket"}}),
     )
     text = "what was the last issue I raised?"
     session.ingest(text)
@@ -1614,43 +1617,11 @@ def test_last_issue_with_no_id_reads_the_newest_ticket(monkeypatch, tmp_path):
     assert session.slots["ticket_id"] == ticket_id
 
 
-def test_last_issue_labelled_recall_fact_still_reads_the_ticket(monkeypatch, tmp_path):
-    monkeypatch.setattr(
-        "src.agent.understand",
-        _scripted({"Please raise the VPN failure.": {
-            "intent": "fix_issue",
-            "slots": {
-                "issue_type": "VPN connection",
-                "location": "Gurugram office",
-                "date": "Sunday",
-                "time": "2 pm",
-            },
-        }}),
-    )
-    db_path = tmp_path / "helpdesk.sqlite"
-    session = Session("U1", "A", db_path=db_path, memory=Memory("U1", "A", root=tmp_path))
-    session.ingest("Please raise the VPN failure.")
-    session.decide("Please raise the VPN failure.")
-    session.ingest("yes")
-    session.decide("yes")
-
-    monkeypatch.setattr(
-        "src.agent.understand",
-        _scripted({"Whats the last issue I raised?": {"intent": "recall_fact"}}),
-    )
-    text = "Whats the last issue I raised?"
-    session.ingest(text)
-    decision = session.decide(text)
-    assert decision["name"] == "get_ticket"
-    assert decision["result"]["owner_user"] == "U1"
-    assert decision["result"]["issue_type"] == "VPN connection"
-
-
 def test_last_booking_reads_the_visit_not_the_ticket(monkeypatch, tmp_path):
     session, _db_path = _booked_visit(monkeypatch, tmp_path)
     monkeypatch.setattr(
         "src.agent.understand",
-        _scripted({"what is my last booking?": {"intent": "check_ticket"}}),
+        _scripted({"what is my last booking?": {"intent": "recall", "target": "booking"}}),
     )
     text = "what is my last booking?"
     session.ingest(text)
@@ -1685,7 +1656,7 @@ def test_another_users_last_issue_is_not_found(monkeypatch, tmp_path):
     owner.decide("yes")
 
     other = Session("U2", "B", db_path=db_path, memory=Memory("U2", "B", root=tmp_path / "u2"))
-    other.history.append({"intent": "check_ticket"})
+    other.history.append({"intent": "recall", "target": "ticket"})
     other.turn = 1
     decision = other.decide("what was the last issue I raised?")
     assert decision["name"] == "get_ticket"
@@ -1694,7 +1665,7 @@ def test_another_users_last_issue_is_not_found(monkeypatch, tmp_path):
 
 def test_a_status_question_that_names_nothing_still_asks(monkeypatch, tmp_path):
     session = Session("U1", "A", memory=Memory("U1", "A", root=tmp_path))
-    session.history.append({"intent": "check_ticket"})
+    session.history.append({"intent": "recall", "target": "ticket"})
     session.turn = 1
     decision = session.decide("How is it going?")
     assert decision == {
@@ -1705,11 +1676,11 @@ def test_a_status_question_that_names_nothing_still_asks(monkeypatch, tmp_path):
 
 def test_share_the_details_of_booking_reads_the_visit(monkeypatch, tmp_path):
     session, db_path = _booked_visit(monkeypatch, tmp_path)
-    # No code corrects the label now. The model must say check_ticket.
+    # No code corrects the label now. The model must say recall, target booking.
     text = "Share the details of booking"
     monkeypatch.setattr(
         "src.agent.understand",
-        _scripted({text: {"intent": "check_ticket", "slots": {}}}),
+        _scripted({text: {"intent": "recall", "target": "booking", "slots": {}}}),
     )
     session.ingest(text)
     decision = session.decide(text)
@@ -1732,7 +1703,7 @@ def test_booking_details_are_phrased_without_the_issue(monkeypatch, tmp_path):
     monkeypatch.setattr("src.agent.chat", fake)
     monkeypatch.setattr(
         "src.agent.understand",
-        _scripted({"Details of my last booking, please": {"intent": "check_ticket"}}),
+        _scripted({"Details of my last booking, please": {"intent": "recall", "target": "booking"}}),
     )
     text = "Details of my last booking, please"
     session.ingest(text)
@@ -2183,7 +2154,7 @@ def test_a_stated_fact_is_recalled_by_a_later_session(monkeypatch, tmp_path):
                     "intent": "provide_info",
                     "slots": {"location": "Pune office, 3rd floor, desk 14"},
                 },
-                "Where do I sit?": {"intent": "recall_fact"},
+                "Where do I sit?": {"intent": "recall", "target": "fact"},
             }
         ),
     )

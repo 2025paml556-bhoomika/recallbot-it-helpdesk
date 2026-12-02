@@ -28,8 +28,8 @@ def _session(monkeypatch, tmp_path) -> Session:
                     "intent": "provide_info",
                     "slots": {"location": "Bengaluru office"},
                 },
-                OTHER: {"intent": "recall_fact"},
-                OWN: {"intent": "recall_fact"},
+                OTHER: {"intent": "recall", "target": "fact"},
+                OWN: {"intent": "recall", "target": "fact"},
             }
         ),
     )

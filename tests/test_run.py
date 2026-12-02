@@ -40,17 +40,23 @@ def _label(text: str) -> dict:
         slots["os"] = "Windows 11"
     if "hyderabad" in lowered:
         slots["office"] = "Hyderabad"
-    if lowered.startswith("what") or lowered.startswith("which") or lowered.startswith("who"):
-        intent = "recall_fact"
+    target = None
+    if "last time" in lowered or "what did i" in lowered:
+        intent = "recall"
+        target = "episode"
+    elif lowered.startswith("what") or lowered.startswith("which") or lowered.startswith("who"):
+        intent = "recall"
+        target = "fact"
     elif "err-vpn-809" in lowered and "what does" in lowered:
         intent = "ask_kb"
-    elif "last time" in lowered or "what did i" in lowered:
-        intent = "recall_fact"
     elif slots:
         intent = "provide_info"
     else:
         intent = "out_of_scope"
-    return {"intent": intent, "source": "rule", "slots": slots}
+    label = {"intent": intent, "source": "rule", "slots": slots}
+    if target:
+        label["target"] = target
+    return label
 
 
 def test_the_four_configurations_add_one_memory_type_at_a_time():
@@ -81,7 +87,7 @@ def test_no_rag_does_not_search_the_knowledge_base(tmp_path, monkeypatch):
 
 
 def test_no_rag_answers_a_labelled_kb_question_with_the_fallback(tmp_path, monkeypatch):
-    """The label is ask_kb, not recall_fact. It must not get the out_of_scope refusal."""
+    """The label is ask_kb, not recall. It must not get the out_of_scope refusal."""
     searched = []
     monkeypatch.setattr("src.agent.search_kb", lambda *a, **k: searched.append(a) or [])
 

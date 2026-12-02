@@ -322,7 +322,11 @@ class SemanticMemory:
         rows = self._read()
         if previous is not None and previous["status"] == "active":
             for row in rows:
-                if row["id"] == previous["id"] and row["status"] == "active":
+                if (
+                    row["id"] == previous["id"]
+                    and row["user"] == user
+                    and row["status"] == "active"
+                ):
                     row["status"] = "superseded"
         rows.append(record)
         self._write(rows)
@@ -606,7 +610,17 @@ class SemanticMemory:
         return query
 
     def _next_id(self) -> str:
-        return f"sem-{len(self._read()) + 1:04d}"
+        """One more than the highest id in the file.
+
+        A forget removes rows, so the row count can fall below an id that
+        is still in use. The highest id never falls.
+        """
+        highest = 0
+        for row in self._read():
+            digits = str(row.get("id", "")).rsplit("-", 1)[-1]
+            if digits.isdigit():
+                highest = max(highest, int(digits))
+        return f"sem-{highest + 1:04d}"
 
     def _append(self, record: dict) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
