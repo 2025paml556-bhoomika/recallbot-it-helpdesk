@@ -223,6 +223,17 @@ def is_ack(text: str) -> bool:
     return _THANKS_WORD.search(body) is not None
 
 
+# Words that show who a question is about. A name is two or more capitalised
+# words in a row, such as "Meera Iyer". It is case-sensitive on purpose.
+_FIRST_PERSON = re.compile(r"\b(?:i|my|me|mine|myself)\b", re.IGNORECASE)
+_THIRD_PERSON = re.compile(r"\b(?:he|she|him|her|his|hers)\b", re.IGNORECASE)
+_PERSON_NAME = re.compile(r"\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+\b")
+
+# "What did I book last time?" asks for the newest visit with no booking word.
+# It is read from the visit table only when episodic memory is on. The other
+# configurations read no past event, so for them it stays an unanswered question.
+_PAST_BOOKING = re.compile(r"\bwhat\b.{0,20}\b(?:did|have)\s+i\s+book(?:ed)?\b", re.IGNORECASE)
+
 _UPDATE_WORDS = re.compile(r"\b(?:updated|changed|moved|rescheduled)\b", re.IGNORECASE)
 
 
@@ -755,6 +766,11 @@ class Session:
             # configuration that may answer from the fact store.
             if not self.uses["semantic"]:
                 return {"action": ACTION_NONE}
+            # The store holds only this user's facts. A question about
+            # another person has no answer there, so the closest fact of
+            # this user must not be read back as that person's fact.
+            if self._asks_about_other(text):
+                return {"action": ACTION_NONE}
             fact = self._fact_for(text)
             if fact is None:
                 return {"action": ACTION_NONE}
@@ -785,7 +801,9 @@ class Session:
                 else:
                     booked = book_it_slot(
                         self.user,
-                        self.slots.get("issue_type") or "unspecified",
+                        self.slots.get("issue_type")
+                        or self.slots.get("error_code")
+                        or "unspecified",
                         self.slots["location"],
                         self.slots["date"],
                         self.slots["time"],
@@ -831,7 +849,13 @@ class Session:
 
     def _asks_for_record(self, text: str) -> bool:
         """True when the sentence asks for a ticket or a booking, not a fact."""
-        return bool(_LAST_TICKET.search(text) or _LAST_BOOKING.search(text))
+        return bool(
+            _LAST_TICKET.search(text) or _LAST_BOOKING.search(text) or self._asks_past_booking(text)
+        )
+
+    def _asks_past_booking(self, text: str) -> bool:
+        """True when the sentence asks what was booked and episodic memory is on."""
+        return bool(self.uses["episodic"] and _PAST_BOOKING.search(text or ""))
 
     def _lookup_record(self, text: str) -> dict:
         """Read the ticket or visit this sentence is asking about.
@@ -841,7 +865,17 @@ class Session:
         issue" names no id, so it reads the newest ticket owned by this user.
         A status question that names neither is asked back.
         """
-        if _LAST_BOOKING.search(text):
+        if self._asks_past_booking(text):
+            # A close episode answers first. When none passes the cut-off,
+            # the newest visit row is the record of what was booked.
+            episode = self._episode_for(text)
+            if episode is not None:
+                return self._tool(
+                    "recall_episode",
+                    episode,
+                    {"text": episode.get("text"), "type": episode.get("type")},
+                )
+        if _LAST_BOOKING.search(text) or self._asks_past_booking(text):
             found = latest_booking(
                 self.user,
                 config=self._config_name(),
@@ -891,6 +925,18 @@ class Session:
         if self._asks_for_record(text):
             return False
         return _PAST_EVENT.search(text or "") is not None
+
+    def _asks_about_other(self, text: str) -> bool:
+        """True when the question is about a named person who is not the asker.
+
+        A question about oneself uses I, my or me. A question that names a
+        person, or says he, she, him or her, and has no first-person word
+        is about someone else.
+        """
+        body = text or ""
+        if _FIRST_PERSON.search(body):
+            return False
+        return _PERSON_NAME.search(body) is not None or _THIRD_PERSON.search(body) is not None
 
     def _fact_for(self, text: str) -> dict | None:
         """The stored fact this question is about, or None.
@@ -1282,7 +1328,7 @@ class Session:
         return (
             f"Booking {result['slot_id']} for {result['owner_user']} "
             f"at {result['location']} on {result['date']} at {result['time']}, "
-            f"status {result['status']}."
+            f"for {result['issue_type']}, status {result['status']}."
         )
 
     def note_booked(self, booked: dict | None = None) -> None:
