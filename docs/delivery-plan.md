@@ -157,10 +157,27 @@
    - Not checked: I did not read the files in full. I read the first 12 lines of the 2 password files and the 2 laptop files only. The other files were read for header and codes only.
    - Not checked: I did not check how the two chunk sizes of item 7 split the files.
 
-6. `tests/` (Task 3(b); gate G1)
-   - Test BM25 against the CS4 worked-example numbers.
-   - Test RRF against the CS4 worked-example numbers.
-   - Make `python -m pytest tests/` pass.
+6. `tests/` (Task 3(b); gate G1) - DONE. 3 of 3 bullets pass.
+   - Check: `uv run python -m pytest tests/ -q` gives 288 passed in 48 s. I also read `tests/test_bm25.py` and `tests/test_rrf.py`.
+   - Scope: `tests/` has 23 Python files. This item covers the CS4 tests and the full pass. The other tests protect the agent, memory, logging and results code.
+   - [x] Test BM25 against the CS4 worked-example numbers.
+     - Result: DONE. `tests/test_bm25.py` has 6 tests.
+     - `test_t4_1_cs4_bm25_score` scores the CS4 inputs (N=20, df 2/5/8, tf 1/3/2, length 8, average 8). It checks the score is within 0.001 of `CS4_SCORE` (4.160) and rounds to 4.160.
+     - `test_cs4_score_term_by_term` checks each IDF value and each saturated weight before the sum.
+     - `test_bm25_index_matches_the_direct_score` builds a 20-document corpus. It checks that `BM25.score` gives the same value as the direct formula.
+     - The slide rounds each term and prints 4.159. The code does not round in between and gives 4.160. The tolerance of 0.001 covers both values. The test file states this.
+     - Other tests check query repeats, missing terms, code tokens such as `err-vpn-809`, and the result order.
+   - [x] Test RRF against the CS4 worked-example numbers.
+     - Result: DONE. `tests/test_rrf.py` has 7 tests.
+     - `test_t4_2_cs4_rrf_ranking` fuses the two CS4 rankings with k=60. It expects A, B, C, D, then E and F tied at 1/64.
+     - `test_cs4_scores_match_the_slide` checks all six scores. Example: A = 1/61 + 1/62.
+     - Other tests check a missing list, a repeated document, tie order, empty input and bad `k` or rank values.
+   - [x] Make `python -m pytest tests/` pass.
+     - Result: DONE. 288 passed, 0 failed, 0 skipped.
+     - Run it with `uv run`. `python` is not on the PATH in this shell.
+   - Note: Item 1 records 262 passed. The suite now has 288. The code or the tests changed after that count. Update item 1 when you next edit it.
+   - Not checked: I did not check the CS4 numbers against `docs/requirements.pdf`. The test file says "Slide 45" and "Slide 46". I did not check coverage.
+   - Not checked: Tests pass on this machine only. A fresh install from `requirements.txt` is item 19.
 
 7. `index/` (Task 3(a))
    - Store the knowledge-base vector index.
