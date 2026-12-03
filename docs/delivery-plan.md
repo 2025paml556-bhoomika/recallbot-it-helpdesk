@@ -47,14 +47,29 @@
      - Note 1: `src/bench_index.py` embeds with `log=False`. Those embedding calls are not in the log. This is still open. See item 9.
      - Note 2: Index rebuilds in `src/semantic_memory.py` also use `log=False`. The text was logged when it was first embedded.
 
-2. `data/test_conversation.json` (Task 1, with `kb_questions.json` and `probes.json`: 2 marks)
-   - Write at least 40 user turns. Session A is turns 1 to 25. Session B starts at turn 26.
-   - Include at least 8 user facts. Tag each fact with its turn number.
-   - Include at least 2 updates and at least 1 forget request.
-   - Include at least 3 episodes and at least 5 low-importance turns.
-   - Include one slot-filling task that ends with a confirmed database write.
-   - Include at least 2 state follow-ups and at least 1 clarification turn.
-   - Include at least 5 knowledge-base questions across both sessions.
+2. `data/test_conversation.json` (Task 1, with `kb_questions.json` and `probes.json`: 2 marks) - DONE for this file. 7 of 7 bullets pass.
+   - Check: `python -m src.validate_data` gives PASS for this file. I also counted each bullet with a script.
+   - Scope: `kb_questions.json` is item 3. `probes.json` is item 4. This item covers `test_conversation.json` only.
+   - [x] Write at least 40 user turns. Session A is turns 1 to 25. Session B starts at turn 26.
+     - Result: DONE. The file has 60 turns. Session A is turns 1-25. Session B is turns 26-60. U1 has 40 turns. U2 has 20 turns.
+   - [x] Include at least 8 user facts. Tag each fact with its turn number.
+     - Result: DONE. The file has 14 facts (9 for U1, 5 for U2). Each fact sits on its own turn.
+   - [x] Include at least 2 updates and at least 1 forget request.
+     - Result: DONE. The 3 updates are on turns 20 (office), 21 (manager) and 39 (laptop model). The forget is on turn 22 (personal phone).
+   - [x] Include at least 3 episodes and at least 5 low-importance turns.
+     - Result: DONE.
+     - Episodes: The run log of `abl-hybrid_mem-r56` shows what the agent stores for U1 in Session A. Turn 16 gives a ticket (importance 8) and a booking (7). Turn 24 gives a decision (9). Turn 25 gives a reflection (5).
+     - Low-importance turns: The file has 6 small-talk turns (8, 25, 30, 37, 40, 42). The agent writes no fact for them.
+     - Note: The `events` list in the file uses the types `complaint` and `ticket_raised`. The agent does not use these types. The validator counts the list. The agent writes episodes with its own rules. Do not call `rate()` on these file types. It returns 2 for any unknown type.
+   - [x] Include one slot-filling task that ends with a confirmed database write.
+     - Result: DONE. Turns 10-16 fill the slots and confirm. Turn 16 writes ticket TCK-0001 and one booking. Turn 49 writes a second booking.
+   - [x] Include at least 2 state follow-ups and at least 1 clarification turn.
+     - Result: DONE. Turns 17 and 18 are the follow-ups. Turn 58 is the clarification ("What is the status of my ticket?").
+   - [x] Include at least 5 knowledge-base questions across both sessions.
+     - Result: DONE. The file has 8 questions. Session A has turns 9 and 23. Session B has turns 29, 36, 38, 46, 59 and 60.
+   - Also checked: Every turn has one `expect` block for each of the 4 configs.
+   - Not re-run now: The earlier run `r56` passed 60 of 60 turns for each config. I did not play the conversation again.
+   - Open point for item 9: `src/bench_index.py` counts 4 episodes for each user from the `events` list. The agent stores 4 episodes in Session A (ticket, booking, decision, reflection). Check that the one-year count uses the right number.
 
 3. `data/kb_questions.json` (Task 1)
    - Write at least 25 questions. Give each a gold answer span and a document ID.
