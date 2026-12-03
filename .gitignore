@@ -18,6 +18,8 @@ venv/
 # Generated run artefacts (recreated by the commands in the README).
 # logs/calls.jsonl is not ignored: the submission zip must contain it
 # untouched. Do not add it back.
+# results/probe_results.csv, results/hit_rate.csv and results/plots/ are
+# deliverables. Do not ignore them.
 results/test_report_step*.txt
 
 # Rebuilt by `python -m src.vector_index`.
@@ -31,10 +33,17 @@ db/*.sqlite
 .cache/
 models/
 
-# Recreated as the bot remembers facts, episodes, and conversation transcripts.
+# memory/ holds the hybrid_mem state after Session B. Commit it only
+# after that run. Until then the folder stays empty.
 memory/*
 !memory/.gitkeep
-results/*
-logs/*
+
+# Scratch output of local runs. These are not deliverables.
+*.err
+*.out
+logs/*.log
+results/*.log
+results/*_backup*/
+results/runs/*/memory_backup*/
 ui_server.err
 ui_server.log
