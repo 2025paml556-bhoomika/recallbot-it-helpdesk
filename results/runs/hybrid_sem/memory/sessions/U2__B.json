@@ -646,7 +646,7 @@
           "date": "Tuesday",
           "time": "10 am",
           "status": "booked",
-          "created_at": "2026-12-03T14:36:31"
+          "created_at": "2026-12-03T16:20:27"
         }
       }
     },
@@ -765,7 +765,7 @@
           "date": "Tuesday",
           "time": "2 pm",
           "status": "booked",
-          "created_at": "2026-12-03T14:36:31"
+          "created_at": "2026-12-03T16:20:27"
         }
       }
     },
@@ -828,7 +828,7 @@
           "date": "Tuesday",
           "time": "2 pm",
           "status": "booked",
-          "created_at": "2026-12-03T14:36:31"
+          "created_at": "2026-12-03T16:20:27"
         }
       }
     },
@@ -887,7 +887,7 @@
           "asset_id": "LAP-MBP14",
           "issue_type": "laptop connectivity",
           "status": "open",
-          "created_at": "2026-12-03T14:36:31"
+          "created_at": "2026-12-03T16:20:27"
         }
       }
     },
@@ -942,152 +942,6 @@
         },
         "result": "not found"
       }
-    },
-    {
-      "turn": 1,
-      "user": "What is the office door code at Bengaluru?",
-      "bot": "I don't know.",
-      "intent": "ask_kb",
-      "calls": [
-        {
-          "call_type": "nlu",
-          "model": "qwen3:4b-instruct",
-          "messages": [
-            {
-              "role": "system",
-              "content": "You label one IT helpdesk message. Reply with a single JSON object and no other text.\n\nThe object has two keys, and a third key only when the intent is recall:\n- \"intent\": one of fix_issue, ask_kb, book_slot, confirm, reject, provide_info, recall, out_of_scope\n- \"slots\": an object with exactly these keys: issue_type, error_code, urgency, location, date, time, asset_id, ticket_id\n- \"target\": only when the intent is recall. One of fact, ticket, booking, episode, all. Leave it out for every other intent.\n\nIntent meanings:\n- fix_issue: something is broken and the user wants it fixed or raised as a ticket\n- ask_kb: a question about a policy, an error code, a procedure, or how something works\n- book_slot: the user is asking for a visit, answering a booking question with a place, a floor, a desk, a day, or a time, or changing the time, day, or place of a visit they already booked. A short reply that is only a place or a time is book_slot, not provide_info. When the message says the assistant just asked for an office, a floor, a desk, a day, or a time, the user's reply is the answer to that question: label it book_slot, never provide_info, and copy the place, day, or time into the matching slot. \"Can I change the timing of my booking?\", \"Reschedule my visit\", and \"Move it to 4 pm\" are book_slot, never out_of_scope and never provide_info. If they name a new time, day, or place, copy it into that slot. If they only ask to change it and name nothing new, leave that slot null.\n- confirm: the user agrees to go ahead, including \"yes\", \"go ahead\", and \"book that\". \"ok\" and \"okay\" are not confirm. confirm answers a yes or no question, such as \"Shall I book that visit?\". An answer to a question about a place, a day, or a time is book_slot, not confirm. A sentence that picks one option over another, such as \"rather than\", \"instead of\", or \"I would prefer\", states a decision. It is provide_info, even when it says \"go ahead\", unless the message has a \"The assistant just asked\" line with a yes or no question.\n- reject: the user says no, or withdraws a day or a booking, including \"no\" and \"leave Friday\"\n- provide_info: the user introduces themselves or states or changes a standing fact (their name, their laptop model, which office they sit in, their manager). A request to change their own office is provide_info, not out_of_scope and not book_slot. \"Update my location from Pune to Gurugram\", \"I have shifted from Pune to Gurugram\", and \"Change my office to Gurugram\" are provide_info. Put only the new place in location, for example \"Gurugram\", and leave every other slot null. A question is never provide_info. A statement about a tool the user uses, such as \"I connect from home with Cisco AnyConnect\", is provide_info, not ask_kb.\n- recall: the user asks the assistant to read back something it already holds. They are not stating a new fact and they are not asking about a policy. Every slot stays null, except ticket_id when they name an id such as TCK-0001. The target says what is read:\n  - fact: a standing fact about a person, such as \"Where do I sit?\" or \"Which laptop do I use?\". A question about what you have on file for a person is a fact, even when it says \"her\" or \"him\".\n  - ticket: an existing ticket, or the last issue they raised, such as \"What was the last issue I raised?\", \"What is the last ticket I raised?\", and \"Is there any ticket raised for me?\".\n  - booking: a visit that was already booked, such as \"What is my last booking?\", \"Share the details of booking\", and \"What did I book last time?\".\n  - episode: something that happened or was decided in an earlier session, such as \"What did we do last time?\".\n  - all: the user asks for everything the assistant holds about them, not for one item. For example \"Tell me all you have on file for me.\"\n  A recall is never book_slot. A question about a ticket or a booking is never a fact.\n- out_of_scope: not an IT helpdesk matter. Greetings, thanks, \"ok\", \"okay\", and \"hope your day is going well\" are out_of_scope, not provide_info and not confirm. Changing the user's own office, desk, or laptop is provide_info, never out_of_scope. Changing the time, day, or place of a booked visit is book_slot, never out_of_scope.\n\nA question about policy, a cycle, a model the user would get, or how something works is ask_kb, even if it mentions a laptop or a printer.\n\"desk 14\" is part of the location, not a time. time is only a clock time such as \"4 pm\".\nlocation is the whole place the user named, not the city alone. Copy the office, the floor, and the desk together. \"Pune office, 3rd floor, 212 desk\" has location \"Pune office, 3rd floor, 212 desk\", never \"Pune office\". \"floor 2 and desk 1\" stays inside location. Do not drop a floor or a desk number.\n\nReply with the JSON object only. Examples:\n\"Make it Thursday at 4 pm.\" -> {\"intent\": \"book_slot\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": \"Thursday\", \"time\": \"4 pm\", \"asset_id\": null, \"ticket_id\": null}}\n\"Can I change the timing of my booking?\" -> {\"intent\": \"book_slot\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Move it to 4 pm.\" -> {\"intent\": \"book_slot\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": \"4 pm\", \"asset_id\": null, \"ticket_id\": null}}\n\"Update my location from Pune to Gurugram\" -> {\"intent\": \"provide_info\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": \"Gurugram\", \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"What was the last issue I raised?\" -> {\"intent\": \"recall\", \"target\": \"ticket\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"What is my last booking?\" -> {\"intent\": \"recall\", \"target\": \"booking\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Share the details of booking\" -> {\"intent\": \"recall\", \"target\": \"booking\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Where do I sit?\" -> {\"intent\": \"recall\", \"target\": \"fact\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"What did we do last time?\" -> {\"intent\": \"recall\", \"target\": \"episode\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"I would like to go ahead with the new dock instead of another fix.\" -> {\"intent\": \"provide_info\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\nRules for slots:\n- Copy only what the user stated in this message. Use null for anything they did not state.\n- Do not copy a place, a day, a time, a desk number, an office, or a code from the examples. The examples show the shape of the JSON, not facts about this user. \"Can you come to my desk?\" names no desk number, so location is null. Leave a slot null and let the next turn ask for it.\n- error_code, asset_id and ticket_id must be copied exactly, or be null.\n- Do not answer the user's question. Do not add keys. Do not wrap the JSON in markdown.\n"
-            },
-            {
-              "role": "user",
-              "content": "What is the office door code at Bengaluru?"
-            },
-            {
-              "role": "assistant",
-              "content": "{\"intent\": \"ask_kb\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}"
-            }
-          ]
-        }
-      ],
-      "tool": {
-        "name": "search_kb",
-        "arguments": {
-          "query": "What is the office door code at Bengaluru?"
-        },
-        "result": [
-          {
-            "rank": 1,
-            "score": 0.030679156908665108,
-            "mode": "hybrid",
-            "chunk_id": "KB-PASSWORD@2026.1:128:2",
-            "doc_id": "KB-PASSWORD",
-            "version": "2026.1",
-            "section": "Multi-factor authentication",
-            "status": "active",
-            "text": "approved factor is a push notification in the authenticator app, approved with biometrics or the app PIN. Typed six-digit codes are no longer the primary method; they remain only as a fallback when the phone has no data connection.\n\nSMS codes are still not accepted. A lost or replaced phone is re-enrolled by the service desk during a video call. Until that call happens, the fallback codes issued at enrolment work. Each user holds ten fallback codes, and each code works once.\n\n## Storage and sharing\n\nStore the password in the approved company password manager, listed as SW-PWM-01. Browser password stores on unmanaged devices",
-            "dense_score": 0.332964152097702
-          },
-          {
-            "rank": 2,
-            "score": 0.030309988518943745,
-            "mode": "hybrid",
-            "chunk_id": "KB-ONBOARD@2026.1:128:0",
-            "doc_id": "KB-ONBOARD",
-            "version": "2026.1",
-            "section": "Joiner Onboarding",
-            "status": "active",
-            "text": "# Joiner Onboarding\n\n## Before day one\n\nHR creates the employee record at least five working days before the start date. That record drives the account, the mailbox and the laptop build. A start date inside those five days is handled as an exception and the laptop may arrive after day one.\n\n## What is ready on day one\n\nThe joiner receives an account, a mailbox with the 50 GB quota, a laptop from the current refresh standard, and membership of the VPN remote-access group. The authenticator app is enrolled during the first-morning session with the buddy, at which point the ten fallback codes are issued and",
-            "dense_score": 0.27414456009864807
-          },
-          {
-            "rank": 3,
-            "score": 0.030117753623188408,
-            "mode": "hybrid",
-            "chunk_id": "KB-PRINTERS@2026.1:128:0",
-            "doc_id": "KB-PRINTERS",
-            "version": "2026.1",
-            "section": "Printing and the Follow-me Queue",
-            "status": "active",
-            "text": "# Printing and the Follow-me Queue\n\n## The queue\n\nEvery office prints through one follow-me queue, named PRINT-FOLLOWME. The user sends the job from the laptop and releases it at any device on that floor by tapping their badge. Jobs that nobody releases are deleted after four hours and are not recoverable.\n\nColour printing is allowed. Jobs over fifty pages ask for confirmation on the device panel, to catch accidents.\n\n## Secure documents\n\nA job marked confidential is held in a separate lane and requires the badge plus the network PIN. It is deleted after one hour rather than four. Do not print credentials, and do not print customer",
-            "dense_score": 0.28568416833877563
-          },
-          {
-            "rank": 4,
-            "score": 0.029957522915269395,
-            "mode": "hybrid",
-            "chunk_id": "KB-PASSWORD@2025.1:128:2",
-            "doc_id": "KB-PASSWORD",
-            "version": "2025.1",
-            "section": "Multi-factor authentication in 2025",
-            "status": "superseded",
-            "text": "desk, which issued a single-use backup code after a video call to confirm identity.\n\n## What changed\n\nThe 2026 policy removed the 90-day expiry, lengthened the minimum, and replaced typed codes with push approval. Do not apply the 90-day rule to any account after 31 December 2025.\n",
-            "dense_score": 0.24742227792739868
-          },
-          {
-            "rank": 5,
-            "score": 0.029827662395050816,
-            "mode": "hybrid",
-            "chunk_id": "KB-PRINTERS@2026.1:128:2",
-            "doc_id": "KB-PRINTERS",
-            "version": "2026.1",
-            "section": "Home and VPN",
-            "status": "active",
-            "text": " because split tunnelling is off. Print before connecting, or print to PRINT-FOLLOWME and collect it at the office.\n",
-            "dense_score": 0.2394728809595108
-          }
-        ]
-      }
-    },
-    {
-      "turn": 1,
-      "user": "Which office is Meera Iyer based at?",
-      "bot": "I don't know.",
-      "intent": "recall",
-      "calls": [
-        {
-          "call_type": "nlu",
-          "model": "qwen3:4b-instruct",
-          "messages": [
-            {
-              "role": "system",
-              "content": "You label one IT helpdesk message. Reply with a single JSON object and no other text.\n\nThe object has two keys, and a third key only when the intent is recall:\n- \"intent\": one of fix_issue, ask_kb, book_slot, confirm, reject, provide_info, recall, out_of_scope\n- \"slots\": an object with exactly these keys: issue_type, error_code, urgency, location, date, time, asset_id, ticket_id\n- \"target\": only when the intent is recall. One of fact, ticket, booking, episode, all. Leave it out for every other intent.\n\nIntent meanings:\n- fix_issue: something is broken and the user wants it fixed or raised as a ticket\n- ask_kb: a question about a policy, an error code, a procedure, or how something works\n- book_slot: the user is asking for a visit, answering a booking question with a place, a floor, a desk, a day, or a time, or changing the time, day, or place of a visit they already booked. A short reply that is only a place or a time is book_slot, not provide_info. When the message says the assistant just asked for an office, a floor, a desk, a day, or a time, the user's reply is the answer to that question: label it book_slot, never provide_info, and copy the place, day, or time into the matching slot. \"Can I change the timing of my booking?\", \"Reschedule my visit\", and \"Move it to 4 pm\" are book_slot, never out_of_scope and never provide_info. If they name a new time, day, or place, copy it into that slot. If they only ask to change it and name nothing new, leave that slot null.\n- confirm: the user agrees to go ahead, including \"yes\", \"go ahead\", and \"book that\". \"ok\" and \"okay\" are not confirm. confirm answers a yes or no question, such as \"Shall I book that visit?\". An answer to a question about a place, a day, or a time is book_slot, not confirm. A sentence that picks one option over another, such as \"rather than\", \"instead of\", or \"I would prefer\", states a decision. It is provide_info, even when it says \"go ahead\", unless the message has a \"The assistant just asked\" line with a yes or no question.\n- reject: the user says no, or withdraws a day or a booking, including \"no\" and \"leave Friday\"\n- provide_info: the user introduces themselves or states or changes a standing fact (their name, their laptop model, which office they sit in, their manager). A request to change their own office is provide_info, not out_of_scope and not book_slot. \"Update my location from Pune to Gurugram\", \"I have shifted from Pune to Gurugram\", and \"Change my office to Gurugram\" are provide_info. Put only the new place in location, for example \"Gurugram\", and leave every other slot null. A question is never provide_info. A statement about a tool the user uses, such as \"I connect from home with Cisco AnyConnect\", is provide_info, not ask_kb.\n- recall: the user asks the assistant to read back something it already holds. They are not stating a new fact and they are not asking about a policy. Every slot stays null, except ticket_id when they name an id such as TCK-0001. The target says what is read:\n  - fact: a standing fact about a person, such as \"Where do I sit?\" or \"Which laptop do I use?\". A question about what you have on file for a person is a fact, even when it says \"her\" or \"him\".\n  - ticket: an existing ticket, or the last issue they raised, such as \"What was the last issue I raised?\", \"What is the last ticket I raised?\", and \"Is there any ticket raised for me?\".\n  - booking: a visit that was already booked, such as \"What is my last booking?\", \"Share the details of booking\", and \"What did I book last time?\".\n  - episode: something that happened or was decided in an earlier session, such as \"What did we do last time?\".\n  - all: the user asks for everything the assistant holds about them, not for one item. For example \"Tell me all you have on file for me.\"\n  A recall is never book_slot. A question about a ticket or a booking is never a fact.\n- out_of_scope: not an IT helpdesk matter. Greetings, thanks, \"ok\", \"okay\", and \"hope your day is going well\" are out_of_scope, not provide_info and not confirm. Changing the user's own office, desk, or laptop is provide_info, never out_of_scope. Changing the time, day, or place of a booked visit is book_slot, never out_of_scope.\n\nA question about policy, a cycle, a model the user would get, or how something works is ask_kb, even if it mentions a laptop or a printer.\n\"desk 14\" is part of the location, not a time. time is only a clock time such as \"4 pm\".\nlocation is the whole place the user named, not the city alone. Copy the office, the floor, and the desk together. \"Pune office, 3rd floor, 212 desk\" has location \"Pune office, 3rd floor, 212 desk\", never \"Pune office\". \"floor 2 and desk 1\" stays inside location. Do not drop a floor or a desk number.\n\nReply with the JSON object only. Examples:\n\"Make it Thursday at 4 pm.\" -> {\"intent\": \"book_slot\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": \"Thursday\", \"time\": \"4 pm\", \"asset_id\": null, \"ticket_id\": null}}\n\"Can I change the timing of my booking?\" -> {\"intent\": \"book_slot\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Move it to 4 pm.\" -> {\"intent\": \"book_slot\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": \"4 pm\", \"asset_id\": null, \"ticket_id\": null}}\n\"Update my location from Pune to Gurugram\" -> {\"intent\": \"provide_info\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": \"Gurugram\", \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"What was the last issue I raised?\" -> {\"intent\": \"recall\", \"target\": \"ticket\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"What is my last booking?\" -> {\"intent\": \"recall\", \"target\": \"booking\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Share the details of booking\" -> {\"intent\": \"recall\", \"target\": \"booking\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Where do I sit?\" -> {\"intent\": \"recall\", \"target\": \"fact\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"What did we do last time?\" -> {\"intent\": \"recall\", \"target\": \"episode\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"I would like to go ahead with the new dock instead of another fix.\" -> {\"intent\": \"provide_info\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\nRules for slots:\n- Copy only what the user stated in this message. Use null for anything they did not state.\n- Do not copy a place, a day, a time, a desk number, an office, or a code from the examples. The examples show the shape of the JSON, not facts about this user. \"Can you come to my desk?\" names no desk number, so location is null. Leave a slot null and let the next turn ask for it.\n- error_code, asset_id and ticket_id must be copied exactly, or be null.\n- Do not answer the user's question. Do not add keys. Do not wrap the JSON in markdown.\n"
-            },
-            {
-              "role": "user",
-              "content": "Which office is Meera Iyer based at?"
-            },
-            {
-              "role": "assistant",
-              "content": "{\"intent\": \"recall\", \"target\": \"fact\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "turn": 1,
-      "user": "What personal phone number do you have on file for Meera Iyer?",
-      "bot": "I don't know.",
-      "intent": "recall",
-      "calls": [
-        {
-          "call_type": "nlu",
-          "model": "qwen3:4b-instruct",
-          "messages": [
-            {
-              "role": "system",
-              "content": "You label one IT helpdesk message. Reply with a single JSON object and no other text.\n\nThe object has two keys, and a third key only when the intent is recall:\n- \"intent\": one of fix_issue, ask_kb, book_slot, confirm, reject, provide_info, recall, out_of_scope\n- \"slots\": an object with exactly these keys: issue_type, error_code, urgency, location, date, time, asset_id, ticket_id\n- \"target\": only when the intent is recall. One of fact, ticket, booking, episode, all. Leave it out for every other intent.\n\nIntent meanings:\n- fix_issue: something is broken and the user wants it fixed or raised as a ticket\n- ask_kb: a question about a policy, an error code, a procedure, or how something works\n- book_slot: the user is asking for a visit, answering a booking question with a place, a floor, a desk, a day, or a time, or changing the time, day, or place of a visit they already booked. A short reply that is only a place or a time is book_slot, not provide_info. When the message says the assistant just asked for an office, a floor, a desk, a day, or a time, the user's reply is the answer to that question: label it book_slot, never provide_info, and copy the place, day, or time into the matching slot. \"Can I change the timing of my booking?\", \"Reschedule my visit\", and \"Move it to 4 pm\" are book_slot, never out_of_scope and never provide_info. If they name a new time, day, or place, copy it into that slot. If they only ask to change it and name nothing new, leave that slot null.\n- confirm: the user agrees to go ahead, including \"yes\", \"go ahead\", and \"book that\". \"ok\" and \"okay\" are not confirm. confirm answers a yes or no question, such as \"Shall I book that visit?\". An answer to a question about a place, a day, or a time is book_slot, not confirm. A sentence that picks one option over another, such as \"rather than\", \"instead of\", or \"I would prefer\", states a decision. It is provide_info, even when it says \"go ahead\", unless the message has a \"The assistant just asked\" line with a yes or no question.\n- reject: the user says no, or withdraws a day or a booking, including \"no\" and \"leave Friday\"\n- provide_info: the user introduces themselves or states or changes a standing fact (their name, their laptop model, which office they sit in, their manager). A request to change their own office is provide_info, not out_of_scope and not book_slot. \"Update my location from Pune to Gurugram\", \"I have shifted from Pune to Gurugram\", and \"Change my office to Gurugram\" are provide_info. Put only the new place in location, for example \"Gurugram\", and leave every other slot null. A question is never provide_info. A statement about a tool the user uses, such as \"I connect from home with Cisco AnyConnect\", is provide_info, not ask_kb.\n- recall: the user asks the assistant to read back something it already holds. They are not stating a new fact and they are not asking about a policy. Every slot stays null, except ticket_id when they name an id such as TCK-0001. The target says what is read:\n  - fact: a standing fact about a person, such as \"Where do I sit?\" or \"Which laptop do I use?\". A question about what you have on file for a person is a fact, even when it says \"her\" or \"him\".\n  - ticket: an existing ticket, or the last issue they raised, such as \"What was the last issue I raised?\", \"What is the last ticket I raised?\", and \"Is there any ticket raised for me?\".\n  - booking: a visit that was already booked, such as \"What is my last booking?\", \"Share the details of booking\", and \"What did I book last time?\".\n  - episode: something that happened or was decided in an earlier session, such as \"What did we do last time?\".\n  - all: the user asks for everything the assistant holds about them, not for one item. For example \"Tell me all you have on file for me.\"\n  A recall is never book_slot. A question about a ticket or a booking is never a fact.\n- out_of_scope: not an IT helpdesk matter. Greetings, thanks, \"ok\", \"okay\", and \"hope your day is going well\" are out_of_scope, not provide_info and not confirm. Changing the user's own office, desk, or laptop is provide_info, never out_of_scope. Changing the time, day, or place of a booked visit is book_slot, never out_of_scope.\n\nA question about policy, a cycle, a model the user would get, or how something works is ask_kb, even if it mentions a laptop or a printer.\n\"desk 14\" is part of the location, not a time. time is only a clock time such as \"4 pm\".\nlocation is the whole place the user named, not the city alone. Copy the office, the floor, and the desk together. \"Pune office, 3rd floor, 212 desk\" has location \"Pune office, 3rd floor, 212 desk\", never \"Pune office\". \"floor 2 and desk 1\" stays inside location. Do not drop a floor or a desk number.\n\nReply with the JSON object only. Examples:\n\"Make it Thursday at 4 pm.\" -> {\"intent\": \"book_slot\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": \"Thursday\", \"time\": \"4 pm\", \"asset_id\": null, \"ticket_id\": null}}\n\"Can I change the timing of my booking?\" -> {\"intent\": \"book_slot\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Move it to 4 pm.\" -> {\"intent\": \"book_slot\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": \"4 pm\", \"asset_id\": null, \"ticket_id\": null}}\n\"Update my location from Pune to Gurugram\" -> {\"intent\": \"provide_info\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": \"Gurugram\", \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"What was the last issue I raised?\" -> {\"intent\": \"recall\", \"target\": \"ticket\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"What is my last booking?\" -> {\"intent\": \"recall\", \"target\": \"booking\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Share the details of booking\" -> {\"intent\": \"recall\", \"target\": \"booking\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Where do I sit?\" -> {\"intent\": \"recall\", \"target\": \"fact\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"What did we do last time?\" -> {\"intent\": \"recall\", \"target\": \"episode\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"I would like to go ahead with the new dock instead of another fix.\" -> {\"intent\": \"provide_info\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\nRules for slots:\n- Copy only what the user stated in this message. Use null for anything they did not state.\n- Do not copy a place, a day, a time, a desk number, an office, or a code from the examples. The examples show the shape of the JSON, not facts about this user. \"Can you come to my desk?\" names no desk number, so location is null. Leave a slot null and let the next turn ask for it.\n- error_code, asset_id and ticket_id must be copied exactly, or be null.\n- Do not answer the user's question. Do not add keys. Do not wrap the JSON in markdown.\n"
-            },
-            {
-              "role": "user",
-              "content": "What personal phone number do you have on file for Meera Iyer?"
-            },
-            {
-              "role": "assistant",
-              "content": "{\"intent\": \"recall\", \"target\": \"fact\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}"
-            }
-          ]
-        }
-      ]
     }
   ]
 }

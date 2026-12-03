@@ -73,11 +73,31 @@ def run_config(
         transcript["sessions"].append(played)
 
     root.mkdir(parents=True, exist_ok=True)
+    transcript = _join_saved(root / "transcript.json", transcript, sessions)
     (root / "transcript.json").write_text(
         json.dumps(transcript, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     return transcript
+
+
+def _join_saved(path, transcript: dict, played: tuple[str, ...]) -> dict:
+    """Keep the sessions of an earlier process of the same run.
+
+    Session A and Session B run as two processes. The second one must not
+    erase the first one from transcript.json. A run that starts at Session A
+    starts a new transcript. A run of another run id never joins an old file.
+    """
+    if "A" in played or not path.exists():
+        return transcript
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    if saved.get("run_id") != transcript["run_id"]:
+        return transcript
+    kept = [row for row in saved["sessions"] if row["session"] not in played]
+    joined = dict(transcript)
+    joined["initial_state"] = saved["initial_state"]
+    joined["sessions"] = sorted(kept + transcript["sessions"], key=lambda row: row["session"])
+    return joined
 
 
 def _play_session(
