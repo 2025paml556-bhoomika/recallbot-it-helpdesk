@@ -90,18 +90,28 @@ def test_written_files_match_the_tables(tmp_path, monkeypatch):
     import src.eval_retrieval as ev
 
     monkeypatch.setattr(ev, "HIT_RATE_PATH", tmp_path / "hit_rate.csv")
+    monkeypatch.setattr(ev, "SUMMARY_PATH", tmp_path / "hit_rate_summary.csv")
     monkeypatch.setattr(ev, "CASES_PATH", tmp_path / "hybrid_cases.json")
     questions = ev.load_questions()
-    rows = ev.hit_rates(questions)
-    ev.write_hit_rate(rows)
+    per_question = ev.question_rows(questions)
+    rows = ev.hit_rates(questions, per_question)
+    ev.write_hit_rate(per_question)
+    ev.write_summary(rows)
     (tmp_path / "hybrid_cases.json").write_text(
         json.dumps(ev.hybrid_cases(questions), indent=2) + "\n", encoding="utf-8"
     )
 
     with (tmp_path / "hit_rate.csv").open(encoding="utf-8") as handle:
-        written = list(csv.DictReader(handle))
-    assert len(written) == len(rows)
-    assert written[0].keys() >= {"method", "chunk_size", "slice", "hit_at_1", "hit_at_3", "hit_at_5"}
+        reader = csv.DictReader(handle)
+        assert reader.fieldnames == ["method", "chunk_size", "k", "question_id", "hit"]
+        written = list(reader)
+    # 3 methods x 2 sizes x 3 cut-offs x one row per question.
+    assert len(written) == len(MODES) * len(SIZES) * len(CUTOFFS) * len(questions)
+    assert {row["hit"] for row in written} <= {"0", "1"}
+    with (tmp_path / "hit_rate_summary.csv").open(encoding="utf-8") as handle:
+        summary = list(csv.DictReader(handle))
+    assert len(summary) == len(rows)
+    assert summary[0].keys() >= {"method", "chunk_size", "slice", "hit_at_1", "hit_at_3", "hit_at_5"}
     cases = json.loads((tmp_path / "hybrid_cases.json").read_text(encoding="utf-8"))
     assert {case["label"] for case in cases["cases"]} == {"fixed", "not_fixed"}
     # is_hit agrees with the top-1 column of the all-questions rows.

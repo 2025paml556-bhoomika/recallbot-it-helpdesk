@@ -21,6 +21,7 @@ from src.search_kb import MODES, search_kb
 
 QUESTIONS_PATH = ROOT / "data" / "kb_questions.json"
 HIT_RATE_PATH = ROOT / "results" / "hit_rate.csv"
+SUMMARY_PATH = ROOT / "results" / "hit_rate_summary.csv"
 CASES_PATH = ROOT / "results" / "hybrid_cases.json"
 
 # The two cases T4.18 asks for. Both are measured at chunk size 128.
@@ -47,8 +48,42 @@ def is_hit(hits: list[dict], question: dict, k: int) -> bool:
     return any((hit["doc_id"], hit["version"]) == gold for hit in hits[:k])
 
 
-def hit_rates(questions: list[dict]) -> list[dict]:
-    """One row per method, chunk size and question slice."""
+def question_rows(questions: list[dict]) -> list[dict]:
+    """One row per method, chunk size, cut-off k and question.
+
+    This is the grain the submission needs: method, chunk_size, k,
+    question_id, hit (1 or 0).
+    """
+    rows = []
+    for size in SIZES:
+        for mode in MODES:
+            for q in questions:
+                ranked = search_kb(q["question"], mode=mode, top_k=max(CUTOFFS), size=size)
+                for k in CUTOFFS:
+                    rows.append(
+                        {
+                            "method": mode,
+                            "chunk_size": size,
+                            "k": k,
+                            "question_id": q["id"],
+                            "hit": int(is_hit(ranked, q, k)),
+                        }
+                    )
+    return rows
+
+
+def hit_rates(questions: list[dict], per_question: list[dict] | None = None) -> list[dict]:
+    """One row per method, chunk size and question slice.
+
+    The rates are computed from the per-question rows, so the summary file
+    always agrees with hit_rate.csv.
+    """
+    if per_question is None:
+        per_question = question_rows(questions)
+    lookup = {
+        (r["method"], r["chunk_size"], r["k"], r["question_id"]): r["hit"]
+        for r in per_question
+    }
     slices = {
         "all": questions,
         "code": [q for q in questions if "code" in q["subtypes"]],
@@ -57,15 +92,11 @@ def hit_rates(questions: list[dict]) -> list[dict]:
     rows = []
     for size in SIZES:
         for mode in MODES:
-            ranked = {
-                q["id"]: search_kb(q["question"], mode=mode, top_k=max(CUTOFFS), size=size)
-                for q in questions
-            }
             for name, group in slices.items():
                 n = len(group)
                 rates = {}
                 for k in CUTOFFS:
-                    hits = sum(is_hit(ranked[q["id"]], q, k) for q in group)
+                    hits = sum(lookup[(mode, size, k, q["id"])] for q in group)
                     rates[k] = hits / n if n else 0.0
                 rows.append(
                     {
@@ -130,9 +161,20 @@ def hybrid_cases(questions: list[dict]) -> dict:
 
 
 def write_hit_rate(rows: list[dict]) -> None:
+    """Write the per-question file: method, chunk_size, k, question_id, hit."""
     HIT_RATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    fields = ["method", "chunk_size", "slice", "n", "hit_at_1", "hit_at_3", "hit_at_5"]
+    fields = ["method", "chunk_size", "k", "question_id", "hit"]
     with HIT_RATE_PATH.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def write_summary(rows: list[dict]) -> None:
+    """Write the aggregate table the report quotes."""
+    SUMMARY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    fields = ["method", "chunk_size", "slice", "n", "hit_at_1", "hit_at_3", "hit_at_5"]
+    with SUMMARY_PATH.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
@@ -140,13 +182,16 @@ def write_hit_rate(rows: list[dict]) -> None:
 
 def main() -> None:
     questions = load_questions()
-    rows = hit_rates(questions)
-    write_hit_rate(rows)
+    per_question = question_rows(questions)
+    rows = hit_rates(questions, per_question)
+    write_hit_rate(per_question)
+    write_summary(rows)
     cases = hybrid_cases(questions)
     CASES_PATH.write_text(json.dumps(cases, indent=2) + "\n", encoding="utf-8")
 
     print(f"questions: {len(questions)}")
-    print(f"wrote {HIT_RATE_PATH.relative_to(ROOT)}")
+    print(f"wrote {HIT_RATE_PATH.relative_to(ROOT)} ({len(per_question)} rows)")
+    print(f"wrote {SUMMARY_PATH.relative_to(ROOT)}")
     for row in rows:
         if row["slice"] != "all":
             continue

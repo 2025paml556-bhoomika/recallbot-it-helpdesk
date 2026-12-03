@@ -33,10 +33,12 @@ db/*.sqlite
 .cache/
 models/
 
-# memory/ holds the hybrid_mem state after Session B. Commit it only
-# after that run. Until then the folder stays empty.
-memory/*
-!memory/.gitkeep
+# memory/ holds the hybrid_mem state after Session B (run r70: Session A
+# and Session B in two processes). The stored files are deliverables.
+# The raw dialogue history and the working summaries are not long-term
+# memory. They hold raw user text, so they stay out of the folder.
+memory/sessions/
+memory/working/
 
 # Scratch output of local runs. These are not deliverables.
 *.err
