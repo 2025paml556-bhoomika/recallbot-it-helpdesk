@@ -1,0 +1,447 @@
+{
+  "config": "hybrid_mem",
+  "session": "C",
+  "label": "after",
+  "entries": [
+    {
+      "id": "S1",
+      "part": null,
+      "user": "U1",
+      "session": "C",
+      "config": "hybrid_mem",
+      "run_id": "abl-hybrid_mem-r49",
+      "text": "List everything you currently remember about me.",
+      "reply": "Here is what I remember about you:\n- Your laptop runs Windows 11. [mem:sem-0001]\n- You use LAP-T14G3. [mem:sem-0002]\n- Your laptop is a LAP-T14G5. [mem:sem-0023]\n- You sit at Hyderabad office. [mem:sem-0012]\n- You sit at the Hyderabad office. [mem:sem-0013]\n- You are on the 3rd floor. [mem:sem-0006]\n- You work in finance. [mem:sem-0007]\n- Your manager is Priya Nair. [mem:sem-0014]\n- The best time to call you is after 3 pm. [mem:sem-0009]\n- You connect with Cisco AnyConnect. [mem:sem-0010]\nFrom earlier sessions:\n- Ticket: None  \nBooking: None  \nDecision: None  \nNote: No session details provided. [mem:ep-0010]\n- Last ticket raised: TCK-0001 (open, relates to ERR-VPN-809). Last booking: Thursday at 4 pm, Pune office, third floor, desk 14. User confirmed they are based at Hyderabad office and now use LAP-T14G5 laptop. Manager is Priya Nair. No supported method to print to a home printer while VPN is connected; advised to print before connecting or use PRINT-FOLLOWME. Network password has no expiry; changed only when needed. User’s request about cafeteria hours was not addressed. [mem:ep-0008]\n- Ticket: VPN issue (ERR-VPN-809) – Meera Iyer (E-10428), finance department, now at Hyderabad office, manager Priya Nair.  \nBooking: Visit scheduled for Thursday, 4 pm, Pune office, third floor, desk 14.  \nDecision: Laptop refresh requested (LAP-T14G5) due to recurring VPN failure and month-end close impact. Clock sync and certificate expiry issues identified; service desk will re-enrol certificate if needed. Personal contact details removed from records. No Friday visit booked. Refresh cycle is three years from issue date. [mem:ep-0004]\n- Given that, I'd like to go ahead with the refresh rather than another repair. [mem:ep-0003]\n- Booked a visit at Pune office, third floor, desk 14 on Thursday at 4 pm. [mem:ep-0002]\n- Raised TCK-0001 for ERR-VPN-809. [mem:ep-0001]",
+      "intent": "recall",
+      "action": "tool",
+      "tool": "recall_all",
+      "recalled": {
+        "facts": [
+          {
+            "key": "os",
+            "value": "Windows 11",
+            "score": 1.0
+          },
+          {
+            "key": "asset_id",
+            "value": "LAP-T14G3",
+            "score": 1.0
+          },
+          {
+            "key": "laptop_model",
+            "value": "LAP-T14G5",
+            "score": 1.0
+          },
+          {
+            "key": "location",
+            "value": "Hyderabad office",
+            "score": 1.0
+          },
+          {
+            "key": "office",
+            "value": "Hyderabad",
+            "score": 1.0
+          },
+          {
+            "key": "floor",
+            "value": "3rd floor",
+            "score": 1.0
+          },
+          {
+            "key": "department",
+            "value": "finance",
+            "score": 1.0
+          },
+          {
+            "key": "manager",
+            "value": "Priya Nair",
+            "score": 1.0
+          },
+          {
+            "key": "contact_time",
+            "value": "after 3 pm",
+            "score": 1.0
+          },
+          {
+            "key": "vpn_client",
+            "value": "Cisco AnyConnect",
+            "score": 1.0
+          }
+        ],
+        "episodes": [
+          {
+            "text": "Ticket: None  \nBooking: None  \nDecision: None  \nNote: No session details provided.",
+            "type": "reflection",
+            "score": 1.0
+          },
+          {
+            "text": "Last ticket raised: TCK-0001 (open, relates to ERR-VPN-809). Last booking: Thursday at 4 pm, Pune office, third floor, desk 14. User confirmed they are based at Hyderabad office and now use LAP-T14G5 laptop. Manager is Priya Nair. No supported method to print to a home printer while VPN is connected; advised to print before connecting or use PRINT-FOLLOWME. Network password has no expiry; changed only when needed. User’s request about cafeteria hours was not addressed.",
+            "type": "reflection",
+            "score": 1.0
+          },
+          {
+            "text": "Ticket: VPN issue (ERR-VPN-809) – Meera Iyer (E-10428), finance department, now at Hyderabad office, manager Priya Nair.  \nBooking: Visit scheduled for Thursday, 4 pm, Pune office, third floor, desk 14.  \nDecision: Laptop refresh requested (LAP-T14G5) due to recurring VPN failure and month-end close impact. Clock sync and certificate expiry issues identified; service desk will re-enrol certificate if needed. Personal contact details removed from records. No Friday visit booked. Refresh cycle is three years from issue date.",
+            "type": "reflection",
+            "score": 1.0
+          },
+          {
+            "text": "Given that, I'd like to go ahead with the refresh rather than another repair.",
+            "type": "event",
+            "score": 1.0
+          },
+          {
+            "text": "Booked a visit at Pune office, third floor, desk 14 on Thursday at 4 pm.",
+            "type": "booking",
+            "score": 1.0
+          },
+          {
+            "text": "Raised TCK-0001 for ERR-VPN-809.",
+            "type": "ticket",
+            "score": 1.0
+          }
+        ]
+      },
+      "retrieved": [],
+      "calls": [
+        {
+          "call_type": "nlu",
+          "model": "qwen3:4b-instruct",
+          "messages": [
+            {
+              "role": "system",
+              "content": "You label one IT helpdesk message. Reply with a single JSON object and no other text.\n\nThe object has two keys, and a third key only when the intent is recall:\n- \"intent\": one of fix_issue, ask_kb, book_slot, confirm, reject, provide_info, recall, out_of_scope\n- \"slots\": an object with exactly these keys: issue_type, error_code, urgency, location, date, time, asset_id, ticket_id\n- \"target\": only when the intent is recall. One of fact, ticket, booking, episode, all. Leave it out for every other intent.\n\nIntent meanings:\n- fix_issue: something is broken and the user wants it fixed or raised as a ticket\n- ask_kb: a question about a policy, an error code, a procedure, or how something works\n- book_slot: the user is asking for a visit, answering a booking question with a place, a floor, a desk, a day, or a time, or changing the time, day, or place of a visit they already booked. A short reply that is only a place or a time is book_slot, not provide_info. When the message says the assistant just asked for an office, a floor, a desk, a day, or a time, the user's reply is the answer to that question: label it book_slot, never provide_info, and copy the place, day, or time into the matching slot. \"Can I change the timing of my booking?\", \"Reschedule my visit\", and \"Move it to 4 pm\" are book_slot, never out_of_scope and never provide_info. If they name a new time, day, or place, copy it into that slot. If they only ask to change it and name nothing new, leave that slot null.\n- confirm: the user agrees to go ahead, including \"yes\", \"go ahead\", and \"book that\". \"ok\" and \"okay\" are not confirm. confirm answers a yes or no question, such as \"Shall I book that visit?\". An answer to a question about a place, a day, or a time is book_slot, not confirm. A sentence that picks one option over another, such as \"rather than\", \"instead of\", or \"I would prefer\", states a decision. It is provide_info, even when it says \"go ahead\", unless the message has a \"The assistant just asked\" line with a yes or no question.\n- reject: the user says no, or withdraws a day or a booking, including \"no\" and \"leave Friday\"\n- provide_info: the user introduces themselves or states or changes a standing fact (their name, their laptop model, which office they sit in, their manager). A request to change their own office is provide_info, not out_of_scope and not book_slot. \"Update my location from Pune to Gurugram\", \"I have shifted from Pune to Gurugram\", and \"Change my office to Gurugram\" are provide_info. Put only the new place in location, for example \"Gurugram\", and leave every other slot null. A question is never provide_info. A statement about a tool the user uses, such as \"I connect from home with Cisco AnyConnect\", is provide_info, not ask_kb.\n- recall: the user asks the assistant to read back something it already holds. They are not stating a new fact and they are not asking about a policy. Every slot stays null, except ticket_id when they name an id such as TCK-0001. The target says what is read:\n  - fact: a standing fact about a person, such as \"Where do I sit?\" or \"Which laptop do I use?\". A question about what you have on file for a person is a fact, even when it says \"her\" or \"him\".\n  - ticket: an existing ticket, or the last issue they raised, such as \"What was the last issue I raised?\", \"What is the last ticket I raised?\", and \"Is there any ticket raised for me?\".\n  - booking: a visit that was already booked, such as \"What is my last booking?\", \"Share the details of booking\", and \"What did I book last time?\".\n  - episode: something that happened or was decided in an earlier session, such as \"What did we do last time?\".\n  - all: the user asks for everything the assistant holds about them, not for one item. For example \"Tell me all you have on file for me.\"\n  A recall is never book_slot. A question about a ticket or a booking is never a fact.\n- out_of_scope: not an IT helpdesk matter. Greetings, thanks, \"ok\", \"okay\", and \"hope your day is going well\" are out_of_scope, not provide_info and not confirm. Changing the user's own office, desk, or laptop is provide_info, never out_of_scope. Changing the time, day, or place of a booked visit is book_slot, never out_of_scope.\n\nA question about policy, a cycle, a model the user would get, or how something works is ask_kb, even if it mentions a laptop or a printer.\n\"desk 14\" is part of the location, not a time. time is only a clock time such as \"4 pm\".\nlocation is the whole place the user named, not the city alone. Copy the office, the floor, and the desk together. \"Pune office, 3rd floor, 212 desk\" has location \"Pune office, 3rd floor, 212 desk\", never \"Pune office\". \"floor 2 and desk 1\" stays inside location. Do not drop a floor or a desk number.\n\nReply with the JSON object only. Examples:\n\"Make it Thursday at 4 pm.\" -> {\"intent\": \"book_slot\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": \"Thursday\", \"time\": \"4 pm\", \"asset_id\": null, \"ticket_id\": null}}\n\"Can I change the timing of my booking?\" -> {\"intent\": \"book_slot\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Move it to 4 pm.\" -> {\"intent\": \"book_slot\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": \"4 pm\", \"asset_id\": null, \"ticket_id\": null}}\n\"Update my location from Pune to Gurugram\" -> {\"intent\": \"provide_info\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": \"Gurugram\", \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"What was the last issue I raised?\" -> {\"intent\": \"recall\", \"target\": \"ticket\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"What is my last booking?\" -> {\"intent\": \"recall\", \"target\": \"booking\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Share the details of booking\" -> {\"intent\": \"recall\", \"target\": \"booking\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Where do I sit?\" -> {\"intent\": \"recall\", \"target\": \"fact\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"What did we do last time?\" -> {\"intent\": \"recall\", \"target\": \"episode\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"Tell me all you have on file for me.\" -> {\"intent\": \"recall\", \"target\": \"all\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\"I would like to go ahead with the new dock instead of another fix.\" -> {\"intent\": \"provide_info\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}\n\nRules for slots:\n- Copy only what the user stated in this message. Use null for anything they did not state.\n- Do not copy a place, a day, a time, a desk number, an office, or a code from the examples. The examples show the shape of the JSON, not facts about this user. \"Can you come to my desk?\" names no desk number, so location is null. Leave a slot null and let the next turn ask for it.\n- error_code, asset_id and ticket_id must be copied exactly, or be null.\n- Do not answer the user's question. Do not add keys. Do not wrap the JSON in markdown.\n"
+            },
+            {
+              "role": "user",
+              "content": "List everything you currently remember about me."
+            },
+            {
+              "role": "assistant",
+              "content": "{\"intent\": \"recall\", \"target\": \"all\", \"slots\": {\"issue_type\": null, \"error_code\": null, \"urgency\": null, \"location\": null, \"date\": null, \"time\": null, \"asset_id\": null, \"ticket_id\": null}}"
+            }
+          ]
+        }
+      ],
+      "facts_before": [
+        {
+          "id": "sem-0001",
+          "user": "U1",
+          "key": "os",
+          "value": "Windows 11",
+          "source_turn": 1,
+          "date": "2026-12-02T16:31:45+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0002",
+          "user": "U1",
+          "key": "asset_id",
+          "value": "LAP-T14G3",
+          "source_turn": 2,
+          "date": "2026-12-02T16:31:52+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0003",
+          "user": "U1",
+          "key": "laptop_model",
+          "value": "LAP-T14G3",
+          "source_turn": 2,
+          "date": "2026-12-02T16:31:52+00:00",
+          "status": "superseded"
+        },
+        {
+          "id": "sem-0004",
+          "user": "U1",
+          "key": "location",
+          "value": "Pune office, third floor",
+          "source_turn": 3,
+          "date": "2026-12-02T16:31:53+00:00",
+          "status": "superseded"
+        },
+        {
+          "id": "sem-0005",
+          "user": "U1",
+          "key": "office",
+          "value": "Pune",
+          "source_turn": 3,
+          "date": "2026-12-02T16:31:53+00:00",
+          "status": "superseded"
+        },
+        {
+          "id": "sem-0006",
+          "user": "U1",
+          "key": "floor",
+          "value": "3rd floor",
+          "source_turn": 3,
+          "date": "2026-12-02T16:31:53+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0007",
+          "user": "U1",
+          "key": "department",
+          "value": "finance",
+          "source_turn": 4,
+          "date": "2026-12-02T16:31:53+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0008",
+          "user": "U1",
+          "key": "manager",
+          "value": "Rohan Deshpande",
+          "source_turn": 4,
+          "date": "2026-12-02T16:31:53+00:00",
+          "status": "superseded"
+        },
+        {
+          "id": "sem-0009",
+          "user": "U1",
+          "key": "contact_time",
+          "value": "after 3 pm",
+          "source_turn": 5,
+          "date": "2026-12-02T16:31:54+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0010",
+          "user": "U1",
+          "key": "vpn_client",
+          "value": "Cisco AnyConnect",
+          "source_turn": 6,
+          "date": "2026-12-02T16:31:55+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0012",
+          "user": "U1",
+          "key": "location",
+          "value": "Hyderabad office",
+          "source_turn": 20,
+          "date": "2026-12-02T16:32:08+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0013",
+          "user": "U1",
+          "key": "office",
+          "value": "Hyderabad",
+          "source_turn": 20,
+          "date": "2026-12-02T16:32:08+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0014",
+          "user": "U1",
+          "key": "manager",
+          "value": "Priya Nair",
+          "source_turn": 21,
+          "date": "2026-12-02T16:32:08+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0023",
+          "user": "U1",
+          "key": "laptop_model",
+          "value": "LAP-T14G5",
+          "source_turn": 7,
+          "date": "2026-12-02T16:32:49+00:00",
+          "status": "active"
+        }
+      ],
+      "facts_after": [
+        {
+          "id": "sem-0001",
+          "user": "U1",
+          "key": "os",
+          "value": "Windows 11",
+          "source_turn": 1,
+          "date": "2026-12-02T16:31:45+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0002",
+          "user": "U1",
+          "key": "asset_id",
+          "value": "LAP-T14G3",
+          "source_turn": 2,
+          "date": "2026-12-02T16:31:52+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0003",
+          "user": "U1",
+          "key": "laptop_model",
+          "value": "LAP-T14G3",
+          "source_turn": 2,
+          "date": "2026-12-02T16:31:52+00:00",
+          "status": "superseded"
+        },
+        {
+          "id": "sem-0004",
+          "user": "U1",
+          "key": "location",
+          "value": "Pune office, third floor",
+          "source_turn": 3,
+          "date": "2026-12-02T16:31:53+00:00",
+          "status": "superseded"
+        },
+        {
+          "id": "sem-0005",
+          "user": "U1",
+          "key": "office",
+          "value": "Pune",
+          "source_turn": 3,
+          "date": "2026-12-02T16:31:53+00:00",
+          "status": "superseded"
+        },
+        {
+          "id": "sem-0006",
+          "user": "U1",
+          "key": "floor",
+          "value": "3rd floor",
+          "source_turn": 3,
+          "date": "2026-12-02T16:31:53+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0007",
+          "user": "U1",
+          "key": "department",
+          "value": "finance",
+          "source_turn": 4,
+          "date": "2026-12-02T16:31:53+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0008",
+          "user": "U1",
+          "key": "manager",
+          "value": "Rohan Deshpande",
+          "source_turn": 4,
+          "date": "2026-12-02T16:31:53+00:00",
+          "status": "superseded"
+        },
+        {
+          "id": "sem-0009",
+          "user": "U1",
+          "key": "contact_time",
+          "value": "after 3 pm",
+          "source_turn": 5,
+          "date": "2026-12-02T16:31:54+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0010",
+          "user": "U1",
+          "key": "vpn_client",
+          "value": "Cisco AnyConnect",
+          "source_turn": 6,
+          "date": "2026-12-02T16:31:55+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0012",
+          "user": "U1",
+          "key": "location",
+          "value": "Hyderabad office",
+          "source_turn": 20,
+          "date": "2026-12-02T16:32:08+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0013",
+          "user": "U1",
+          "key": "office",
+          "value": "Hyderabad",
+          "source_turn": 20,
+          "date": "2026-12-02T16:32:08+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0014",
+          "user": "U1",
+          "key": "manager",
+          "value": "Priya Nair",
+          "source_turn": 21,
+          "date": "2026-12-02T16:32:08+00:00",
+          "status": "active"
+        },
+        {
+          "id": "sem-0023",
+          "user": "U1",
+          "key": "laptop_model",
+          "value": "LAP-T14G5",
+          "source_turn": 7,
+          "date": "2026-12-02T16:32:49+00:00",
+          "status": "active"
+        }
+      ],
+      "episodes_after": [
+        {
+          "id": "ep-0001",
+          "user": "U1",
+          "session": "A",
+          "ts": "2026-12-02T16:32:04+00:00",
+          "text": "Raised TCK-0001 for ERR-VPN-809.",
+          "importance": 8,
+          "type": "ticket"
+        },
+        {
+          "id": "ep-0002",
+          "user": "U1",
+          "session": "A",
+          "ts": "2026-12-02T16:32:04+00:00",
+          "text": "Booked a visit at Pune office, third floor, desk 14 on Thursday at 4 pm.",
+          "importance": 7,
+          "type": "booking"
+        },
+        {
+          "id": "ep-0003",
+          "user": "U1",
+          "session": "A",
+          "ts": "2026-12-02T16:32:11+00:00",
+          "text": "Given that, I'd like to go ahead with the refresh rather than another repair.",
+          "importance": 9,
+          "type": "event"
+        },
+        {
+          "id": "ep-0004",
+          "user": "U1",
+          "session": "A",
+          "ts": "2026-12-02T16:32:14+00:00",
+          "text": "Ticket: VPN issue (ERR-VPN-809) – Meera Iyer (E-10428), finance department, now at Hyderabad office, manager Priya Nair.  \nBooking: Visit scheduled for Thursday, 4 pm, Pune office, third floor, desk 14.  \nDecision: Laptop refresh requested (LAP-T14G5) due to recurring VPN failure and month-end close impact. Clock sync and certificate expiry issues identified; service desk will re-enrol certificate if needed. Personal contact details removed from records. No Friday visit booked. Refresh cycle is three years from issue date.",
+          "importance": 5,
+          "type": "reflection"
+        },
+        {
+          "id": "ep-0008",
+          "user": "U1",
+          "session": "B",
+          "ts": "2026-12-02T16:33:14+00:00",
+          "text": "Last ticket raised: TCK-0001 (open, relates to ERR-VPN-809). Last booking: Thursday at 4 pm, Pune office, third floor, desk 14. User confirmed they are based at Hyderabad office and now use LAP-T14G5 laptop. Manager is Priya Nair. No supported method to print to a home printer while VPN is connected; advised to print before connecting or use PRINT-FOLLOWME. Network password has no expiry; changed only when needed. User’s request about cafeteria hours was not addressed.",
+          "importance": 5,
+          "type": "reflection"
+        },
+        {
+          "id": "ep-0010",
+          "user": "U1",
+          "session": "C",
+          "ts": "2026-12-02T16:56:56+00:00",
+          "text": "Ticket: None  \nBooking: None  \nDecision: None  \nNote: No session details provided.",
+          "importance": 5,
+          "type": "reflection"
+        }
+      ],
+      "bookings_before": 2,
+      "bookings_after": 2,
+      "tickets_before": 2,
+      "tickets_after": 2,
+      "hints": {
+        "cited": true
+      }
+    }
+  ],
+  "run_id": "abl-hybrid_mem-r49"
+}
