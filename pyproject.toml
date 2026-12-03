@@ -9,11 +9,10 @@ dependencies = [
     "sentence-transformers==3.3.1",
     "faiss-cpu==1.9.0.post1",
     "numpy==1.26.4",
-    "pandas==2.2.3",
     "matplotlib==3.9.2",
     "transformers==4.46.3",
     "requests==2.32.3",
-    "ollama==0.4.4",
+    # Pulled in by transformers and sentence-transformers. Pinned so installs match uv.lock.
     "tokenizers==0.20.3",
     "huggingface-hub==0.26.5",
 ]
