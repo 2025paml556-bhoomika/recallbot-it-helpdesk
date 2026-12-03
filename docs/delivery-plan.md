@@ -40,10 +40,15 @@
    - [x] Keep logging on in every run.
      - Result: DONE, with two notes.
      - `log_call` runs in `src/llm.py`, `src/embedder.py`, `src/tools.py`, `src/memory.py` and `src/semantic_memory.py`.
-     - `logs/calls.jsonl` has 2,918 lines. Every line has `pid`.
+     - `logs/calls.jsonl` now has 10,538 lines. An earlier version of this plan gave 2,918 lines. Do not trust the older count.
      - Ablation runs `r54`, `r55` and `r56` have lines for `no_rag`, `hybrid`, `hybrid_sem` and `hybrid_mem`.
      - Runs `stm-*` and `stm-*-r57` have lines for `full`, `trim` and `summary`. Runs `judge-r58` and `judge-r59` have `judge` lines.
-     - Session A and Session B have different `pid` values in every ablation run (gate G3).
+     - CORRECTION (gate G3): The old claim "different `pid` values in every ablation run" is false now.
+       - Runs r54, r55 and r56 have a different `pid` for Session A and Session B. This holds for all 4 configs.
+       - Runs r60 to r67 have one `pid` for both sessions. I checked 8 `hybrid_mem` runs, 8 `hybrid_sem` runs and 5 `hybrid` runs. I checked 5 `no_rag` runs too.
+       - Cause: `python -m src.run --config X` with no `--session` plays A and B in one process. The docstring of `run_config` says this. `--session A` and then `--session B` gives two processes.
+       - Effect: The transcripts in `results/runs/*/transcript.json` are from run r67. That run is a single process. A grader who reads `pid` sees a G3 fail.
+       - Fix: Run `--session A` and then `--session B` for each config under one new `RECALLBOT_RUN_ID`. Use that run in the report. Or use r56. This is open.
      - Note 1: `src/bench_index.py` embeds with `log=False`. Those embedding calls are not in the log. This is still open. See item 9.
      - Note 2: Index rebuilds in `src/semantic_memory.py` also use `log=False`. The text was logged when it was first embedded.
 
@@ -213,9 +218,32 @@
    - Note: The `ls` tool shows only `index/.gitkeep`. The two files exist on disk. `Get-ChildItem index` lists them.
    - Not checked: I did not rebuild the index. I did not compare the stored vectors with fresh embeddings. I did not read the 77 chunks one by one.
 
-8. `db/` (Task 2)
-   - Store the SQLite or JSON back-end.
-   - Show that the database write ran only after the user confirmed.
+8. `db/` (Task 2) - PARTLY DONE. 1 of 2 bullets pass. 2 open points.
+   - Check: I read `src/db.py`, `src/tools.py` and the confirm branch of `src/agent.py`. I read every database file under `db/` and `results/`. I matched the log lines of run `abl-hybrid_mem-r67` to its transcript. I ran 42 tests of `tests/test_tools.py` and `tests/test_agent.py` (confirm, book, ticket, owner). All pass.
+   - Scope: This item covers the back-end and the confirmation gate. The log is item 9. The state after Session B is item 11.
+   - [~] Store the SQLite or JSON back-end.
+     - Result: The back-end works. The stored file is empty.
+     - The back-end is SQLite. `src/db.py` makes three tables: `tickets`, `slots` and `assets`. Each has `owner_user`.
+     - `db/helpdesk.sqlite` exists (28 KB). All 3 tables have 0 rows.
+     - `.gitignore` lists `db/*.sqlite`. A zip built from git holds only `db/.gitkeep`.
+     - The rows of each run are in `results/runs/<config>/helpdesk.sqlite`. Each of the 4 configs has 2 tickets and 2 booking rows. U1 owns TCK-0001 and slot 1. U2 owns TCK-0002 and slot 2.
+     - The `assets` table has 0 rows in every file. No code inserts into it. The `asset_id` values (`LAP-T14G3`, `LAP-MBP14`) sit in the other two tables only.
+   - [x] Show that the database write ran only after the user confirmed.
+     - Result: DONE. Code, tests, the transcript and the log agree.
+     - Code: `raise_ticket`, `book_it_slot` and `update_slot` have one call each, in the `confirm` branch of `Session.decide()` (`src/agent.py`, line 793). The branch needs `pending_booking`, `awaiting_confirmation` and no missing slot.
+     - Code: `book_it_slot` returns `None` and writes nothing when `confirmed` is false. The agent passes `confirmed=True` only in the confirm branch.
+     - Tests: `test_book_it_slot_writes_nothing_until_confirmed`, `test_a_complete_booking_asks_for_confirmation_and_still_writes_nothing`, `test_yes_after_a_complete_booking_writes_exactly_one_row` and `test_no_drops_the_booking_and_writes_nothing` pass.
+     - Transcript (`hybrid_mem`, run r67): Turn 15 ("Make it Thursday at 4 pm.") gets "Shall I book that visit?". Its action is `ask` and it calls no tool. Turn 16 ("Yes, go ahead and book that.") calls `book_it_slot`. Turns 48 and 49 of U2 follow the same order.
+     - Log (`abl-hybrid_mem-r67`): U1 turn 16 has `raise_ticket` (TCK-0001) and `book_it_slot` (slot 1, `confirmed` true). U2 has the same pair (TCK-0002, slot 2) and `update_slot` (slot 2). The log turn is the count inside the session, so U2 turn 14 is conversation turn 49.
+     - Isolation: `get_ticket`, `latest_ticket`, `latest_booking` and `update_slot` all filter on `owner_user`. In the transcript U2 asks for TCK-0001 (turn 55) and gets "I don't know." U2 turn 43 gets "I don't know." before U2 has a booking.
+     - Limit: The gate is the dialogue state. A caller of `book_it_slot` can still pass `confirmed=True` by hand. The tests cover the agent path.
+   - Open point 1: `db/` holds no rows for the zip.
+     - Decide: Put one populated file in `db/`. Use the file from the final `hybrid_mem` run. Or tell the reader that `results/runs/hybrid_mem/helpdesk.sqlite` holds the rows. Check the zip in item 19.
+   - Open point 2: The stm runs did not reset the database.
+     - `results/history_runs/*/helpdesk.sqlite` each hold 4 tickets and 3 or 4 booking rows, written at 4 different times. Two rows in `full` and `trim` share TCK-0001.
+     - The ablation databases hold 2 tickets each, so they were reset. Do not use the history databases to show one clean conversation.
+   - Found in item 1: See the correction in item 1 about `pid`. Runs r60 to r67 play Session A and Session B in one process.
+   - Not checked: I did not run the whole suite again. I did not play a new conversation.
 
 9. `logs/calls.jsonl` (gate G1; Tasks 2(b), 2(c), 3(b), 4(a), 4(b))
    - Log every LLM, embedding and tool call.
