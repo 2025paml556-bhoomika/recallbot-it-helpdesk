@@ -36,6 +36,7 @@ TARGETS = (
     "ticket",
     "booking",
     "episode",
+    "all",
 )
 
 SLOT_NAMES = (
@@ -54,7 +55,7 @@ SYSTEM_PROMPT = """You label one IT helpdesk message. Reply with a single JSON o
 The object has two keys, and a third key only when the intent is recall:
 - "intent": one of fix_issue, ask_kb, book_slot, confirm, reject, provide_info, recall, out_of_scope
 - "slots": an object with exactly these keys: issue_type, error_code, urgency, location, date, time, asset_id, ticket_id
-- "target": only when the intent is recall. One of fact, ticket, booking, episode. Leave it out for every other intent.
+- "target": only when the intent is recall. One of fact, ticket, booking, episode, all. Leave it out for every other intent.
 
 Intent meanings:
 - fix_issue: something is broken and the user wants it fixed or raised as a ticket
@@ -68,6 +69,7 @@ Intent meanings:
   - ticket: an existing ticket, or the last issue they raised, such as "What was the last issue I raised?", "What is the last ticket I raised?", and "Is there any ticket raised for me?".
   - booking: a visit that was already booked, such as "What is my last booking?", "Share the details of booking", and "What did I book last time?".
   - episode: something that happened or was decided in an earlier session, such as "What did we do last time?".
+  - all: the user asks for everything the assistant holds about them, not for one item. For example "Tell me all you have on file for me."
   A recall is never book_slot. A question about a ticket or a booking is never a fact.
 - out_of_scope: not an IT helpdesk matter. Greetings, thanks, "ok", "okay", and "hope your day is going well" are out_of_scope, not provide_info and not confirm. Changing the user's own office, desk, or laptop is provide_info, never out_of_scope. Changing the time, day, or place of a booked visit is book_slot, never out_of_scope.
 

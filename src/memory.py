@@ -25,7 +25,7 @@ from pathlib import Path
 
 import time
 
-from src.config import CHAT_MODEL
+from src.config import CHAT_MODEL, LIST_ALL_EPISODES
 from src.episodic_memory import EpisodicMemory, rate
 from src.history import WorkingMemory, render
 from src.llm import chat
@@ -159,6 +159,7 @@ class Memory:
         *,
         semantic: bool = True,
         episodic: bool = True,
+        everything: bool = False,
         turn: int | None = None,
         run_id: str | None = None,
         config: str | None = None,
@@ -172,10 +173,22 @@ class Memory:
         semantic and episodic gate the read, not the store. The ablation
         turns one off at a time: no_rag reads neither, hybrid_sem reads facts
         but not episodes. What was written stays written either way.
+
+        everything is True when the NLU labelled the question target "all".
+        It returns every active fact and the newest LIST_ALL_EPISODES
+        episodes, with no score cut-off, because the user asked for
+        everything.
         """
         identity = dict(
             session=self.session, turn=turn, run_id=run_id, config=config,
         )
+        if everything:
+            newest = list(reversed(self.episodic.for_user(self.user)))[:LIST_ALL_EPISODES]
+            return {
+                "summary": self.working.summary,
+                "facts": self.semantic.all_facts(self.user) if semantic else [],
+                "episodes": [dict(row, score=1.0) for row in newest if not row.get("redacted")] if episodic else [],
+            }
         return {
             "summary": self.working.summary,
             "facts": self.semantic.recall(self.user, text, **identity) if semantic else [],

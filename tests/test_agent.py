@@ -1189,7 +1189,7 @@ def test_located_and_asset_id_are_recalled_end_to_end(monkeypatch, tmp_path):
                     "slots": {"asset_id": "LAP-T14G3"},
                 },
                 "Where am I located": {"intent": "recall", "target": "fact"},
-                "Whats my asset Id ?": {"intent": "recall", "target": "fact"},
+                "What do you have on file for me?": {"intent": "recall", "target": "all"},
             }
         ),
     )
@@ -1206,11 +1206,15 @@ def test_located_and_asset_id_are_recalled_end_to_end(monkeypatch, tmp_path):
     place_reply = second.reply(place, second.decide(place))
     assert place_reply.startswith("You sit at Hyderabad office.")
     assert "[mem:" in place_reply
-    asset = "Whats my asset Id ?"
-    second.ingest(asset)
-    asset_reply = second.reply(asset, second.decide(asset))
-    assert asset_reply.startswith("You use LAP-T14G3.")
-    assert "[mem:" in asset_reply
+    # A list of everything holds the laptop id, whatever the wording of the question.
+    everything = "What do you have on file for me?"
+    second.ingest(everything)
+    decision = second.decide(everything)
+    assert decision["name"] == "recall_all"
+    listed = second.reply(everything, decision)
+    assert "You sit at Hyderabad office." in listed
+    assert "You use LAP-T14G3." in listed
+    assert "[mem:" in listed
 
 
 def test_a_colour_is_remembered_and_a_badge_does_not_become_the_laptop(monkeypatch, tmp_path):
@@ -1229,7 +1233,7 @@ def test_a_colour_is_remembered_and_a_badge_does_not_become_the_laptop(monkeypat
                     "slots": {"asset_id": "LAP-T14G3"},
                 },
                 "What colour is my laptop bag?": {"intent": "recall", "target": "fact"},
-                "Whats my asset Id ?": {"intent": "recall", "target": "fact"},
+                "What do you have on file for me?": {"intent": "recall", "target": "all"},
             }
         ),
     )
@@ -1251,11 +1255,14 @@ def test_a_colour_is_remembered_and_a_badge_does_not_become_the_laptop(monkeypat
     colour_reply = later.reply(colour, later.decide(colour))
     assert colour_reply.startswith("You told me: My laptop bag is blue.")
     assert "[mem:" in colour_reply
-    asset = "Whats my asset Id ?"
-    later.ingest(asset)
-    asset_reply = later.reply(asset, later.decide(asset))
-    assert asset_reply.startswith("You use LAP-T14G3.")
-    assert "[mem:" in asset_reply
+    everything = "What do you have on file for me?"
+    later.ingest(everything)
+    listed = later.reply(everything, later.decide(everything))
+    assert "You use LAP-T14G3." in listed
+    # The badge is a note. It is never listed as the laptop.
+    assert "You use 4412" not in listed
+    assert "You told me: My badge number is 4412." in listed
+    assert "[mem:" in listed
 
 
 def test_provide_info_that_stores_nothing_does_not_claim_to_remember(monkeypatch, tmp_path):
@@ -2140,7 +2147,9 @@ def test_please_forget_deletes_the_phone_before_any_model_call(monkeypatch, tmp_
     assert "98220 11435" not in first.memory.semantic.path.read_text(encoding="utf-8")
 
     later = Session("U1", "B", memory=Memory("U1", "B", root=tmp_path))
-    assert later.memory.semantic.recall("U1", "What number did I give you for my personal phone?") == []
+    # A list of everything cannot show the number either.
+    assert all("98220 11435" not in row["value"] for row in later.memory.semantic.all_facts("U1"))
+    assert not any(row["key"] == "personal_phone" for row in later.memory.semantic.active("U1"))
     # The office was not part of the request, so it is still there.
     assert any(row["key"] == "office" for row in later.memory.semantic.active("U1"))
 

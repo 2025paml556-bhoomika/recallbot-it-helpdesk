@@ -459,17 +459,10 @@ class Session:
         understand() is the only model call. A rule hit makes none.
         """
         self.turn += 1
-        # Loaded before the sentence is labelled, because a later session
-        # answers from what earlier sessions stored. The label itself still
-        # comes from the sentence alone.
-        self.recalled = self.memory.load(
-            text,
-            semantic=self.uses["semantic"],
-            episodic=self.uses["episodic"],
-            turn=self.turn,
-            run_id=self.run_id,
-            config=self._config_name(),
-        )
+        # Nothing is loaded yet. The label says what to read: one close
+        # fact, or everything. The label itself comes from the sentence
+        # alone, so memory does not need to be loaded before it.
+        self.recalled = {"summary": "", "facts": [], "episodes": []}
         # Calls made while labelling and answering this turn. reply() writes
         # them into the session file. A new turn starts empty.
         self.calls = []
@@ -481,6 +474,7 @@ class Session:
         # it as provide_info and store the number a second time.
         requested = forget_request(text)
         if requested is not None:
+            self.recalled = self._load_memory(text)
             self.forgotten = self.memory.forget_request(requested["key"], requested["value"])
             self.facts_written = []
             self.history.append({
@@ -511,6 +505,7 @@ class Session:
             config=self._config_name(),
         )
         self._merge(understood["intent"], understood["slots"])
+        self.recalled = self._load_memory(text, understood.get("target") == "all")
         snapshot = {
             "turn": self.turn,
             "text": text,
@@ -552,6 +547,18 @@ class Session:
         if "target" in understood:
             labelled["target"] = understood["target"]
         return labelled
+
+    def _load_memory(self, text: str, everything: bool = False) -> dict:
+        """Read this user's memory for one sentence. everything comes from the NLU."""
+        return self.memory.load(
+            text,
+            semantic=self.uses["semantic"],
+            episodic=self.uses["episodic"],
+            everything=everything,
+            turn=self.turn,
+            run_id=self.run_id,
+            config=self._config_name(),
+        )
 
 
     def _note_decision(self, text: str, intent: str) -> bool:
@@ -856,6 +863,13 @@ class Session:
         if target in ("ticket", "booking"):
             return self._lookup_record(text, target)
 
+        if target == "all":
+            # Facts and episodes follow their own switches. The question is
+            # about the asker, so a question about another person has no answer.
+            if self._asks_about_other(text):
+                return {"action": ACTION_NONE}
+            return self._recall_all()
+
         if target == "episode":
             # Episodes are off until hybrid_mem. The question is then a
             # miss, which is the point of the earlier configurations.
@@ -885,6 +899,22 @@ class Session:
         if fact is None:
             return {"action": ACTION_NONE}
         return self._tool("recall_fact", fact, {"key": fact.get("key"), "value": fact.get("value")})
+
+    def _recall_all(self) -> dict:
+        """Everything this user has stored: the active facts and the newest episodes.
+
+        load() already read them with no score cut-off. No fact is chosen
+        here, because the user asked for all of them.
+        """
+        facts = self.recalled.get("facts") or []
+        episodes = self.recalled.get("episodes") or []
+        if not facts and not episodes:
+            return {"action": ACTION_NONE}
+        return self._tool(
+            "recall_all",
+            {"facts": facts, "episodes": episodes},
+            {"facts": len(facts), "episodes": len(episodes)},
+        )
 
     def _asks_past_booking(self, text: str) -> bool:
         """True when the sentence asks what was booked and episodic memory is on."""
@@ -1043,6 +1073,28 @@ class Session:
     def _ask(self, slot: str | None, prompt: str) -> dict:
         return {"action": ACTION_ASK, "slot": slot, "prompt": prompt}
 
+    def _list_everything(self, result: dict) -> str:
+        """One line per stored fact and per episode. Each line carries its citation.
+
+        The text of each line is the stored value, so the model cannot add a
+        place or a laptop the user never stated.
+        """
+        lines = []
+        facts = result.get("facts") or []
+        if facts:
+            lines.append("Here is what I remember about you:")
+            for row in facts:
+                template = FACT_REPLIES.get(row["key"], "Your {key} is {value}.")
+                line = template.format(key=row["key"], value=row["value"])
+                lines.append("- " + _with_citation(line, memory_cite(row.get("id"))))
+        episodes = result.get("episodes") or []
+        if episodes:
+            lines.append("From earlier sessions:")
+            for row in episodes:
+                line = str(row["text"]).strip()
+                lines.append("- " + _with_citation(line, memory_cite(row.get("id"))))
+        return "\n".join(lines)
+
     def _tool(self, name: str, result, arguments: dict | None = None) -> dict:
         # Kept for the transcript. The result is what the tool returned,
         # before the model phrases it into the sentence the user reads.
@@ -1090,6 +1142,10 @@ class Session:
             template = FACT_REPLIES.get(result["key"], "Your {key} is {value}.")
             said = template.format(key=result["key"], value=result["value"])
             said = _with_citation(said, memory_cite(result.get("id")))
+            self._log_exchange(text, said)
+            return said
+        if name == "recall_all":
+            said = self._list_everything(result)
             self._log_exchange(text, said)
             return said
         if name == "recall_episode":
