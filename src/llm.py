@@ -12,7 +12,7 @@ from typing import Any
 
 import requests
 
-from src.config import CHAT_MODEL, OLLAMA_HOST
+from src.config import CHAT_MODEL, CONTEXT_WINDOW, OLLAMA_HOST
 from src.logger import log_call
 
 _CHAT_URL = f"{OLLAMA_HOST.rstrip('/')}/api/chat"
@@ -99,7 +99,9 @@ def chat(
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
 
-    options: dict[str, Any] = {"temperature": temperature}
+    # num_ctx fixes the model window to the variant's 4,096 tokens. Without
+    # it, Ollama uses its own default window, not the variant's.
+    options: dict[str, Any] = {"temperature": temperature, "num_ctx": CONTEXT_WINDOW}
     if top_p is not None:
         options["top_p"] = top_p
 

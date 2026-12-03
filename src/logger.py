@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
 import time
 from typing import Any
 
@@ -75,6 +76,9 @@ def log_call(
         "output_tokens": int(output_tokens),
         "retrieved_tokens": int(retrieved_tokens),
         "latency_ms": int((time.time() - start) * 1000),
+        # The process ID shows that Session A and Session B ran in
+        # separate processes (gate G3).
+        "pid": os.getpid(),
     }
     if extra:
         # Extra keys never replace a required field.

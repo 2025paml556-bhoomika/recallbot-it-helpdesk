@@ -6,6 +6,7 @@ Change RUN_ID at the start of each run; never reuse an id.
 
 from __future__ import annotations
 
+import datetime
 import os
 from pathlib import Path
 
@@ -34,7 +35,12 @@ TOKENIZER_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
 
 # Change this string at the start of every run. Do not edit past log lines.
-RUN_ID = os.environ.get("RECALLBOT_RUN_ID", "r01")
+# A process that has no RECALLBOT_RUN_ID gets a "dev-<timestamp>" id, so
+# build and test lines never share an id with a reported run. A reported
+# run sets RECALLBOT_RUN_ID, so Session A and Session B share one id.
+RUN_ID = os.environ.get("RECALLBOT_RUN_ID") or (
+    "dev-" + datetime.datetime.now().strftime("%Y%m%d%H%M%S")
+)
 
 # What call_type a new log line may use. Old lines in logs/calls.jsonl use
 # "reply", "summarise" and "embedding"; those names are not written any more,
