@@ -1,0 +1,140 @@
+# Delivery plan: RecallBot V06 MP1
+
+- Student: Bhoomika Bathla. BITS ID: 2025paml556.
+- Zip name: `2025paml556_V06_MP1.zip`.
+- Deadline: 28/11/2026, 11:59 pm, on the LMS.
+- Source: `docs/requirements.pdf`, section "Deliverables" and the rubric.
+
+## Sort rule
+
+- Items that other items depend on come first.
+- Items that an integrity gate protects come next.
+- Items with more marks come before items with fewer marks.
+- Gates: G1 logs and hit rate. G2 banned libraries. G3 separate process. G4 variant. G5 viva.
+
+## Delivery items, by priority
+
+1. `src/` (all tasks; gate G2)
+   - Write BM25, RRF, the episodic score and the memory logic yourself.
+   - Use no banned library for retrieval, fusion or memory logic.
+   - Make the code match the architecture diagram in the report.
+   - Keep logging on in every run.
+
+2. `data/test_conversation.json` (Task 1, with `kb_questions.json` and `probes.json`: 2 marks)
+   - Write at least 40 user turns. Session A is turns 1 to 25. Session B starts at turn 26.
+   - Include at least 8 user facts. Tag each fact with its turn number.
+   - Include at least 2 updates and at least 1 forget request.
+   - Include at least 3 episodes and at least 5 low-importance turns.
+   - Include one slot-filling task that ends with a confirmed database write.
+   - Include at least 2 state follow-ups and at least 1 clarification turn.
+   - Include at least 5 knowledge-base questions across both sessions.
+
+3. `data/kb_questions.json` (Task 1)
+   - Write at least 25 questions. Give each a gold answer span and a document ID.
+   - Include at least 5 questions with an exact code or ID.
+   - Include at least 5 paraphrased questions that share no keyword with the answer.
+   - Include at least 2 questions that only the newer document version answers.
+
+4. `data/probes.json` (Task 1)
+   - Write at least 14 probes with expected answers.
+   - Cover all seven categories: R, U, F, E, K, N, S.
+   - Add at least 2 probes for the twist (multi-user isolation).
+   - Do not make most probes answerable from the last few turns.
+
+5. `data/kb/` (Tasks 1 and 3)
+   - Write the knowledge-base documents for the IT helpdesk domain.
+   - Include an older and a newer version of at least 2 documents.
+   - Include documents with exact codes and IDs.
+
+6. `tests/` (Task 3(b); gate G1)
+   - Test BM25 against the CS4 worked-example numbers.
+   - Test RRF against the CS4 worked-example numbers.
+   - Make `python -m pytest tests/` pass.
+
+7. `index/` (Task 3(a))
+   - Store the knowledge-base vector index.
+   - Build the index for two chunk sizes with token-counted overlap.
+   - Store metadata for each chunk. State the model, the pooling and the index choice.
+
+8. `db/` (Task 2)
+   - Store the SQLite or JSON back-end.
+   - Show that the database write ran only after the user confirmed.
+
+9. `logs/calls.jsonl` (gate G1; Tasks 2(b), 2(c), 3(b), 4(a), 4(b))
+   - Log every LLM, embedding and tool call.
+   - Do not edit the file.
+   - Make sure every configuration in the report has log lines.
+
+10. `results/hit_rate.csv` (gate G1; Task 3(b): 1.5 marks)
+    - Give hit rate at 1, 3 and 5 for dense, BM25 and hybrid.
+    - Give the results for two chunk sizes.
+    - Include rows for code and paraphrase questions.
+    - Make the file match the report table.
+
+11. `memory/` (gate G3; Tasks 3(c), 3(d), 4(a))
+    - Store the semantic records, the episodic stream and the reflections.
+    - Keep the state as it is after Session B of `hybrid_mem`.
+    - Run Session B in a new process, not in the same process as Session A.
+    - Make sure a forgotten fact does not return after a restart.
+
+12. `results/probe_results.csv` (Tasks 2(c), 4(a): 1.5 marks each)
+    - Use the columns: run_id, config, probe_id, category, expected, reply, verdict, judged_by.
+    - Give rows for the four configs: `no_rag`, `hybrid`, `hybrid_sem`, `hybrid_mem`.
+    - Give rows for the three history strategies: full, trim, summary.
+    - Record `judged_by` for every row.
+    - Check at least 20 LLM-judge verdicts by hand. Report the agreement rate.
+
+13. `skills/` (Task 2(a): 1.5 marks)
+    - Keep the system prompt and the task step list as versioned files.
+    - Load these files at run time.
+    - Cover persona, scope, error handling and output format in the prompt.
+
+14. `data/surprise_probes.json` (Task 4(c): 1 mark)
+    - Download the 5 probes from the LMS on 24/11/2026.
+    - Adapt them to the IT helpdesk domain.
+    - Run them on `hybrid_mem`. Report raw results, failures included.
+    - Report before and after results separately if you change the system.
+
+15. `results/plots/` (Task 2(b): 1 mark)
+    - Plot input tokens per turn for full, trim and summary.
+    - Draw the plot from `calls.jsonl`.
+    - Include the extra summary calls in the total tokens.
+
+16. `report.pdf` (Tasks 1 to 6; at most 8 pages plus appendices)
+    - Follow this order: variant and hardware, architecture diagram, Tasks 1 to 5, limitations, appendices.
+    - Label each sub-part, for example 3(d).
+    - Point every claim to a log line, a probe ID, a question ID or a turn number.
+    - Include Task 4(a): the ablation table, 15 rated Session B replies per config and judge agreement.
+    - Include Task 4(b): three failed `hybrid_mem` probes, each traced to a stage with evidence and a fix.
+    - Include Task 5(a): monthly cost for `trim` and `hybrid_mem`, with and without caching.
+    - Include Task 5(b): index sizing by formula, measured latency and HNSW recall.
+    - Add Appendix A: AI-use declaration (0.5 marks). Give one specific wrong AI suggestion.
+    - Add Appendix B: all prompts.
+
+17. `video_link.txt` (Task 6(a): 1.5 marks)
+    - Record a video of at most 5 minutes, in your own voice.
+    - Show Session A with a confirmed booking.
+    - Show a process restart.
+    - Show Session B recall of a semantic fact and an episode.
+    - Show a forget request that holds after restart.
+    - Show one knowledge-base answer with its cited chunk.
+    - Show one failure case.
+    - Explain your RRF or episodic scoring function.
+    - Set the link so that anyone with the link can view it.
+
+18. `README.md` (submission checklist)
+    - Give the setup steps.
+    - Give the exact commands to reproduce every run from a fresh environment.
+
+19. `requirements.txt` (submission checklist)
+    - List all Python dependencies with versions.
+    - Make a fresh install work from this file.
+
+## Final check before upload
+
+- The zip name matches variant V06 (gate G4).
+- `python -m pytest tests/` passes.
+- `calls.jsonl` is unedited.
+- `probe_results.csv` and `hit_rate.csv` match the report tables.
+- `memory/` holds the `hybrid_mem` state after Session B.
+- The video is at most 5 minutes and opens for anyone with the link.
