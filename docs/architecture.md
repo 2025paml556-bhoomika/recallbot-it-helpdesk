@@ -21,7 +21,7 @@ flowchart TD
     decide -->|knowledge question| search[search_kb]
     decide -->|own ticket| ticket[get_ticket]
     decide -->|yes, slots full| book[book_it_slot]
-    decide -->|question about the user| recallTool[recall_fact, recall_all, recall_episode]
+    decide -->|question about the user| recallTool[Session._recall, Session._recall_all]
     decide -->|nothing to do| none[ACTION_NONE]
     ask --> reply[Session.reply - NLG]
     search --> reply
@@ -58,14 +58,14 @@ flowchart LR
         mload -->|semantic on| srecall[SemanticMemory.recall]
         mload -->|episodic on| erecall[EpisodicMemory.recall]
         mload -->|target is all| everything[all_facts and newest episodes]
-        mload --> wsum[WorkingMemory.summary]
+        mload --> wsum[WorkingMemory.summary - attribute, no method]
     end
 
     subgraph write[Write - after the turn is labelled]
         direction TB
         rturn[Memory.record_turn] --> extract[SemanticMemory.extract]
         extract --> remember[SemanticMemory.remember]
-        remember -->|same key| supersede[old row becomes superseded]
+        remember -->|same key| supersede[SemanticMemory.remember sets the old row status to superseded]
         remember -->|new key| append[append active row]
         revent[Memory.remember_event] --> rate[rate - importance 1 to 10]
         rate --> eadd[EpisodicMemory.add]

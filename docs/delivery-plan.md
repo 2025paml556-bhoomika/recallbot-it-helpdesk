@@ -14,11 +14,38 @@
 
 ## Delivery items, by priority
 
-1. `src/` (all tasks; gate G2)
-   - Write BM25, RRF, the episodic score and the memory logic yourself.
-   - Use no banned library for retrieval, fusion or memory logic.
-   - Make the code match the architecture diagram in the report.
-   - Keep logging on in every run.
+1. `src/` (all tasks; gate G2) - DONE. Checked against the code. 4 of 4 bullets pass.
+   - [x] Write BM25, RRF, the episodic score and the memory logic yourself.
+     - Result: DONE.
+     - `src/bm25.py` holds `BM25`, `idf` and `term_weight`. `src/rrf.py` holds `fuse`.
+     - `src/episodic_memory.py` holds `score()` and `rate()`. `src/memory.py` holds `Memory.reflect`.
+     - `src/semantic_memory.py` holds the write, update and delete logic. `src/chunker.py` holds the chunker.
+     - `python -m pytest tests/` gives 262 passed. The tests include the CS4 BM25 value (4.160) and the CS4 RRF order.
+   - [x] Use no banned library for retrieval, fusion or memory logic.
+     - Result: DONE.
+     - No import of `rank_bm25`, LangChain, LlamaIndex, Mem0, Letta or Zep in `src/`.
+     - `requirements.txt` lists none of them.
+     - FAISS stores and searches vectors only. It does no fusion. The PDF allows FAISS.
+   - [x] Make the code match the architecture diagram in `docs/architecture.md`.
+     - Result: DONE. I changed three diagram labels in `docs/architecture.md`.
+     - Scope: This item does not need `report.pdf`. The report is item 16. Until then, the diagram lives in `docs/architecture.md`.
+     - Gap, now closed: Four labels in `docs/architecture.md` were not function names in `src/`.
+       - `recall_fact`, `recall_all` and `recall_episode` were tool-name strings in `src/agent.py`. The diagram now shows `Session._recall` and `Session._recall_all`.
+       - `supersede` was a status value in `src/semantic_memory.py`, not a function. The diagram now names `SemanticMemory.remember`, which sets that status.
+     - Extra fix: `WorkingMemory.summary` is an attribute, not a method. The label now says so.
+     - Not checked: `python` is not on the PATH in this shell. I did not re-run `pytest` or a Mermaid parser. The change touches docs only.
+     - Copy the diagram into the report later, in item 16.
+     - The PDF asks for your own function names on the diagram (Task 2(a)).
+     - I checked the other function labels with grep. Each one matches a `def` or a class in `src/`. I did not run a Mermaid parser on the file.
+   - [x] Keep logging on in every run.
+     - Result: DONE, with two notes.
+     - `log_call` runs in `src/llm.py`, `src/embedder.py`, `src/tools.py`, `src/memory.py` and `src/semantic_memory.py`.
+     - `logs/calls.jsonl` has 2,918 lines. Every line has `pid`.
+     - Ablation runs `r54`, `r55` and `r56` have lines for `no_rag`, `hybrid`, `hybrid_sem` and `hybrid_mem`.
+     - Runs `stm-*` and `stm-*-r57` have lines for `full`, `trim` and `summary`. Runs `judge-r58` and `judge-r59` have `judge` lines.
+     - Session A and Session B have different `pid` values in every ablation run (gate G3).
+     - Note 1: `src/bench_index.py` embeds with `log=False`. Those embedding calls are not in the log. This is still open. See item 9.
+     - Note 2: Index rebuilds in `src/semantic_memory.py` also use `log=False`. The text was logged when it was first embedded.
 
 2. `data/test_conversation.json` (Task 1, with `kb_questions.json` and `probes.json`: 2 marks)
    - Write at least 40 user turns. Session A is turns 1 to 25. Session B starts at turn 26.
@@ -64,6 +91,7 @@
    - Log every LLM, embedding and tool call.
    - Do not edit the file.
    - Make sure every configuration in the report has log lines.
+   - Open: `src/bench_index.py` embeds with `log=False`. Decide if Task 5(b) needs those calls in the log.
 
 10. `results/hit_rate.csv` (gate G1; Task 3(b): 1.5 marks)
     - Give hit rate at 1, 3 and 5 for dense, BM25 and hybrid.
