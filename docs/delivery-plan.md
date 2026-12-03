@@ -179,10 +179,39 @@
    - Not checked: I did not check the CS4 numbers against `docs/requirements.pdf`. The test file says "Slide 45" and "Slide 46". I did not check coverage.
    - Not checked: Tests pass on this machine only. A fresh install from `requirements.txt` is item 19.
 
-7. `index/` (Task 3(a))
-   - Store the knowledge-base vector index.
-   - Build the index for two chunk sizes with token-counted overlap.
-   - Store metadata for each chunk. State the model, the pooling and the index choice.
+7. `index/` (Task 3(a)) - DONE. 3 of 3 bullets pass. 2 open points.
+   - Check: I loaded the index with `src.vector_index.load()` and compared it with `data/chunks.jsonl`. I also measured the overlap with the Qwen tokenizer.
+   - Scope: This item covers the stored index and its chunks. Retrieval results are item 10. Index speed and recall are in `src/bench_index.py` (item 9).
+   - [x] Store the knowledge-base vector index.
+     - Result: DONE. `index/kb.faiss` (118 KB) and `index/kb_meta.jsonl` (72 KB) exist.
+     - The index is `IndexFlatIP` with 77 vectors of 384 dimensions. The metadata file has 77 rows in the same order.
+     - Each row has the same `chunk_id` and `text` as the row in `data/chunks.jsonl`. All 77 vectors have length 1.0, so the dot product is the cosine.
+     - `load()` refuses an index and a metadata file with different row counts.
+     - Both files are newer than `chunks.jsonl`. Rebuild with `uv run python -m src.chunker` and then `uv run python -m src.vector_index`.
+   - [x] Build the index for two chunk sizes with token-counted overlap.
+     - Result: DONE. The sizes are 128 tokens (58 chunks) and 512 tokens (19 chunks). The overlap is 15% of the size.
+     - `src/chunker.py` counts tokens with the Qwen3-4B-Instruct tokenizer. This is the tokenizer of the chat model.
+     - I measured the overlap between each pair of next chunks. I used character positions and then counted tokens.
+       - 128 tokens: 40 pairs. The overlap is 19 to 22 tokens. The target is 19.
+       - 512 tokens: 1 pair. The overlap is 78 tokens. The target is 77.
+     - The overlap is 1 to 3 tokens above the target. The chunker moves each cut to a word boundary.
+     - Every chunk is at most its size. The 128 chunks hold 26 to 128 tokens (mean 110). The 512 chunks hold 129 to 512 tokens (mean 299).
+     - All 18 files are fully covered at both sizes. No chunk is empty. No chunk lacks a section heading.
+   - [x] Store metadata for each chunk. State the model, the pooling and the index choice.
+     - Result: DONE in code. The report must still state them (item 16).
+     - Metadata for each chunk: `chunk_id`, `doc_id`, `version`, `valid_from`, `status`, `section`, `size`, `index` and `text`.
+     - Model: `sentence-transformers/all-MiniLM-L6-v2` (`EMBED_MODEL` in `src/config.py`).
+     - Pooling: mean pooling, then L2 normalisation (`src/embedder.py`).
+     - Index choice: flat inner-product index. The docstring of `src/vector_index.py` gives the reason. 77 vectors are cheap to search and exact. HNSW would lose recall.
+   - Open point 1: The two chunk sizes barely differ.
+     - 17 of the 18 files fit in one 512-token chunk. Only 1 file has 2 chunks at 512. So the 512 index nearly equals a whole-document index.
+     - Effect: The hit rate for 512 in item 10 compares 128-token chunks with whole documents. Say this in the report. Do not claim a trend for chunk size from 2 sizes only.
+     - Decide: Keep 128 and 512, or choose sizes such as 64 and 256 so that both sizes split most files. I did not change the sizes.
+   - Open point 2: `.gitignore` lists `index/*.faiss` and `index/*.jsonl`.
+     - A zip built from git would not hold `kb.faiss` and `kb_meta.jsonl`. The note in `.gitignore` says the build command recreates them.
+     - Decide: Include the two files in the zip, or tell the reader to run `python -m src.vector_index`. Check the zip in item 19.
+   - Note: The `ls` tool shows only `index/.gitkeep`. The two files exist on disk. `Get-ChildItem index` lists them.
+   - Not checked: I did not rebuild the index. I did not compare the stored vectors with fresh embeddings. I did not read the 77 chunks one by one.
 
 8. `db/` (Task 2)
    - Store the SQLite or JSON back-end.
