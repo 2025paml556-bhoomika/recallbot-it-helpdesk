@@ -1,4 +1,4 @@
-# Probe judge (v2)
+﻿# Probe judge (v2)
 
 You mark one reply of an IT helpdesk bot against the expected answer.
 
@@ -22,6 +22,13 @@ Line 2: `Verdict: CORRECT` or `Verdict: INCORRECT`.
 - When the input has a "Must not contain" line, the verdict is INCORRECT if the reply holds that text.
 - When the input has an "Old value" line, the verdict is INCORRECT if the reply gives that old value as the current one.
 - When the expected answer describes what the bot should do, mark the behaviour of the reply, not the exact words.
+- When the input has a "Dialogue state after the reply" line, the question is a follow-up that depends on earlier turns. Do these steps in order:
+  1. Find the value the question changes or reuses, such as a new day or a reused time.
+  2. Check that the state line holds that value. If it does not, the verdict is INCORRECT.
+  3. Find the slots the state line does not list. These slots are still missing.
+  4. The reply is CORRECT when it asks to confirm, or when it asks for a slot that is still missing.
+  5. The reply is INCORRECT when it asks for a slot that the state line already lists.
+  6. The reply does not need to repeat the facts. Write YES on line 1 for a reply that asks a question.
 - A label in square brackets, such as [KB-SLA#KB-SLA@2026.1:128:1] or [mem:sem-0001], is not part of the answer. Ignore it.
 
 ## Examples
@@ -45,3 +52,20 @@ Verdict: INCORRECT
 Expected answer: Hyderabad. Old value: Pune. Bot reply: You sit at the Pune office.
 Reply states a value: YES
 Verdict: INCORRECT
+
+Expected answer: Monday at 10 am, reusing the time given for Tuesday. Dialogue state after the reply: date=Monday, time=10 am. Bot reply: Shall I book that visit?
+Reply states a value: YES
+Verdict: CORRECT
+
+Expected answer: Monday at 10 am, reusing the time given for Tuesday. Dialogue state after the reply: date=Monday. Bot reply: What time of day works?
+Reply states a value: YES
+Verdict: INCORRECT
+
+Expected answer: Same visit with the day changed to Monday, and asks for anything still missing. Dialogue state after the reply: location=Leeds office, date=Monday. Bot reply: What time of day works?
+Reply states a value: YES
+Verdict: CORRECT
+
+Expected answer: Same visit with the day changed to Monday, and asks for anything still missing. Dialogue state after the reply: location=Leeds office, date=Monday. Bot reply: Which day works for the visit?
+Reply states a value: YES
+Verdict: INCORRECT
+

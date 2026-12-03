@@ -290,3 +290,113 @@ def _two_users(session: str) -> list[dict]:
         {"turn": 1, "session": "B", "user": "U1", "text": "My laptop runs Windows 11."},
         {"turn": 2, "session": "B", "user": "U2", "text": "What operating system did I say my laptop runs?"},
     ]
+
+
+# A state probe repeats a user message of the live dialogue. A new Session has
+# no slots, so the probe is read from the turn that was answered in the session.
+def _live_row(turn: int, text: str, bot: str, passed: bool = True) -> dict:
+    return {
+        "turn": turn,
+        "user": "U1",
+        "text": text,
+        "bot": bot,
+        "intent": "book_slot",
+        "recalled": {"facts": [], "episodes": []},
+        "state": {},
+        "passed": passed,
+        "actual": {"session_slots": {"date": "Friday", "time": None, "location": "Pune"}},
+    }
+
+
+def _state(evidence: int, question: str) -> dict:
+    return {
+        "id": "P13",
+        "category": "S",
+        "user": "U1",
+        "session": "A",
+        "question": question,
+        "expected": "same visit, new day",
+        "evidence_turn": evidence,
+    }
+
+
+def test_a_state_probe_is_read_from_its_live_turn():
+    from src.run import _state_probe
+
+    rows = [_live_row(17, "And for Friday?", "What time of day works?")]
+    entry = _state_probe(_state(17, "And for Friday?"), rows, raw=False)
+    assert entry["reply"] == "What time of day works?"
+    assert entry["passed"] is True
+    assert entry["answered_in"] == "live"
+    assert entry["session_slots"] == {"date": "Friday", "location": "Pune"}
+
+
+def test_a_state_probe_takes_the_pass_result_of_its_live_turn():
+    from src.run import _state_probe
+
+    rows = [_live_row(17, "And for Friday?", "Which office?", passed=False)]
+    assert _state_probe(_state(17, "And for Friday?"), rows, raw=False)["passed"] is False
+
+
+def test_a_state_probe_with_other_text_is_asked_in_a_new_session():
+    from src.run import _state_probe
+
+    rows = [_live_row(17, "And for Monday?", "What time of day works?")]
+    assert _state_probe(_state(17, "And for Friday?"), rows, raw=False) is None
+    assert _state_probe(_state(99, "And for Friday?"), rows, raw=False) is None
+
+
+def test_a_raw_state_probe_has_no_pass_field():
+    from src.run import _state_probe
+
+    rows = [_live_row(17, "And for Friday?", "What time of day works?")]
+    assert "passed" not in _state_probe(_state(17, "And for Friday?"), rows, raw=True)
+
+
+def test_do_not_have_to_is_an_answer_and_not_unknown():
+    from src.run_history import UNKNOWN
+
+    answer = "You do not have to change your network password periodically."
+    assert UNKNOWN.search(answer) is None
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "I don't know.",
+        "I don't have that stored for you.",
+        "I don't have a record of that.",
+        "I do not have that on file.",
+        "There is no record of it.",
+        "I cannot find it.",
+    ],
+)
+def test_a_reply_that_says_it_does_not_know_is_unknown(reply):
+    from src.run_history import UNKNOWN
+
+    assert UNKNOWN.search(reply) is not None
+
+
+def test_history_state_probe_reads_the_live_turn_and_its_slots():
+    from src.run_history import _state_probe
+
+    probe = {"id": "P14", "category": "S", "question": "The same time is fine.", "expected": "x", "evidence_turn": 18}
+    replies = [
+        {"turn": 18, "user": "The same time is fine.", "bot": "Shall I book that visit?",
+         "session_slots": {"date": "Friday", "time": "4 pm"}},
+        {"turn": 25, "user": "Thanks.", "bot": "Welcome.", "session_slots": {"date": "Monday"}},
+    ]
+    entry = _state_probe(probe, replies)
+    assert entry["reply"] == "Shall I book that visit?"
+    assert entry["session_slots"] == {"date": "Friday", "time": "4 pm"}
+    assert entry["answered_in"] == "live"
+
+
+def test_history_state_probe_ignores_other_categories_and_other_text():
+    from src.run_history import _state_probe
+
+    replies = [{"turn": 18, "user": "Other text.", "bot": "b", "session_slots": {}}]
+    other = {"id": "P03", "category": "R", "question": "Other text.", "expected": "x", "evidence_turn": 18}
+    state = {"id": "P14", "category": "S", "question": "The same time is fine.", "expected": "x", "evidence_turn": 18}
+    assert _state_probe(other, replies) is None
+    assert _state_probe(state, replies) is None

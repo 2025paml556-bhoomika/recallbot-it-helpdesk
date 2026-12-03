@@ -175,3 +175,38 @@ def test_an_empty_manual_cell_is_an_error():
     sheet[0]["manual_correct"] = ""
     with pytest.raises(ValueError):
         judge_check.agreement(sheet, rows)
+
+
+def test_the_judge_input_carries_the_dialogue_state_of_a_state_probe():
+    text = judge.build_input(
+        _probe("P13", session_slots={"date": "Friday", "time": "4 pm"}), "What time of day works?"
+    )
+    assert "Dialogue state after the reply: date=Friday, time=4 pm" in text
+    assert text.endswith("Bot reply: What time of day works?")
+
+
+def test_a_probe_without_state_has_no_state_line():
+    assert "Dialogue state" not in judge.build_input(_probe(), "Windows 11")
+
+
+def test_collect_and_judge_pass_the_session_slots_to_the_judge(tmp_path):
+    ablation_root, history_root = _write_transcripts(tmp_path)
+    path = ablation_root / "hybrid" / "transcript.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["sessions"][0]["probes"][0]["session_slots"] = {"date": "Friday"}
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    entries = probe_results.collect("r56", "r57", ablation_root=ablation_root, history_root=history_root)
+    with_state = [entry for entry in entries if entry.get("session_slots")]
+    assert [entry["config"] for entry in with_state] == ["hybrid"]
+
+    seen = {}
+
+    def fake(probe, reply, *, config, run_id):
+        seen[(config, probe["id"])] = probe.get("session_slots")
+        return 1
+
+    probe_results.judge_all(entries, {"P01": _probe("P01"), "P11": _probe("P11")}, judge=fake, judge_run="j")
+    assert seen[("hybrid", "P01")] == {"date": "Friday"}
+    assert seen[("no_rag", "P01")] is None
+    assert seen[("hybrid", "P11")] is None

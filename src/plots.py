@@ -36,7 +36,7 @@ def load_calls(path=LOG_PATH) -> list[dict]:
 def strategy_of(run_id: str) -> str | None:
     """The strategy a run id belongs to.
 
-    A strategy run is named stm-<strategy>, or stm-<strategy>-<date>. Any
+    A strategy run is named stm-<strategy>-<run id>. Any
     other run id is not one of these three and is left out of the chart.
     """
     if not isinstance(run_id, str) or not run_id.startswith("stm-"):
@@ -56,10 +56,36 @@ def canonical_call_type(row: dict) -> str:
     return _OLD_CALL_TYPES.get(kind, kind)
 
 
+def latest_runs(calls: list[dict]) -> dict[str, str]:
+    """The newest run id of each strategy. The log is append-only.
+
+    The newest run is the one whose line comes last in the file. An earlier
+    run of the same strategy, for example one that stopped early, stays in
+    the log. It is left out of the chart and the totals.
+    """
+    latest: dict[str, str] = {}
+    for row in calls:
+        name = strategy_of(row.get("run_id", ""))
+        if name is not None:
+            latest[name] = row["run_id"]
+    return latest
+
+
+def _newest_only(calls: list[dict]) -> list[dict]:
+    """The calls of the newest run of each strategy. Other lines are dropped."""
+    latest = latest_runs(calls)
+    return [
+        row
+        for row in calls
+        if strategy_of(row.get("run_id", "")) is None
+        or latest.get(strategy_of(row["run_id"])) == row["run_id"]
+    ]
+
+
 def reply_series(calls: list[dict]) -> dict[str, list[tuple[int, int]]]:
     """(turn, input tokens) for each strategy's chat calls, in turn order."""
     series: dict[str, list[tuple[int, int]]] = {name: [] for name in STRATEGIES}
-    for row in calls:
+    for row in _newest_only(calls):
         if canonical_call_type(row) != "chat":
             continue
         name = strategy_of(row.get("run_id", ""))
@@ -78,6 +104,7 @@ def totals(calls: list[dict]) -> dict[str, dict[str, int]]:
     out. A tool call logs 0 tokens and does not change the total. A line
     logged as "reply" or "summarise" is counted under the name it maps to.
     """
+    calls = _newest_only(calls)
     counted: dict[str, dict[str, int]] = {
         name: {"chat": 0, "summary": 0} for name in STRATEGIES
     }
