@@ -96,7 +96,7 @@ Sections are listed in the order to **build** them, following the PDF's "Suggest
 - [x] `data/probes.json`: 14+ probes covering all 7 types (recalled fact, updated fact, forgotten fact, past event, document answer, never said, follow-up)
   - 16 probes, every category R, U, F, E, K, N, S present
   - [x] 2+ **isolation probes**: U2 asks about something only U1 said, and the expected answer is "I don't know"
-    - P15 (Meera's office) and P16 (Meera's phone), both expected "does not know"
+    - P15 (Meera's office) and P16 (Meera's phone), both expected "I don't know."
 
 **✅ Validate:** `python -m src.validate_data` checks every minimum count above (turns, facts, updates, forgets, events, small talk, follow-ups, users U1 and U2, the 25+ questions with their subtypes, 14+ probes across all 7 types, 2+ isolation probes), and confirms that each gold answer span appears word for word in its `doc_id` file.
   - Checked: PASS, every line ok.

@@ -1,6 +1,6 @@
 """Run Session A once under each short-term memory strategy.
 
-Each strategy gets its own run_id, stm-<strategy>, so the three runs can be
+Each strategy gets its own run_id, stm-<strategy>-<RUN_ID>, so the runs can be
 told apart in logs/calls.jsonl. The state tracker stays on: it is the same
 Session either way. Memory is written to a folder for this run, not to the
 shared memory/, so a measurement run does not change what the page recalls.
@@ -16,7 +16,7 @@ import json
 import re
 
 from src.agent import Session
-from src.config import ROOT
+from src.config import ROOT, RUN_ID
 from src.history import STRATEGIES
 from src.memory import Memory
 
@@ -26,7 +26,14 @@ RUN_ROOT = ROOT / "results" / "history_runs"
 
 # A probe passes when the expected phrase appears. A forgotten fact passes
 # when the reply says it is not known, and fails when the value comes back.
-UNKNOWN = re.compile(r"don'?t know|don'?t have|no record|not (?:have|know)|cannot find", re.IGNORECASE)
+# "not have" alone is not enough: "You do not have to change it" is an answer.
+# It matches only when the thing that is not held is named.
+UNKNOWN = re.compile(
+    r"don'?t know|don'?t have|no record|not know"
+    r"|not have (?:that|a record|an answer|any record|any information|information)"
+    r"|cannot find",
+    re.IGNORECASE,
+)
 
 # The expected text of every probe whose right answer is "not known".
 UNKNOWN_ANSWER = "I don't know."
@@ -34,6 +41,9 @@ UNKNOWN_ANSWER = "I don't know."
 # Session A probes the short-term window can actually answer. A fact asked
 # in Session B is long-term memory, which is a later step.
 SESSION = "A"
+
+# A state probe is answered in the live turn it repeats. See _state_probe.
+STATE_CATEGORY = "S"
 
 
 def load_turns(session: str = SESSION) -> list[dict]:
@@ -49,7 +59,10 @@ def load_probes(session: str = SESSION) -> list[dict]:
 def run_strategy(strategy: str, turns: list[dict], probes: list[dict]) -> dict:
     """Play Session A, then ask each probe against the state it left."""
     root = RUN_ROOT / strategy
-    run_id = f"stm-{strategy}"
+    # RUN_ID changes per run (RECALLBOT_RUN_ID), so a rerun never shares an
+    # id with lines already in the call log. A run that stopped early leaves
+    # its lines under its own id.
+    run_id = f"stm-{strategy}-{RUN_ID}"
     replies = []
     session = Session(
         "U1",
@@ -64,10 +77,22 @@ def run_strategy(strategy: str, turns: list[dict], probes: list[dict]) -> dict:
         session.ingest(text)
         decision = session.decide(text)
         said = session.reply(text, decision)
-        replies.append({"turn": turn["turn"], "user": text, "bot": said, "action": decision.get("action")})
+        replies.append(
+            {
+                "turn": turn["turn"],
+                "user": text,
+                "bot": said,
+                "action": decision.get("action"),
+                "session_slots": {k: v for k, v in session.slots.items() if v},
+            }
+        )
 
     asked = []
     for probe in probes:
+        live = _state_probe(probe, replies)
+        if live is not None:
+            asked.append(live)
+            continue
         text = probe["question"]
         session.ingest(text)
         decision = session.decide(text)
@@ -90,6 +115,36 @@ def run_strategy(strategy: str, turns: list[dict], probes: list[dict]) -> dict:
         encoding="utf-8",
     )
     return transcript
+
+
+def _state_probe(probe: dict, replies: list[dict]) -> dict | None:
+    """The probe entry for a state probe, read from its evidence turn.
+
+    A state probe ("And for Friday?") repeats the user message of its
+    evidence turn. The slots of the live dialogue answer it. Asked after
+    the last turn, the slots hold a later booking. So the reply of the
+    evidence turn is the answer. Returns None for any other probe.
+    """
+    if probe.get("category") != STATE_CATEGORY:
+        return None
+    for row in replies:
+        if row["turn"] != probe.get("evidence_turn"):
+            continue
+        if row["user"].strip() != probe["question"].strip():
+            return None
+        return {
+            "id": probe["id"],
+            "category": probe["category"],
+            "question": probe["question"],
+            "expected": probe["expected"],
+            "evidence_turn": probe.get("evidence_turn"),
+            "reply": row["bot"],
+            "passed": _passed(probe, row["bot"]),
+            # The judge reads the slots held after this turn.
+            "session_slots": row["session_slots"],
+            "answered_in": "live",
+        }
+    return None
 
 
 def _passed(probe: dict, reply: str) -> bool:

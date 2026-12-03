@@ -94,11 +94,40 @@
    - Effect on `results/hit_rate.csv`: None. `src/eval_retrieval.py` scores a hit by `doc_id` and `version`. It does not use the span. I did not re-run the evaluation.
    - Not checked: I did not test whether the retriever finds the longer spans.
 
-4. `data/probes.json` (Task 1)
-   - Write at least 14 probes with expected answers.
-   - Cover all seven categories: R, U, F, E, K, N, S.
-   - Add at least 2 probes for the twist (multi-user isolation).
-   - Do not make most probes answerable from the last few turns.
+4. `data/probes.json` (Task 1, with `test_conversation.json` and `kb_questions.json`: 2 marks) - DONE for this file. 4 of 4 bullets pass. 2 open points.
+   - Check: `python -m src.validate_data` gives PASS for this file. I also counted each bullet with a script.
+   - Scope: This item covers `probes.json` only. The scoring code and the judge belong to items 12 and 15.
+   - [x] Write at least 14 probes with expected answers.
+     - Result: DONE. The file has 16 probes, P01 to P16. Every ID is unique. Every probe has an `expected` value.
+     - Each `after_turn` is a turn of the same user and the same session as the probe.
+   - [x] Cover all seven categories: R, U, F, E, K, N, S.
+     - Result: DONE. R has 3. U has 2. F has 1. E has 2. K has 2. N has 2. S has 2. The file also has 2 isolation probes.
+   - [x] Add at least 2 probes for the twist (multi-user isolation).
+     - Result: DONE. P15 and P16 are isolation probes. U2 asks both. Both expect "I don't know.".
+     - P15 and P16 each carry `must_not_contain`. The values are "Hyderabad" and "98220 11435".
+     - Both values are in turns of U1 only (turns 7, 20 and 22). U2 never says them.
+     - Gap: P15 does not list "Pune", the first office of U1. A leak of "Pune" would pass `must_not_contain`. The judge still sees `expected`.
+   - [x] Do not make most probes answerable from the last few turns.
+     - Result: DONE, with a small margin. I measured `after_turn` minus `evidence_turn`. The trim window holds 4 turns (`K_TURNS` in `src/config.py`).
+     - 6 probes are 7 or more turns after their evidence: P01 (25), P02 (22), P03 (15), P04 (7), P05 (20) and P07 (10).
+     - 1 probe is 6 turns after its evidence: P06.
+     - 7 probes are 4 turns or fewer after their evidence: P08 (2), P09, P10, P13, P14, P15 and P16 (all 0).
+     - 2 probes (P11 and P12) have no evidence turn, because the answer does not exist.
+     - So 9 of 16 probes cannot come from the trim window. 7 of 16 can.
+   - Open point 1: P07, P13 and P14 fail in all 4 configs in `results/probe_results.csv`.
+     - P13 and P14 are state follow-ups ("And for Friday?"). They need the slots of turns 15 to 17.
+     - `src/run.py` asks each probe in a new `Session` with empty slots, after the session closes. In that run, P13 gets "Which office, floor, and desk should the engineer come to?". P14 gets "There is nothing waiting to book."
+     - No code in `src/` reads `after_turn`. The probes are not asked at that turn.
+     - The `expected` value of P13 and P14 is a description, not a phrase. The check in `_passed` needs a phrase.
+     - P07 is an episode probe. `hybrid_mem` answers "...for ERR-VPN-80." The code in the file is ERR-VPN-809. The bot dropped the last digit. The fail mark is right.
+     - The other 3 configs answer "I don't know." to P07.
+     - Decide: ask S probes at `after_turn` inside the conversation, or accept that S probes fail. Do not change `probes.json` until you decide.
+   - Open point 2: The judge marks 14 rows correct when the answer is "I don't know."
+     - The rows are in categories R, E and K. Examples: `abl-no_rag-r56` P03, P02, P08, P09 and P10. Also P03 in all 3 `stm-*-r57` runs.
+     - I found them with a text search for "don't know" in the `answer` column. All have `judged_by` = llm.
+     - Effect: `no_rag` and the other configs look better than they are. This is in item 12 and in Task 4(a). It is not a fault of `probes.json`.
+     - I did not change `results/probe_results.csv` or the judge.
+   - Not checked: I did not play the probes again.
 
 5. `data/kb/` (Tasks 1 and 3)
    - Write the knowledge-base documents for the IT helpdesk domain.

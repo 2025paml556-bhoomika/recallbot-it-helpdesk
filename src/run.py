@@ -174,18 +174,69 @@ def _play_session(
 
     # The reflection and the summary episode exist only after the close above.
     closed_state = snapshot(memory_root, db_path)
-    asked = _ask_probes(probes, memory_root, db_path, run_id, config, name, raw)
+    asked = _ask_probes(probes, memory_root, db_path, run_id, config, name, raw, replies)
     return {"session": name, "turns": replies, "closed_state": closed_state, "probes": asked}
 
 
-def _ask_probes(probes, memory_root, db_path, run_id, config, name, raw: bool = False) -> list[dict]:
+# A state probe ("And for Friday?") tests the slots of the live dialogue.
+# Those slots are not stored, so a new Session cannot answer it.
+STATE_CATEGORY = "S"
+
+
+def _state_probe(probe: dict, replies: list[dict], raw: bool) -> dict | None:
+    """The probe entry for a state probe, read from its evidence turn.
+
+    The probe text repeats the user message of the evidence turn. That turn
+    was answered inside the live session, with the slots of the turns before
+    it. The reply and the check of that turn are the answer to the probe.
+    Returns None when the turn is missing, so the caller asks the probe in a
+    new Session.
+    """
+    wanted = probe.get("evidence_turn")
+    for row in replies:
+        if row["turn"] != wanted or row["user"] != probe["user"]:
+            continue
+        if row["text"].strip() != probe["question"].strip():
+            return None
+        entry = {
+            "intent": row["intent"],
+            "recalled": row["recalled"],
+            "state": row["state"],
+            "id": probe["id"],
+            "category": probe["category"],
+            "user": probe["user"],
+            "question": probe["question"],
+            "expected": probe["expected"],
+            "evidence_turn": wanted,
+            "reply": row["bot"],
+            "answered_in": "live",
+        }
+        if not raw:
+            entry["passed"] = bool(row["passed"])
+            # The slots the session held after this turn. The judge reads them,
+            # because the reply alone does not show which day or time is kept.
+            slots = row["actual"].get("session_slots")
+            entry["session_slots"] = {key: value for key, value in (slots or {}).items() if value}
+        return entry
+    return None
+
+
+def _ask_probes(
+    probes, memory_root, db_path, run_id, config, name, raw: bool = False, replies: list[dict] | None = None
+) -> list[dict]:
     """Ask each probe against a Session built after the conversation closed.
 
     A new Session has empty slots. A probe that passes is passing on what
-    was stored, not on what the conversation object still held.
+    was stored, not on what the conversation object still held. A state
+    probe is the exception: it is read from the live turn it repeats.
     """
     asked = []
     for probe in probes:
+        if probe["category"] == STATE_CATEGORY and replies:
+            live = _state_probe(probe, replies, raw)
+            if live is not None:
+                asked.append(live)
+                continue
         user = probe["user"]
         session = Session(
             user,
