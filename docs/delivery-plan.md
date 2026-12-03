@@ -245,23 +245,94 @@
    - Found in item 1: See the correction in item 1 about `pid`. Runs r60 to r67 play Session A and Session B in one process.
    - Not checked: I did not run the whole suite again. I did not play a new conversation.
 
-9. `logs/calls.jsonl` (gate G1; Tasks 2(b), 2(c), 3(b), 4(a), 4(b))
-   - Log every LLM, embedding and tool call.
-   - Do not edit the file.
-   - Make sure every configuration in the report has log lines.
-   - Open: `src/bench_index.py` embeds with `log=False`. Decide if Task 5(b) needs those calls in the log.
+9. `logs/calls.jsonl` (gate G1; Tasks 2(b), 2(c), 3(b), 4(a), 4(b)) - PARTLY DONE. 2 of 3 bullets pass. 3 open points.
+   - Check: I parsed all 10,538 lines. I compared the file with both git commits. I read `src/logger.py`, `src/embedder.py` and every `embed(` and `log_call` call site. I matched token counts to the `usage` field of each chat line. I ran 22 tests with "log" or "embed" in the name. All pass.
+   - Scope: This item covers the file itself. The `hit_rate.csv` file is item 10. The `pid` check is in item 1.
+   - [~] Log every LLM, embedding and tool call.
+     - Result: Every call in the 33 ablation runs is logged. The calls from before the log started are not.
+     - Every line has the 12 fields that the brief lists, and `pid`. No line is unreadable. No token count is negative.
+     - Call types: `embed` 4,121, `nlu` 2,841, `chat` 981, `judge` 769, `tool` 744, `extract` 621, `importance` 353, `reflect` 103, `summary` 5.
+     - `chat` lines: `input_tokens` and `output_tokens` equal the `usage` field in 981 of 981 lines.
+     - `extract` and `importance` use the model name `rule`. They have 0 tokens, because no model runs. `embed` has 0 output tokens.
+     - `logger.log_call` writes after the call succeeds. A failed call writes nothing. It refuses a `call_type` that is not in `CALL_TYPES`.
+     - Gap: No line has `n_texts` above 1. The index build (`src/vector_index.py`, 77 chunks) is not in the log. The docstring of `src/bench_index.py` says that "the same calls were already logged when the index was built". That is not true for this file.
+   - [x] Do not edit the file.
+     - Result: DONE for the current file. See open point 1 for the lines before it.
+     - `src/logger.py` is the only code that opens the file. It uses mode "a" (append). No other code writes to it.
+     - The 2 commits of the file are prefixes of the current file. The working tree equals HEAD. The 10,538 timestamps are in order. The first line is 2026-12-03 16:12:45. The last line is 20:47:39.
+     - `.gitignore` does not ignore the file. `git ls-files` lists it. The note in `docs/gaps.md` (gap 7) that `.gitignore` ignores it is out of date.
+   - [x] Make sure every configuration in the report has log lines.
+     - Result: DONE. Each config has lines from the shared runs r60 to r67.
+     - Ablation: `no_rag` 1,247 lines, `hybrid` 1,490, `hybrid_sem` 3,171, `hybrid_mem` 2,989.
+     - Short-term memory: `full` 539, `trim` 535, `summary` 510.
+     - The report must name the `run_id` values it uses. The `run_id` values r67 (ablation, judge) and r68 (short-term memory) are the newest.
+     - 57 lines have `config` null. They are 45 `nlu` lines and 12 `embed` lines, from runs r60, r62 and r63. Say in the report that the plots do not use them.
+   - Open point 1: The current log does not contain the earlier log. This is a G1 risk.
+     - Found: `stash@{0}` ("p1-work-before-revert") holds an earlier `logs/calls.jsonl` in its untracked part (commit 2b05a1b). It has 26,871 lines. The first line is 2026-11-26 12:18. The last line is 2026-12-03 14:58.
+     - None of its lines are in the current file. The current file starts at 2026-12-03 16:12. The first commit of the log (06a0629, 16:23) has no earlier lines.
+     - The earlier log has `embed` 9,397, `nlu` 8,972, `chat` 3,072, `tool` 2,046, `extract` 1,866, `importance` 1,136 and `reflect` 382. It has no `judge` line.
+     - 25,730 of its 26,871 lines have no `pid`. Only the current file has `pid` on every line.
+     - I do not know why the log was reset. `docs/gaps.md` gap 10 counted 9,837 lines at 15:40. That count matches neither file.
+     - A grader may read the missing lines as an edited or replaced log. The earlier log is the only source for the index build (run r01, 77 texts) and for runs before r54.
+     - I did not change, copy or restore any log file.
+     - Decide: Option A. Keep the current file. Disclose in the report that the log starts at r54 and that the earlier log was reset. Option B. Put the earlier lines in front of the current lines. This changes the order of the file. A grader who compares it with git history sees an edit. Option C. Ship both files and name the earlier one in the README.
+   - Open point 2: Index-build and retrieval-test embeddings are not in the current log.
+     - The earlier log has the index build. It is run r01, one `embed` line with `n_texts` 77, at 2026-11-26 12:18. The current log has no such line.
+     - Update (item 10): I re-ran `src.eval_retrieval`. Its search calls are now in the log. They are run `hitrate-r69`, 112 `embed` lines. The log has 10,650 lines. The counts above are from before this run.
+     - Decide with open point 1. Option A or C leaves the index build out of the shipped log. Re-running `python -m src.vector_index` and `python -m src.eval_retrieval` would add lines. It would also replace files in `index/` and `results/`. This changes item 7 and item 10. Do not run them until you agree.
+   - Open point 3: `src/bench_index.py` embeds with `log=False` (from the old plan).
+     - Recommendation: Log the real chunk embeddings and the question embeddings. The brief says "every embedding call". The padding vectors are random, so they are not calls.
+     - Change the docstring of `src/bench_index.py` too. It makes a false claim now.
+   - Found in item 1: Runs r60 to r67 play A and B in one `pid`. This is a G3 problem. See item 1.
+   - Not checked: I did not check that the plots and the cost table read the log in the same way as the report.
 
-10. `results/hit_rate.csv` (gate G1; Task 3(b): 1.5 marks)
-    - Give hit rate at 1, 3 and 5 for dense, BM25 and hybrid.
-    - Give the results for two chunk sizes.
-    - Include rows for code and paraphrase questions.
-    - Make the file match the report table.
+10. `results/hit_rate.csv` (gate G1; Task 3(b): 1.5 marks) - PARTLY DONE. 3 of 4 bullets pass. 1 open point.
+    - Check: I read the brief (`docs/requirements.pdf`). It requires the columns `method, chunk_size, k, question_id, hit`. The old file had aggregate columns. It had the wrong grain. I replaced it.
+    - Change: I took `src/eval_retrieval.py` and `tests/test_eval_retrieval.py` from `stash@{0}`. That version writes one row per method, chunk size, k and question. It writes the aggregates to a new file, `results/hit_rate_summary.csv`. I did not edit the code.
+    - Run: `RECALLBOT_RUN_ID=hitrate-r69 python -m src.eval_retrieval`. 27 tests with "eval" or "log" in the name pass.
+    - [x] Give hit rate at 1, 3 and 5 for dense, BM25 and hybrid.
+      - `results/hit_rate.csv` has 486 rows. That is 3 methods x 2 sizes x 3 values of k x 27 questions. Every key is unique. Every `hit` is 1 or 0.
+      - No question loses a hit as k grows (top 1 <= top 3 <= top 5).
+      - I recalculated one value by hand. Hybrid at size 512 and k = 1 gives 24 hits in 27 questions, which is 0.8889.
+    - [x] Give the results for two chunk sizes.
+      - Sizes 128 and 512. Hit rate at 1 / 3 / 5 for all questions:
+        - dense 128: 0.815 / 0.963 / 0.963. dense 512: 0.778 / 0.963 / 1.000.
+        - BM25 128: 0.741 / 0.963 / 1.000. BM25 512: 0.778 / 1.000 / 1.000.
+        - hybrid 128: 0.852 / 1.000 / 1.000. hybrid 512: 0.889 / 1.000 / 1.000.
+    - [x] Include rows for code and paraphrase questions.
+      - The brief fixes the columns of `hit_rate.csv`. It has no column for question type. So the type rows are in `results/hit_rate_summary.csv`. The report quotes that file.
+      - Slices: `all` 27 questions, `code` 11, `reworded` 6.
+      - `results/hit_rate_summary.csv` has the same 18 rows and values as the old `hit_rate.csv`. `results/hybrid_cases.json` did not change.
+      - Add `results/hit_rate_summary.csv` to the zip file list.
+    - [ ] Make the file match the report table.
+      - Open: The report does not exist yet. I cannot check this bullet.
+      - Do this when you write the report. Take every number from `results/hit_rate_summary.csv`. Cite the question ID (for example Q20 and Q01) for each claim.
+    - Log: The run added 112 `embed` lines to `logs/calls.jsonl`. The `run_id` is `hitrate-r69`. `config` is null. The first 10,538 lines did not change. The file now has 10,650 lines.
+    - Open point: `hit_rate.csv` and the earlier log. The earlier log in the stash (see item 9, open point 1) has the first retrieval runs. The new lines in the current log now cover this file.
+    - Checked: the full test suite passes (288 tests) after item 11.
 
-11. `memory/` (gate G3; Tasks 3(c), 3(d), 4(a))
-    - Store the semantic records, the episodic stream and the reflections.
-    - Keep the state as it is after Session B of `hybrid_mem`.
-    - Run Session B in a new process, not in the same process as Session A.
-    - Make sure a forgotten fact does not return after a restart.
+11. `memory/` (gate G3; Tasks 3(c), 3(d), 4(a)) - DONE
+    - [x] Store the semantic records, the episodic stream and the reflections.
+      - `memory/` holds `semantic.jsonl` (22 records: 17 active, 5 superseded) and `episodic.jsonl` (9 records: 2 tickets, 3 bookings, 1 event, 3 reflections).
+      - It also holds the FAISS indexes and the id files: `semantic.faiss`, `semantic_ids.json`, `episodic.faiss`, `episodic_ids.json`.
+      - Each file has the same hash as the file in `results/runs/hybrid_mem/memory/`.
+    - [x] Keep the state as it is after Session B of `hybrid_mem`.
+      - Run id: `abl-hybrid_mem-r70`. The copy was made after Session B ended.
+      - `.gitignore` no longer hides `memory/`. It hides only `memory/sessions/` and `memory/working/`.
+    - [x] Run Session B in a new process, not in the same process as Session A.
+      - Session A ran as one command (`--session A --no-probes`). Session B ran as a second command (`--session B --no-probes`).
+      - The log shows `pid` 23960 for Session A and `pid` 28408 for Session B. The run added 257 lines.
+      - Session A passes 25 of 25 turns. Session B passes 35 of 35 turns.
+    - [x] Make sure a forgotten fact does not return after a restart.
+      - Turn 22 (U1) asks the bot to forget the personal phone number. The reply is "I've forgotten that." Turns 22 and 23 pass.
+      - The number is not in `semantic.jsonl` or in `episodic.jsonl` (embedding vectors excluded). It is not in `logs/calls.jsonl`.
+      - `memory/` does not hold `sessions/`. These files hold the raw dialogue, which includes the number (option B).
+      - 5 unit tests with "forget" or "restart" in the name pass.
+    - Side effects:
+      - `results/runs/hybrid_mem/` has a new transcript (r70). The old files are saved as `transcript.r67.json` and `memory_backup_r67/`.
+      - The new transcript has no probes. Item 12 needs the probe run for `hybrid_mem`.
+      - `logs/calls.jsonl` grew from 10,650 to 10,907 lines. Git shows only added lines.
+      - All 288 tests pass.
 
 12. `results/probe_results.csv` (Tasks 2(c), 4(a): 1.5 marks each)
     - Use the columns: run_id, config, probe_id, category, expected, reply, verdict, judged_by.
