@@ -54,7 +54,7 @@
       "question": "What is the request code SW-REQ-112 used for, and how long does its review take?",
       "doc_id": "KB-SOFTWARE",
       "version": "2026.1",
-      "gold_span": "A request for software the catalogue does not hold uses the code SW-REQ-112.",
+      "gold_span": "A request for software the catalogue does not hold uses the code SW-REQ-112. The form asks for the business reason, whether the tool stores company data, and whether a current catalogue item already does the job. The security review takes ten working days.",
       "subtypes": ["code"]
     },
     {
@@ -204,7 +204,7 @@
       "question": "How often does laptop backup run, and what does it cover?",
       "doc_id": "KB-BACKUP",
       "version": "2026.1",
-      "gold_span": "The backup service covers the home drive, the desktop and the documents folder of every company laptop, plus the shared drives.",
+      "gold_span": "The backup service covers the home drive, the desktop and the documents folder of every company laptop, plus the shared drives. It runs every two hours while the device is online and on the VPN or on CORP-WIFI.",
       "subtypes": []
     },
     {
