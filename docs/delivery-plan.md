@@ -71,11 +71,28 @@
    - Not re-run now: The earlier run `r56` passed 60 of 60 turns for each config. I did not play the conversation again.
    - Open point for item 9: `src/bench_index.py` counts 4 episodes for each user from the `events` list. The agent stores 4 episodes in Session A (ticket, booking, decision, reflection). Check that the one-year count uses the right number.
 
-3. `data/kb_questions.json` (Task 1)
-   - Write at least 25 questions. Give each a gold answer span and a document ID.
-   - Include at least 5 questions with an exact code or ID.
-   - Include at least 5 paraphrased questions that share no keyword with the answer.
-   - Include at least 2 questions that only the newer document version answers.
+3. `data/kb_questions.json` (Task 1, with `test_conversation.json` and `probes.json`: 2 marks) - DONE. 4 of 4 bullets pass.
+   - Check: `python -m src.validate_data` gives PASS for this file. I also counted each bullet with a script.
+   - Scope: This item covers `kb_questions.json` only. The documents are item 5.
+   - [x] Write at least 25 questions. Give each a gold answer span and a document ID.
+     - Result: DONE. The file has 27 questions, Q01 to Q27. Every ID is unique.
+     - Every gold span appears word for word in its `doc_id` and `version`. The validator checks this.
+     - Fix: Q07 and Q25 each asked two things, but the span answered only one. I made both spans longer.
+       - Q07 now also covers the review time (ten working days).
+       - Q25 now also covers how often the backup runs (every two hours).
+       - Both new spans are word for word in the documents. The validator confirms it.
+     - Not changed: Q15 asks what the user should do. The span says what the build room does with the drive. Decide if this is acceptable.
+   - [x] Include at least 5 questions with an exact code or ID.
+     - Result: DONE. The file has 11 code questions: Q01 to Q09, Q22 and Q23. Each question text holds the code.
+   - [x] Include at least 5 paraphrased questions that share no keyword with the answer.
+     - Result: DONE. The file has 6: Q10 to Q15.
+     - I compared the question words with the span words. I removed common words and used exact matches. All 6 overlaps are empty.
+     - I did not compare word stems. A stem match, such as "long" and "longer", would not show in this test.
+   - [x] Include at least 2 questions that only the newer document version answers.
+     - Result: DONE. The file has 4: Q08, Q10, Q16 and Q17.
+     - The validator checks that no older version holds the same span.
+   - Effect on `results/hit_rate.csv`: None. `src/eval_retrieval.py` scores a hit by `doc_id` and `version`. It does not use the span. I did not re-run the evaluation.
+   - Not checked: I did not test whether the retriever finds the longer spans.
 
 4. `data/probes.json` (Task 1)
    - Write at least 14 probes with expected answers.
