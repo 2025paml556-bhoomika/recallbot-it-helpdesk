@@ -27,10 +27,10 @@ import numpy as np
 
 from src.config import (
     EMBED_DIM,
-    MEMORY_RELEVANCE,
     SEMANTIC_IDS_PATH,
     SEMANTIC_INDEX_PATH,
     SEMANTIC_PATH,
+    SEMANTIC_RELEVANCE,
 )
 from src.embedder import embed
 
@@ -422,7 +422,7 @@ class SemanticMemory:
         found = []
         for position in order[:top_k]:
             score = float(scores[position])
-            if score < MEMORY_RELEVANCE:
+            if score < SEMANTIC_RELEVANCE:
                 continue
             hit = dict(rows[int(position)])
             hit["score"] = score

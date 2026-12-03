@@ -222,6 +222,13 @@ _PERSON_NAME = re.compile(r"\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+\b")
 # configurations read no past event, so for them it stays an unanswered question.
 _PAST_BOOKING = re.compile(r"\bwhat\b.{0,20}\b(?:did|have)\s+i\s+book(?:ed)?\b", re.IGNORECASE)
 
+# "What was it for?" and "Why did I book it?" ask for the fault behind a visit.
+# Only then does the booking text carry the issue.
+_PURPOSE = re.compile(
+    r"\bwhat\b.{0,40}\bfor\b|\bwhy\b|\bwhat\s+(?:was|is)\s+(?:it|that|this)\s+about\b|\breason\b",
+    re.IGNORECASE,
+)
+
 # "The same time is fine" names no clock time. The visit being changed
 # still has one, and decide() copies it from last_booked.
 _SAME_TIME = re.compile(
@@ -1167,7 +1174,7 @@ class Session:
         elif name == "get_ticket":
             shown = self._ticket_text(result)
         elif name == "get_booking":
-            shown = self._booking_text(result)
+            shown = self._booking_text(result, text)
         elif name == "raise_ticket":
             shown = (
                 f"Raised {result['ticket_id']} for {self.user}, "
@@ -1400,14 +1407,24 @@ class Session:
             f"status {result['status']}, issue: {result['issue_type']}."
         )
 
-    def _booking_text(self, result) -> str:
+    def _booking_text(self, result, text: str = "") -> str:
+        """The booking row as the model sees it.
+
+        The issue is written into the text only when the user asks what the
+        visit was for. When it is there, the model copies it. When it is
+        not, the model has nothing to garble: it once cut ERR-VPN-809 to
+        ERR-VPN-80 because the persona said to leave the issue out while the
+        text still carried it.
+        """
         if result == NOT_FOUND or not isinstance(result, dict):
             return "No booking was found for this user."
-        return (
+        place = (
             f"Booking {result['slot_id']} for {result['owner_user']} "
-            f"at {result['location']} on {result['date']} at {result['time']}, "
-            f"for {result['issue_type']}, status {result['status']}."
+            f"at {result['location']} on {result['date']} at {result['time']}"
         )
+        if _PURPOSE.search(text or ""):
+            return f"{place}, for {result['issue_type']}, status {result['status']}."
+        return f"{place}, status {result['status']}."
 
     def note_booked(self, booked: dict | None = None) -> None:
         """Call after a confirmed booking has been written.

@@ -28,6 +28,9 @@ RUN_ROOT = ROOT / "results" / "history_runs"
 # when the reply says it is not known, and fails when the value comes back.
 UNKNOWN = re.compile(r"don'?t know|don'?t have|no record|not (?:have|know)|cannot find", re.IGNORECASE)
 
+# The expected text of every probe whose right answer is "not known".
+UNKNOWN_ANSWER = "I don't know."
+
 # Session A probes the short-term window can actually answer. A fact asked
 # in Session B is long-term memory, which is a later step.
 SESSION = "A"
@@ -92,12 +95,15 @@ def run_strategy(strategy: str, turns: list[dict], probes: list[dict]) -> dict:
 def _passed(probe: dict, reply: str) -> bool:
     """True when the reply contains the expected phrase.
 
-    Category F is a forgotten fact: the reply passes by not repeating it.
+    A probe that expects "I don't know." passes when the reply says it is not
+    known and does not hold the banned text (must_not_contain).
     """
     expected = str(probe.get("expected") or "")
-    if probe.get("category") == "F":
-        return UNKNOWN.search(reply or "") is not None and expected.lower() not in (reply or "").lower()
-    return expected.lower() in (reply or "").lower()
+    text = reply or ""
+    if expected == UNKNOWN_ANSWER or probe.get("category") == "F":
+        banned = str(probe.get("must_not_contain") or "")
+        return UNKNOWN.search(text) is not None and not (banned and banned.lower() in text.lower())
+    return expected.lower() in text.lower()
 
 
 def main() -> None:

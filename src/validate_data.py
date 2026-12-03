@@ -136,11 +136,11 @@ def validate_probes(failures: list[str]) -> None:
     check(categories["isolation"] >= 2, f"{categories['isolation']} isolation probes (need 2+)", failures)
 
     isolation_ok = all(
-        probe["expected"] == "does not know" and probe["user"] == "U2"
+        probe["expected"] == "I don't know." and probe["user"] == "U2"
         for probe in probes
         if probe["category"] == "isolation"
     )
-    check(isolation_ok, "every isolation probe is asked by U2 and expects 'does not know'", failures)
+    check(isolation_ok, "every isolation probe is asked by U2 and expects \"I don't know.\"", failures)
 
 
 def main() -> int:

@@ -444,6 +444,46 @@ def test_asking_where_i_sit_does_not_write_a_fact(tmp_path):
     assert memory.semantic.active("U1")[0]["value"] == "Pune office"
 
 
+def test_a_fact_below_the_fact_cut_off_is_not_recalled(tmp_path, monkeypatch):
+    """A forgotten phone number must not return the nearest unrelated fact.
+
+    The real embedder scored the phone question 0.306 against "best time to
+    call: after 3 pm". That passed the episode cut-off of 0.30 and answered
+    the wrong question. Facts use SEMANTIC_RELEVANCE, which is higher.
+    """
+    from src.config import MEMORY_RELEVANCE, SEMANTIC_RELEVANCE
+
+    assert SEMANTIC_RELEVANCE > MEMORY_RELEVANCE
+
+    def embed_at(cosine):
+        def _embed(texts, **kwargs):
+            rows = []
+            for text in texts:
+                vector = np.zeros(EMBED_DIM, dtype=np.float32)
+                if text.startswith("QUERY"):
+                    vector[0] = cosine
+                    vector[1] = (1.0 - cosine**2) ** 0.5
+                else:
+                    vector[0] = 1.0
+                rows.append(vector)
+            return np.vstack(rows)
+
+        return _embed
+
+    store = SemanticMemory(tmp_path)
+    just_above_episode_cut_off = (MEMORY_RELEVANCE + SEMANTIC_RELEVANCE) / 2
+    monkeypatch.setattr("src.semantic_memory.embed", embed_at(just_above_episode_cut_off))
+    store.remember("U1", "contact_time", "after 3 pm", turn=5)
+    assert store.recall("U1", "QUERY phone number") == []
+
+    # A new store writes the fact again, so its stored vector uses this embedder.
+    monkeypatch.setattr("src.semantic_memory.embed", embed_at(SEMANTIC_RELEVANCE + 0.1))
+    store = SemanticMemory(tmp_path / "second")
+    store.remember("U1", "contact_time", "after 3 pm", turn=5)
+    hits = store.recall("U1", "QUERY when to call")
+    assert [row["key"] for row in hits] == ["contact_time"]
+
+
 def test_ending_a_session_writes_a_reflection_the_next_session_reads(monkeypatch, tmp_path):
     """No reflection is typed in. The model writes it, and it is logged.
 

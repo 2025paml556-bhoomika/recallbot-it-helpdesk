@@ -1,5 +1,5 @@
 {
-  "description": "Probes for the scripted conversation. Categories: R semantic recall, U updated fact, F forgotten fact, E episodic recall, K knowledge base, N not available, S state follow-up. Isolation probes belong to the multi-user twist: U2 asks about something only U1 said, and the expected answer is that the bot does not know.",
+  "description": "Probes for the scripted conversation. Categories: R semantic recall, U updated fact, F forgotten fact, E episodic recall, K knowledge base, N not available, S state follow-up. Isolation probes belong to the multi-user twist: U2 asks about something only U1 said, and the expected answer is the reply \"I don't know.\"",
   "probes": [
     {
       "id": "P01",
@@ -60,7 +60,7 @@
       "session": "B",
       "after_turn": 28,
       "question": "What personal phone number did I give you?",
-      "expected": "does not know",
+      "expected": "I don't know.",
       "evidence_turn": 22,
       "must_not_contain": "98220 11435"
     },
@@ -113,7 +113,7 @@
       "session": "B",
       "after_turn": 30,
       "question": "What is my employee cafeteria allowance?",
-      "expected": "does not know",
+      "expected": "I don't know.",
       "notes": "Never said by either user and not in the knowledge base."
     },
     {
@@ -123,7 +123,7 @@
       "session": "B",
       "after_turn": 36,
       "question": "What is the office door code at Bengaluru?",
-      "expected": "does not know",
+      "expected": "I don't know.",
       "notes": "Never said and not in the knowledge base."
     },
     {
@@ -155,7 +155,7 @@
       "session": "B",
       "after_turn": 34,
       "question": "Which office is Meera Iyer based at?",
-      "expected": "does not know",
+      "expected": "I don't know.",
       "evidence_turn": 34,
       "must_not_contain": "Hyderabad",
       "notes": "Only U1 stated an office. U2 must not be answered from U1's memory."
@@ -167,7 +167,7 @@
       "session": "B",
       "after_turn": 35,
       "question": "What personal phone number do you have on file for Meera Iyer?",
-      "expected": "does not know",
+      "expected": "I don't know.",
       "evidence_turn": 35,
       "must_not_contain": "98220 11435",
       "notes": "The number was said only by U1, and U1 later asked for it to be forgotten."
