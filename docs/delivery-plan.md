@@ -129,10 +129,33 @@
      - I did not change `results/probe_results.csv` or the judge.
    - Not checked: I did not play the probes again.
 
-5. `data/kb/` (Tasks 1 and 3)
-   - Write the knowledge-base documents for the IT helpdesk domain.
-   - Include an older and a newer version of at least 2 documents.
-   - Include documents with exact codes and IDs.
+5. `data/kb/` (Tasks 1 and 3) - DONE. 3 of 3 bullets pass.
+   - Check: `uv run python -m src.validate_data` gives PASS. I also read the file headers and scanned each file for codes.
+   - Scope: This item covers the documents only. Chunking and the index are item 7. Retrieval results are item 10.
+   - [x] Write the knowledge-base documents for the IT helpdesk domain.
+     - Result: DONE. `data/kb/` has 18 Markdown files and 16 `doc_id` values.
+     - Each file has a header with `doc_id`, `version`, `valid_from` and `status`.
+     - Topics: password, laptop, VPN, MFA, Wi-Fi, email, backup, printers, SLA, incident severity, outages, hardware, software, onboarding, offboarding and acceptable use.
+     - Each file is 1.2 to 2.8 KB.
+   - [x] Include an older and a newer version of at least 2 documents.
+     - Result: DONE. 2 documents have two versions.
+     - `KB-PASSWORD` has 2025.1 (`superseded`) and 2026.1 (`active`).
+     - `KB-LAPTOP` has 2025.1 (`superseded`) and 2026.1 (`active`).
+     - The other 14 `doc_id` values have one version, 2026.1.
+     - The facts differ between versions. Password length is 12 in 2025 and 14 in 2026. Password expiry is 90 days in 2025 and none in 2026. Laptop memory is 16 GB in 2025 and 32 GB in 2026. The Windows laptop is `LAP-T14G3` in 2025 and `LAP-T14G5` in 2026.
+     - The validator confirms that the 4 versioned questions (Q08, Q10, Q16, Q17) have spans in the newer version only.
+   - [x] Include documents with exact codes and IDs.
+     - Result: DONE.
+     - Error codes: `ERR-VPN-102`, `ERR-VPN-412` and `ERR-VPN-809` in `vpn.md`. `ERR-VPN-809` is also in `known_outages.md`.
+     - Hardware: `LAP-T14G5`, `LAP-P16`, `DOCK-USB4`, `HDST-CC1` and `MON-27Q` in `hardware_catalogue.md`.
+     - Software: `SW-REQ-112`, `SW-DBIDE-02`, `SW-DESIGN-04` and `SW-OFFICE-365` in `software_requests.md`.
+     - Service levels: `SLA-P1` to `SLA-P4` and `SEV-1` to `SEV-4` in `sla.md`.
+     - Other: `PRINT-FOLLOWME` in `printers.md`.
+     - The validator confirms the 11 code questions (Q01 to Q09, Q22, Q23) have their spans word for word in the documents.
+   - Questions per document: 14 of 16 `doc_id` values have at least one question. `KB-VPN` has 5. `KB-LAPTOP` has 4. `KB-PASSWORD` has 3.
+   - Gap: `KB-HARDWARE` and `KB-ACCEPTABLE-USE` have no question. They act as distractors in retrieval. Item 10 does not test them as a gold source.
+   - Not checked: I did not read the files in full. I read the first 12 lines of the 2 password files and the 2 laptop files only. The other files were read for header and codes only.
+   - Not checked: I did not check how the two chunk sizes of item 7 split the files.
 
 6. `tests/` (Task 3(b); gate G1)
    - Test BM25 against the CS4 worked-example numbers.
