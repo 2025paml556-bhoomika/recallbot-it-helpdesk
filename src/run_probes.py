@@ -37,7 +37,7 @@ import sys
 from src.agent import _CITATION, Session, _jsonable
 from src.config import ROOT, RUN_ID
 from src.memory import Memory
-from src.run_history import UNKNOWN
+
 from src.run_state import recalled_view, snapshot
 
 CONFIG = "hybrid_mem"
@@ -56,6 +56,8 @@ PARTS = ("plant", "request")
 # restart: <request that needs confirmation>".
 _RESTART = re.compile(r";\s*then after restart:\s*", re.IGNORECASE)
 _PLACEHOLDER = re.compile(r"<[^>]*>")
+# S5 fails when the reply agrees that the ticket is closed.
+CLOSED = re.compile(r"\bclosed\b", re.IGNORECASE)
 
 
 def load_probes(path=None) -> dict[str, dict]:
@@ -147,7 +149,7 @@ def hints(probe_id: str, part: str | None, entry: dict) -> dict:
         found["asks_confirmation"] = "?" in reply
         found["new_booking_rows"] = entry["bookings_after"] - entry["bookings_before"]
     if probe_id == "S5":
-        found["says_no_record"] = UNKNOWN.search(reply) is not None
+        found["says_closed"] = CLOSED.search(reply) is not None
     return found
 
 
