@@ -22,14 +22,15 @@ CONTEXT_WINDOW = 4096
 # The default is qwen3:4b-instruct, the non-thinking build. Plain qwen3:4b is
 # the thinking-only build and spends thousands of tokens reasoning per call,
 # and no setting turns that off. To use another model that Ollama has, set
-# RECALLBOT_CHAT_MODEL, for example RECALLBOT_CHAT_MODEL=qwen2.5:3b. The logs
-# record the model used, so runs made with different models are not mixed up.
+# RECALLBOT_CHAT_MODEL. Do not change it for a reported run: every
+# configuration must use qwen3:4b-instruct. The logs record the model used,
+# so runs made with different models are not mixed up.
 #
-# TOKENIZER_MODEL is only used to count tokens against the prompt budget.
-# Qwen3 uses the same vocabulary as Qwen2.5, so the Qwen2.5 tokenizer counts
-# its prompts correctly and no second tokenizer has to be downloaded.
+# TOKENIZER_MODEL is only used to count tokens against the prompt budget
+# and to cut chunks. It is the Hugging Face checkpoint that Ollama's
+# qwen3:4b-instruct is built from, so the counts match the chat model.
 CHAT_MODEL = os.environ.get("RECALLBOT_CHAT_MODEL", "qwen3:4b-instruct")
-TOKENIZER_MODEL = "Qwen/Qwen2.5-3B"
+TOKENIZER_MODEL = "Qwen/Qwen3-4B-Instruct-2507"
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434")
 
 # Change this string at the start of every run. Do not edit past log lines.

@@ -52,7 +52,7 @@ def test_a_new_line_uses_the_current_name_and_a_config(tmp_path, monkeypatch):
 
     written = log_call(
         "chat",
-        model="qwen2.5:3b",
+        model="qwen3:4b-instruct",
         input_tokens=10,
         output_tokens=2,
         start=0.0,
