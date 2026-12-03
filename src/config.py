@@ -119,6 +119,9 @@ SESSIONS_DIR = MEMORY_DIR / "sessions"
 
 # How many past episodes a turn may load. The rest stay on disk.
 EPISODIC_TOP_K = 3
+# "List everything you remember about me" reads this many of the newest
+# episodes. A normal question still reads EPISODIC_TOP_K.
+LIST_ALL_EPISODES = 10
 # Cosine below this is not relevant. A user with no related history gets
 # nothing back, not their least-unrelated episode.
 MEMORY_RELEVANCE = 0.30

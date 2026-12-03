@@ -402,25 +402,15 @@ class SemanticMemory:
 
         Other users' facts are excluded before scoring. A fact below the
         relevance cut-off is dropped, so an unrelated query returns nothing.
-        The query is also rephrased in the same "office: ..." form the fact
-        was embedded with. "Where do I sit?" is about an office, but those
-        words are far from "office: Pune office" in the embedding space.
-        A question that names one kind of fact (the office, the laptop, or
-        a note) is not answered from a different kind.
+        The query is embedded as it is. No word list picks a fact.
         """
         rows = self.active(user)
         if not rows or not query.strip():
             return []
 
-        wanted = self._wanted_key(query)
-        if wanted is not None:
-            rows = [row for row in rows if row["key"] == wanted]
-        if not rows:
-            return []
-
         matrix = self._vectors_for(rows)
         query_vector = embed(
-            [self._query_text(query)],
+            [query],
             config=config,
             user=user,
             session=session,
@@ -439,45 +429,9 @@ class SemanticMemory:
             found.append(hit)
         return found
 
-    def _wanted_key(self, query: str) -> str | None:
-        """Which fact key this question is about, or None to search all.
-
-        "What colour is my laptop bag?" says laptop, but it is about the
-        bag. That question searches notes, not asset_id. "Whats my asset
-        Id?" searches the laptop id only, so a note that also says laptop
-        cannot outscore it.
-        """
-        lowered = query.lower()
-        if re.search(r"\b(colour|color|bag|badge|name)\b", lowered):
-            return NOTE_KEY
-        # The profile keys are checked before the broad office and laptop
-        # wording. "Which floor am I on?" says nothing about a laptop, but
-        # "what laptop model" must not be answered with the laptop id, and
-        # "who is my manager" must not be answered with the office.
-        if re.search(r"\b(operating system|windows|macos|linux)\b", lowered):
-            return "os"
-        if re.search(r"\blaptop model\b|\bmodel\b", lowered):
-            return "laptop_model"
-        if re.search(r"\bfloor\b", lowered):
-            return "floor"
-        if re.search(r"\bdepartments?\b", lowered):
-            return "department"
-        if re.search(r"\b(managers?|boss|supervisor)\b", lowered):
-            return "manager"
-        if re.search(r"\b(call|reach|contact)\b", lowered) and re.search(r"\b(time|when|morning|afternoon)\b", lowered):
-            return "contact_time"
-        if re.search(r"\b(vpn client|anyconnect)\b", lowered):
-            return "vpn_client"
-        if re.search(r"\b(phone|number|mobile)\b", lowered):
-            return "personal_phone"
-        if re.search(
-            r"\b(sit|seat|desk|office|work|location|located|based|workplace)\b",
-            lowered,
-        ):
-            return "location"
-        if re.search(r"\b(laptops?|assets?|machines?|computers?|devices?)\b", lowered):
-            return "asset_id"
-        return None
+    def all_facts(self, user: str) -> list[dict]:
+        """Every active fact of this user. No score cut-off is used."""
+        return [dict(row, score=1.0) for row in self.active(user)]
 
     def forget(self, user: str, key: str) -> int:
         """Delete this user's records for one key, file and index both.
@@ -568,46 +522,6 @@ class SemanticMemory:
     def _text(self, row: dict) -> str:
         label = FACT_LABELS.get(row["key"], row["key"])
         return f"{label}: {row['value']}"
-
-    def _query_text(self, query: str) -> str:
-        """Phrase the question like the stored fact, when it is about one.
-
-        "Where do I sit?", "where is my location", and "where am I located"
-        become "office: ...", which is the shape the location vector was
-        built from. "Which laptop do I use?", "Whats my asset Id ?", and
-        "what device do I have" become "laptop: ...", the shape the asset
-        vector was built from. Anything else is left unchanged, so a
-        password question does not get pulled toward a stored fact.
-        """
-        lowered = query.lower()
-        # "What colour is my laptop bag?" is about the bag, not the laptop
-        # id. Routing it to "laptop:" made the badge number (stored under
-        # asset_id) the answer. A colour, a bag, or a badge stays as the
-        # question, so it can match the note that stated it.
-        if re.search(r"\b(colour|color|bag|badge|name)\b", lowered):
-            return query
-        # The same order as _wanted_key. A floor question must not be
-        # rephrased as an office question just because it also says "sit".
-        for key, pattern in (
-            ("os", r"\b(operating system|windows|macos|linux)\b"),
-            ("laptop_model", r"\blaptop model\b|\bmodel\b"),
-            ("floor", r"\bfloor\b"),
-            ("department", r"\bdepartments?\b"),
-            ("manager", r"\b(managers?|boss|supervisor)\b"),
-            ("contact_time", r"\b(call|reach|contact)\b"),
-            ("vpn_client", r"\b(vpn client|anyconnect)\b"),
-            ("personal_phone", r"\b(phone|number|mobile)\b"),
-        ):
-            if re.search(pattern, lowered):
-                return f"{FACT_LABELS[key]}: {query}"
-        if re.search(
-            r"\b(sit|seat|desk|office|work|location|located|based|workplace)\b",
-            lowered,
-        ):
-            return f"office: {query}"
-        if re.search(r"\b(laptops?|assets?|machines?|computers?|devices?)\b", lowered):
-            return f"laptop: {query}"
-        return query
 
     def _next_id(self) -> str:
         """One more than the highest id in the file.

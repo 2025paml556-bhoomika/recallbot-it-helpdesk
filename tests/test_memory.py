@@ -796,7 +796,9 @@ def test_turn_22_forgets_the_phone_and_a_restart_cannot_read_it(tmp_path):
     text = reloaded.semantic.path.read_text(encoding="utf-8")
     assert "98220 11435" not in text
     assert "98220 11435" not in reloaded.episodic.path.read_text(encoding="utf-8")
-    assert reloaded.semantic.recall("U1", "What number did I give you for my personal phone?") == []
+    # No search can find the number, and a list of everything cannot show it.
+    assert all("98220 11435" not in row["value"] for row in reloaded.semantic.all_facts("U1"))
+    assert all("98220 11435" not in row["text"] for row in reloaded.episodic.for_user("U1"))
 
 
 def test_a_booking_sentence_does_not_overwrite_the_profile_office(tmp_path):
@@ -839,25 +841,32 @@ def test_a_colour_question_finds_the_note_not_the_laptop(tmp_path):
     assert hits
     assert hits[0]["key"] == "note"
     assert hits[0]["value"] == "My laptop bag is blue."
-    # The laptop id is still found by a laptop question.
-    laptop = store.recall("U1", "Whats my asset Id ?")
-    assert laptop[0]["key"] == "asset_id"
-    assert laptop[0]["value"] == "LAP-T14G3"
+    # The laptop id is a separate active fact. A list of everything shows it.
+    listed = {row["key"]: row["value"] for row in store.all_facts("U1")}
+    assert listed["asset_id"] == "LAP-T14G3"
 
 
-def test_asset_wording_is_searched_as_a_laptop(tmp_path):
+def test_all_facts_returns_every_active_fact_of_one_user_with_no_cut_off(tmp_path):
+    """A list-everything question has no query to score.
+
+    The facts of the asker come back whatever the text of the question.
+    A superseded value and another user's fact do not.
+    """
     store = SemanticMemory(tmp_path)
-    store.remember("U1", "asset_id", "LAP-T14G3", turn=1)
-    for question in (
-        "which laptop do I use",
-        "Whats my asset Id ?",
-        "what is my asset",
-        "what device do I have",
-    ):
-        hits = store.recall("U1", question)
-        assert hits, question
-        assert hits[0]["key"] == "asset_id"
-        assert hits[0]["value"] == "LAP-T14G3"
+    store.remember("U1", "location", "Pune office", turn=1)
+    store.remember("U1", "location", "Hyderabad office", turn=2)
+    store.remember("U1", "asset_id", "LAP-T14G3", turn=3)
+    store.remember("U1", "note", "My laptop bag is blue.", turn=4)
+    store.remember("U2", "location", "Bengaluru office", turn=1)
+
+    found = store.all_facts("U1")
+    assert {(row["key"], row["value"]) for row in found} == {
+        ("location", "Hyderabad office"),
+        ("asset_id", "LAP-T14G3"),
+        ("note", "My laptop bag is blue."),
+    }
+    assert all(row["user"] == "U1" and row["status"] == "active" for row in found)
+    assert store.all_facts("U3") == []
 
 
 def test_the_window_quotes_only_completed_turns():
