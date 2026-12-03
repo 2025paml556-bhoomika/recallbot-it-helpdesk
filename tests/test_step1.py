@@ -43,7 +43,7 @@ def test_t1_3_config_constants():
     assert isinstance(config.RUN_ID, str) and config.RUN_ID.strip()
     # One model name is shared; the tokenizer id is the matching checkpoint.
     assert config.CHAT_MODEL == "qwen3:4b-instruct"
-    assert config.TOKENIZER_MODEL == "Qwen/Qwen2.5-3B"
+    assert config.TOKENIZER_MODEL == "Qwen/Qwen3-4B-Instruct-2507"
 
 
 @pytest.mark.live
@@ -91,6 +91,6 @@ def test_t1_4_to_t1_7_chat_call_logs_usage_and_never_edits(tmp_path, monkeypatch
 @pytest.mark.live
 def test_t1_8_missing_model_logs_nothing():
     before = _read_log()
-    with pytest.raises(LLMError, match="qwen2.5:does-not-exist"):
-        chat("Say hello", model="qwen2.5:does-not-exist")
+    with pytest.raises(LLMError, match="qwen3:does-not-exist"):
+        chat("Say hello", model="qwen3:does-not-exist")
     assert _read_log() == before

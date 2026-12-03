@@ -7,8 +7,8 @@
 
 **Proposed stack:**
 - Python 3.10+
-- Chat model: Qwen2.5-3B through Ollama (`qwen2.5:3b`), one model for every configuration
-- Tokenizer: the matching Hugging Face `AutoTokenizer`
+- Chat model: Qwen3-4B-Instruct through Ollama (`qwen3:4b-instruct`), one model for every configuration
+- Tokenizer: Hugging Face `AutoTokenizer` for `Qwen/Qwen3-4B-Instruct-2507`, the checkpoint behind the chat model
 - Embeddings: `all-MiniLM-L6-v2` (384 dimensions, mean pooling)
 - Index: FAISS
 - Database: SQLite
@@ -42,7 +42,7 @@ Sections are listed in the order to **build** them, following the PDF's "Suggest
 - [x] Create folders: `src/`, `skills/`, `tests/`, `data/kb/`, `db/`, `index/`, `memory/`, `logs/`, `results/plots/`
 - [x] Fill in `requirements.txt` (sentence-transformers, faiss-cpu, numpy, pandas, matplotlib, transformers, pytest, requests, ollama/groq)
 - [~] Choose the chat model and tokenizer, and use the same model for every configuration
-  - Done: Qwen2.5-3B via Ollama (`qwen2.5:3b`) with the matching `Qwen/Qwen2.5-3B` tokenizer, one model for every call so far.
+  - Done: Qwen3-4B-Instruct via Ollama (`qwen3:4b-instruct`) with the matching `Qwen/Qwen3-4B-Instruct-2507` tokenizer, one model for every call so far.
   - Still open: the "every configuration" part. The ablation configs (`no_rag`, `hybrid`, `hybrid_sem`, `hybrid_mem`) do not exist until Steps 6 and 10, so it cannot be shown yet.
 - [~] Write `src/config.py`: model names, k=4, CONTEXT_WINDOW=4096, file paths, RUN_ID
   - Done: `K_TURNS`, `CONTEXT_WINDOW`, `CHAT_MODEL`, `TOKENIZER_MODEL`, `OLLAMA_HOST`, `RUN_ID`, `LOG_PATH`, `REQUIRED_DIRS`.

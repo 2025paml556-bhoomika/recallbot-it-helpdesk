@@ -125,7 +125,7 @@ _ORDINALS = {
 }
 
 # asset_id is a laptop id such as LAP-T14G3. A badge number is digits only,
-# and qwen2.5:3b parks that in asset_id. It is not a laptop.
+# and the chat model parks that in asset_id. It is not a laptop.
 _ASSET_ID = re.compile(r"^LAP-[A-Z0-9]+$", re.IGNORECASE)
 
 # A greeting, thanks, or a short acknowledgement. None of these states a fact.

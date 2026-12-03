@@ -540,7 +540,7 @@ def test_each_session_is_its_own_conversation_file(tmp_path):
         intent="provide_info",
         calls=[{
             "call_type": "nlu",
-            "model": "qwen2.5:3b",
+            "model": "qwen3:4b-instruct",
             "messages": [
                 {"role": "system", "content": "label the message"},
                 {"role": "user", "content": "I sit at the Pune office."},

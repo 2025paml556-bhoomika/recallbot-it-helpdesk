@@ -15,9 +15,9 @@ Gaps 1–8 compare the plan text with the PDF. Gaps 9–16 came from a second pa
 
 - PDF: one chat model for every configuration, so comparisons stay fair. Any allowed API or a small local model (Ollama, llama.cpp, Hugging Face) is fine.
 - Plan header: “Qwen2.5-7B through Ollama, or Groq's free tier”.
-- Plan Step 1: Qwen2.5-3B via Ollama (`qwen2.5:3b`), with tokenizer `Qwen/Qwen2.5-3B`.
+- Plan Step 1 (old text): Qwen2.5-3B via Ollama (`qwen2.5:3b`), with tokenizer `Qwen/Qwen2.5-3B`.
 - Fix: pick one model and use it for every config (`full`, `trim`, `summary`, `no_rag`, `hybrid`, `hybrid_sem`, `hybrid_mem`). The header and Step 1 must name the same model.
-- Repo check: `src/config.py` sets `CHAT_MODEL = "qwen2.5:3b"`, and every chat call in `logs/calls.jsonl` used it. Only the plan header is wrong; change it to Qwen2.5-3B via Ollama.
+- Decision: the model is `qwen3:4b-instruct` via Ollama. `src/config.py`, `README.md` and `docs/PLAN.md` all name it. The tokenizer is `Qwen/Qwen3-4B-Instruct-2507`. It gave the same token counts as `Qwen/Qwen2.5-3B` on all 100 data files, so the chunk boundaries did not change.
 
 ### 2. Log schema drops three required fields — fixed
 

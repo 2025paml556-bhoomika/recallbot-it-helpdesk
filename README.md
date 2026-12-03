@@ -3,7 +3,7 @@
 Corporate IT helpdesk bot for PCA MZG517 Mini Project 1 (variant V06, twist A: multi-user isolation).
 
 **Chat model (every configuration):** `qwen3:4b-instruct` served by [Ollama](https://ollama.com).
-**Tokenizer (when a response has no usage field):** `Qwen/Qwen2.5-3B` (Qwen3 shares its vocabulary).
+**Tokenizer (chunking and prompt budget):** `Qwen/Qwen3-4B-Instruct-2507`, the Hugging Face checkpoint behind `qwen3:4b-instruct`.
 **Context window:** 4,096 tokens. **Short-term window k:** 4 turns.
 
 ## Setup
