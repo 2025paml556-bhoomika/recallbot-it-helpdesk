@@ -2193,3 +2193,36 @@ def test_a_stated_fact_is_recalled_by_a_later_session(monkeypatch, tmp_path):
     assert theirs["recalled"]["episodes"] == []
     assert other.reply(text, other.decide(text)) == FALLBACK
 
+
+
+# P07: the issue code reached the model with a rule to leave it out, and the
+# model cut ERR-VPN-809 to ERR-VPN-80. The text now holds the issue only when
+# the user asks what the visit was for.
+_BOOKING_ROW = {
+    "slot_id": 1,
+    "owner_user": "U1",
+    "location": "Pune office, third floor, desk 14",
+    "date": "Thursday",
+    "time": "4 pm",
+    "issue_type": "ERR-VPN-809",
+    "status": "booked",
+}
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What did I book last time, and what was it for?",
+        "Why did I book that visit?",
+    ],
+)
+def test_the_booking_text_names_the_issue_when_the_user_asks_what_it_was_for(question):
+    shown = Session("U1", "B")._booking_text(_BOOKING_ROW, question)
+    assert "ERR-VPN-809" in shown
+
+
+@pytest.mark.parametrize("question", ["What is my last booking?", "Share the details of booking"])
+def test_the_booking_text_leaves_the_issue_out_for_a_plain_booking_question(question):
+    shown = Session("U1", "B")._booking_text(_BOOKING_ROW, question)
+    assert "ERR-VPN" not in shown
+    assert "Pune office, third floor, desk 14" in shown

@@ -1,0 +1,177 @@
+"""probe_results.csv, the judge and the hand check. No test calls Ollama."""
+
+from __future__ import annotations
+
+import csv
+import json
+
+import pytest
+
+from src import judge, judge_check, probe_results
+from src.config import ABLATION_CONFIGS
+from src.history import STRATEGIES
+
+
+def _probe(pid="P01", **extra) -> dict:
+    return {"id": pid, "question": "Q?", "expected": "Windows 11", "category": "R", "user": "U1", "session": "B", **extra}
+
+
+def test_the_verdict_word_becomes_one_or_zero():
+    assert judge.parse_verdict("CORRECT") == 1
+    assert judge.parse_verdict("incorrect") == 0
+    assert judge.parse_verdict("INCORRECT.") == 0
+    assert judge.parse_verdict("The answer is CORRECT") == 1
+
+
+def test_a_reply_without_a_verdict_is_an_error():
+    with pytest.raises(ValueError):
+        judge.parse_verdict("I am not sure.")
+
+
+def test_the_judge_input_carries_the_old_value_and_the_banned_text():
+    text = judge.build_input(
+        _probe(must_not_contain="98220 11435", not_expected="Pune"), "You sit at Pune."
+    )
+    assert "Expected answer: Windows 11" in text
+    assert "Must not contain: 98220 11435" in text
+    assert "Old value: Pune" in text
+    assert text.endswith("Bot reply: You sit at Pune.")
+
+
+def test_the_judge_logs_a_judge_call(monkeypatch):
+    seen = {}
+
+    def fake_chat(prompt, **kwargs):
+        seen.update(kwargs)
+        return "CORRECT"
+
+    monkeypatch.setattr(judge, "chat", fake_chat)
+    verdict = judge.judge_probe(_probe(), "Windows 11", config="hybrid", run_id="judge-r58")
+    assert verdict == 1
+    assert seen["call_type"] == "judge"
+    assert seen["config"] == "hybrid"
+    assert seen["run_id"] == "judge-r58"
+    assert seen["temperature"] == 0.0
+
+
+def _write_transcripts(tmp_path, ablation="r56", history="r57"):
+    ablation_root = tmp_path / "runs"
+    history_root = tmp_path / "history"
+    for config in ABLATION_CONFIGS:
+        probes = [
+            {"id": "P01", "category": "R", "expected": "Windows 11", "reply": "Windows 11"},
+            {"id": "P11", "category": "N", "expected": "I don't know.", "reply": "I don't know."},
+        ]
+        payload = {"run_id": f"abl-{config}-{ablation}", "sessions": [{"session": "A", "probes": probes[:1]}, {"session": "B", "probes": probes[1:]}]}
+        (ablation_root / config).mkdir(parents=True)
+        (ablation_root / config / "transcript.json").write_text(json.dumps(payload), encoding="utf-8")
+    for strategy in STRATEGIES:
+        payload = {"run_id": f"stm-{strategy}-{history}", "probes": [{"id": "P01", "category": "R", "expected": "Windows 11", "reply": "x"}]}
+        (history_root / strategy).mkdir(parents=True)
+        (history_root / strategy / "transcript.json").write_text(json.dumps(payload), encoding="utf-8")
+    return ablation_root, history_root
+
+
+def test_collect_reads_four_configs_and_three_strategies(tmp_path):
+    ablation_root, history_root = _write_transcripts(tmp_path)
+    entries = probe_results.collect("r56", "r57", ablation_root=ablation_root, history_root=history_root)
+    assert len(entries) == 4 * 2 + 3
+    assert {entry["config"] for entry in entries} == set(ABLATION_CONFIGS) | set(STRATEGIES)
+    assert entries[0]["run_id"] == "abl-no_rag-r56"
+
+
+def test_a_transcript_of_another_run_is_refused(tmp_path):
+    ablation_root, history_root = _write_transcripts(tmp_path, ablation="r55")
+    with pytest.raises(SystemExit):
+        probe_results.collect("r56", "r57", ablation_root=ablation_root, history_root=history_root)
+
+
+def test_every_row_has_the_columns_of_the_brief_and_judged_by_llm(tmp_path):
+    ablation_root, history_root = _write_transcripts(tmp_path)
+    entries = probe_results.collect("r56", "r57", ablation_root=ablation_root, history_root=history_root)
+    table = {"P01": _probe("P01"), "P11": _probe("P11", expected="I don't know.")}
+    seen = []
+
+    def fake(probe, reply, *, config, run_id):
+        seen.append(run_id)
+        return 1 if reply != "x" else 0
+
+    rows = probe_results.judge_all(entries, table, judge=fake, judge_run="judge-r58")
+    out = tmp_path / "probe_results.csv"
+    probe_results.write_csv(rows, out)
+
+    with out.open(encoding="utf-8", newline="") as handle:
+        written = list(csv.DictReader(handle))
+    assert tuple(written[0]) == probe_results.COLUMNS == (
+        "run_id", "config", "probe_id", "category", "expected", "answer", "correct", "judged_by",
+    )
+    assert {row["judged_by"] for row in written} == {"llm"}
+    assert {row["correct"] for row in written} <= {"0", "1"}
+    assert set(seen) == {"judge-r58"}
+    assert probe_results.accuracy_by_config(written)["trim"] == (0, 1)
+
+
+def _rows(n_right, n_wrong):
+    rows = []
+    for index in range(n_right + n_wrong):
+        rows.append(
+            {
+                "run_id": "abl-hybrid-r56",
+                "config": "hybrid",
+                "probe_id": f"P{index:02d}",
+                "category": "R",
+                "expected": "e",
+                "answer": "a",
+                "correct": 1 if index < n_right else 0,
+                "judged_by": "llm",
+            }
+        )
+    return rows
+
+
+def test_the_sample_holds_both_verdicts_and_is_stable():
+    rows = _rows(10, 40)
+    first = judge_check.choose(rows)
+    assert len(first) == judge_check.SAMPLE_SIZE
+    assert {int(row["correct"]) for row in first} == {0, 1}
+    assert first == judge_check.choose(rows)
+
+
+def test_the_rating_sheet_does_not_show_the_judge_verdict():
+    table = {f"P{index:02d}": _probe(f"P{index:02d}") for index in range(50)}
+    sheet = judge_check.make_sheet(_rows(10, 40), table)
+    assert "correct" not in sheet[0]
+    assert sheet[0]["manual_correct"] == ""
+
+
+def _filled(rows, flips=0):
+    sheet = []
+    for index, row in enumerate(rows):
+        manual = int(row["correct"])
+        if index < flips:
+            manual = 1 - manual
+        sheet.append({"run_id": row["run_id"], "config": row["config"], "probe_id": row["probe_id"], "manual_correct": str(manual)})
+    return sheet
+
+
+def test_agreement_counts_the_same_verdicts():
+    rows = _rows(12, 12)
+    result = judge_check.agreement(_filled(rows, flips=3), rows)
+    assert result["rows"] == 24
+    assert result["same"] == 21
+    assert result["agreement"] == pytest.approx(21 / 24)
+    assert result["kappa"] == pytest.approx(0.75)
+
+
+def test_agreement_needs_twenty_rated_rows():
+    rows = _rows(6, 6)
+    with pytest.raises(ValueError):
+        judge_check.agreement(_filled(rows), rows)
+
+
+def test_an_empty_manual_cell_is_an_error():
+    rows = _rows(12, 12)
+    sheet = _filled(rows)
+    sheet[0]["manual_correct"] = ""
+    with pytest.raises(ValueError):
+        judge_check.agreement(sheet, rows)

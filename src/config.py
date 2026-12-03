@@ -132,6 +132,12 @@ LIST_ALL_EPISODES = 10
 # Cosine below this is not relevant. A user with no related history gets
 # nothing back, not their least-unrelated episode.
 MEMORY_RELEVANCE = 0.30
+# Facts are short ("best time to call: after 3 pm"). A short fact scores
+# about 0.3 against an unrelated question, so facts use a higher cut-off.
+# Measured with all-MiniLM-L6-v2: the forgotten-phone question scores 0.306
+# against the nearest fact. The weakest true match scores 0.475. The cut-off
+# lies in that gap. Measure again if the embedder or the fact labels change.
+SEMANTIC_RELEVANCE = 0.40
 
 # Episodic score = ALPHA * recency + BETA * importance + GAMMA * cosine.
 # Recency is exponential decay per hour. Importance is stored 1-10 and
