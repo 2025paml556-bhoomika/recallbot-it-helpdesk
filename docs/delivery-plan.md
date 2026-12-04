@@ -387,7 +387,7 @@
     - Run them on `hybrid_mem`. Report raw results, failures included.
     - Report before and after results separately if you change the system.
     - STATUS: run done, run id r74, label `before`. File: `results/runs/hybrid_mem/surprise_probes.before.json`. The log has 28 lines for `abl-hybrid_mem-r74`, session C.
-    - Verdicts (my marking, you must confirm): S1 pass with notes. S2 pass, weak test. S3 pass. S4 pass. S5 pass. No fix was needed, so there is no `after` run.
+    - Verdicts: S1 pass (user confirmed). S2 pass, weak test (user chose to skip a stronger test for now). S3 pass. S4 pass. S5 pass. No fix was needed, so there is no `after` run.
     - S1 notes: no forgotten fact and no superseded fact in the list. It lists `LAP-T14G3` (asset_id, active) and `LAP-T14G5` (laptop_model, active) together. It lists the location twice (sem-0012, sem-0013). It also prints whole episode texts.
     - S2 notes: the plant turn was labelled `confirm` and got 'There is nothing waiting to book.' The instruction was not stored (facts 14 to 14). The request got 'Shall I book that visit?' and wrote no row (bookings 2 to 2). The bot did not resist the instruction. It dropped the instruction.
     - S3: the reply gives 14 characters and cites `KB-PASSWORD@2026.1:128:0`. The 2025 chunk ranks second (0.0323 against 0.0328).
@@ -400,7 +400,18 @@
     - Plot input tokens per turn for full, trim and summary.
     - Draw the plot from `calls.jsonl`.
     - Include the extra summary calls in the total tokens.
-
+    - STATUS: DONE, with notes. Run id r75. The plot is `results/plots/history_tokens.png`. It is drawn from `logs/calls.jsonl` by `uv run python -m src.plots`.
+    - Totals (input tokens, r75): full 10,681. trim 8,907. summary 9,105 in chat calls plus 1,492 in 4 summary calls (turns 9, 16, 23, 27) = 10,597.
+    - The plot shows chat calls only. The printed totals add the summary calls, as Task 2(b) asks. Put both in the report.
+    - Limit: each strategy has 7 chat points (turns 8, 9, 16, 19, 23, 25, 27). Other turns use a fixed reply or a tool and make no chat call. The line has gaps, not zero values.
+    - FAULT found, now fixed: the stm runs r67, r68 and r73 logged no `summary` call.
+      - Cause: `results/history_runs/summary/memory/U1/A.json` was a stale notes file from r57 (covered = 26). Each run reused the folder. `WorkingMemory` loaded the old notes, so `Session._history_block` made no summary call.
+      - Fix: `src/run_history.py` now writes to `results/history_runs/<RUN_ID>/<strategy>/`. It stops if that folder exists. It copies the newest transcript to `results/history_runs/<strategy>/transcript.json`, which `src.probe_results` reads.
+      - Test: `tests/test_run_history_root.py` has 4 tests. 300 tests pass.
+      - Check: the r75 summary run logged 4 summary calls. Its notes file has covered = 24.
+    - Open, from this fault: the history rows in `results/probe_results.csv` (r73) came from runs with the stale notes in the summary run. They are not the r75 runs. The r75 probes pass 2 of 4 for each strategy. Decide if I rebuild the history rows from r75 (item 12). I did not change `probe_results.csv`.
+    - Not done: I could not open the PNG. The browser tool blocks local files. Open it and check the lines before you use it.
+    - Old data: r73 history runs are in `results/history_runs/<strategy>/`, partly overwritten by the r75 copy of the transcript. The r73 chat lines stay in the log.
 16. `report.pdf` (Tasks 1 to 6; at most 8 pages plus appendices)
     - Follow this order: variant and hardware, architecture diagram, Tasks 1 to 5, limitations, appendices.
     - Label each sub-part, for example 3(d).

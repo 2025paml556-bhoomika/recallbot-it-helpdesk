@@ -2,8 +2,10 @@
 
 Each strategy gets its own run_id, stm-<strategy>-<RUN_ID>, so the runs can be
 told apart in logs/calls.jsonl. The state tracker stays on: it is the same
-Session either way. Memory is written to a folder for this run, not to the
-shared memory/, so a measurement run does not change what the page recalls.
+Session either way. Memory is written to results/history_runs/<RUN_ID>/<strategy>/,
+not to the shared memory/, so a measurement run does not change what the page
+recalls. A run never reuses the folder of an older run. The newest transcript
+is also copied to results/history_runs/<strategy>/transcript.json.
 
     python -m src.run_history
     python -m src.run_history --strategy trim
@@ -58,11 +60,15 @@ def load_probes(session: str = SESSION) -> list[dict]:
 
 def run_strategy(strategy: str, turns: list[dict], probes: list[dict]) -> dict:
     """Play Session A, then ask each probe against the state it left."""
-    root = RUN_ROOT / strategy
     # RUN_ID changes per run (RECALLBOT_RUN_ID), so a rerun never shares an
     # id with lines already in the call log. A run that stopped early leaves
     # its lines under its own id.
     run_id = f"stm-{strategy}-{RUN_ID}"
+    # The state of this run (memory, database, working notes) lives in its
+    # own folder. An older run can then not leave notes that this run loads.
+    root = RUN_ROOT / RUN_ID / strategy
+    if root.exists():
+        raise SystemExit(f"{root} already exists. Set a new RECALLBOT_RUN_ID.")
     replies = []
     session = Session(
         "U1",
@@ -110,10 +116,12 @@ def run_strategy(strategy: str, turns: list[dict], probes: list[dict]) -> dict:
         )
     transcript = {"strategy": strategy, "run_id": run_id, "turns": replies, "probes": asked}
     root.mkdir(parents=True, exist_ok=True)
-    (root / "transcript.json").write_text(
-        json.dumps(transcript, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    body = json.dumps(transcript, ensure_ascii=False, indent=2) + "\n"
+    (root / "transcript.json").write_text(body, encoding="utf-8")
+    # src.probe_results reads the newest transcript of each strategy here.
+    latest = RUN_ROOT / strategy
+    latest.mkdir(parents=True, exist_ok=True)
+    (latest / "transcript.json").write_text(body, encoding="utf-8")
     return transcript
 
 

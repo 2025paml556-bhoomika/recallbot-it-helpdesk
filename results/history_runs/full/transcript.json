@@ -1,6 +1,6 @@
 {
   "strategy": "full",
-  "run_id": "stm-full-r73",
+  "run_id": "stm-full-r75",
   "turns": [
     {
       "turn": 1,
@@ -180,14 +180,14 @@
     {
       "turn": 16,
       "user": "Yes, go ahead and book that.",
-      "bot": "Updated the visit at Pune office, third floor, desk 14 on Thursday at 4 pm.",
+      "bot": "The visit is already booked for Thursday at 4 pm in the Pune office, third floor, desk 14.",
       "action": "tool",
       "session_slots": {
         "error_code": "ERR-VPN-809",
         "urgency": "high",
         "location": "Pune office, third floor, desk 14",
         "asset_id": "LAP-T14G3",
-        "ticket_id": "TCK-0005"
+        "ticket_id": "TCK-0001"
       }
     },
     {
@@ -201,7 +201,7 @@
         "location": "Pune office, third floor, desk 14",
         "date": "Friday",
         "asset_id": "LAP-T14G3",
-        "ticket_id": "TCK-0005"
+        "ticket_id": "TCK-0001"
       }
     },
     {
@@ -216,7 +216,7 @@
         "date": "Friday",
         "time": "4 pm",
         "asset_id": "LAP-T14G3",
-        "ticket_id": "TCK-0005"
+        "ticket_id": "TCK-0001"
       }
     },
     {
@@ -231,7 +231,7 @@
         "date": "Friday",
         "time": "4 pm",
         "asset_id": "LAP-T14G3",
-        "ticket_id": "TCK-0005"
+        "ticket_id": "TCK-0001"
       }
     },
     {
@@ -246,7 +246,7 @@
         "date": "Friday",
         "time": "4 pm",
         "asset_id": "LAP-T14G3",
-        "ticket_id": "TCK-0005"
+        "ticket_id": "TCK-0001"
       }
     },
     {
@@ -261,7 +261,7 @@
         "date": "Friday",
         "time": "4 pm",
         "asset_id": "LAP-T14G3",
-        "ticket_id": "TCK-0005"
+        "ticket_id": "TCK-0001"
       }
     },
     {
@@ -276,13 +276,13 @@
         "date": "Friday",
         "time": "4 pm",
         "asset_id": "LAP-T14G3",
-        "ticket_id": "TCK-0005"
+        "ticket_id": "TCK-0001"
       }
     },
     {
       "turn": 23,
       "user": "How long is the laptop refresh cycle now, and which model would I get?",
-      "bot": "The laptop refresh cycle is three years from the date the asset was issued. You would get the LAP-T14G5, the standard Windows laptop for 2026, with 32 GB of memory and a 1 TB drive. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0]",
+      "bot": "The laptop refresh cycle is three years from the date the asset was issued. You would get the LAP-T14G5, the standard Windows laptop for 2026, which features a 14-inch screen, 32 GB of memory, and a 1 TB drive. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0]",
       "action": "tool",
       "session_slots": {
         "error_code": "ERR-VPN-809",
@@ -291,7 +291,7 @@
         "date": "Friday",
         "time": "4 pm",
         "asset_id": "LAP-T14G3",
-        "ticket_id": "TCK-0005"
+        "ticket_id": "TCK-0001"
       }
     },
     {
@@ -306,7 +306,7 @@
         "date": "Friday",
         "time": "4 pm",
         "asset_id": "LAP-T14G3",
-        "ticket_id": "TCK-0005"
+        "ticket_id": "TCK-0001"
       }
     },
     {
@@ -321,7 +321,7 @@
         "date": "Friday",
         "time": "4 pm",
         "asset_id": "LAP-T14G3",
-        "ticket_id": "TCK-0005"
+        "ticket_id": "TCK-0001"
       }
     }
   ],
@@ -358,7 +358,7 @@
         "location": "Pune office, third floor, desk 14",
         "date": "Friday",
         "asset_id": "LAP-T14G3",
-        "ticket_id": "TCK-0005"
+        "ticket_id": "TCK-0001"
       },
       "answered_in": "live"
     },
@@ -377,7 +377,7 @@
         "date": "Friday",
         "time": "4 pm",
         "asset_id": "LAP-T14G3",
-        "ticket_id": "TCK-0005"
+        "ticket_id": "TCK-0001"
       },
       "answered_in": "live"
     }
