@@ -44,7 +44,7 @@ flowchart TD
 
 `Session.decide` either asks for the next missing slot or calls one tool. `book_it_slot` runs only after the user confirms.
 
-`Session.reply` reads `skills/system_prompt_v1.md` from disk. It adds `skills/book_slot_steps_v1.md` only when the turn is about a visit.
+`Session.reply` reads `skills/system_prompt_v2.md` from disk. It adds `skills/book_slot_steps_v1.md` only when the turn is about a visit.
 
 A recalled fact or episode is already a sentence. `Session.reply` returns it with a citation and makes no model call.
 

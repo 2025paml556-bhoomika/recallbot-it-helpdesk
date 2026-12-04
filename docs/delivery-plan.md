@@ -48,6 +48,8 @@
        - Runs r60 to r67 have one `pid` for both sessions. I checked 8 `hybrid_mem` runs, 8 `hybrid_sem` runs and 5 `hybrid` runs. I checked 5 `no_rag` runs too.
        - Cause: `python -m src.run --config X` with no `--session` plays A and B in one process. The docstring of `run_config` says this. `--session A` and then `--session B` gives two processes.
        - Effect: The transcripts in `results/runs/*/transcript.json` are from run r67. That run is a single process. A grader who reads `pid` sees a G3 fail.
+      - UPDATE (item 12): DONE. Run r71 ran all 4 configs with Session A and Session B as two processes. The pid values differ for A and B in each config.
+      - UPDATE (item 13): Run r73 repeats r71 with `system_prompt_v2.md`. The pid values differ for A and B in each config. The transcripts in `results/runs/*/transcript.json` are from r73. The r71 transcripts are saved as `transcript.r71.json`.
        - Fix: Run `--session A` and then `--session B` for each config under one new `RECALLBOT_RUN_ID`. Use that run in the report. Or use r56. This is open.
      - Note 1: `src/bench_index.py` embeds with `log=False`. Those embedding calls are not in the log. This is still open. See item 9.
      - Note 2: Index rebuilds in `src/semantic_memory.py` also use `log=False`. The text was logged when it was first embedded.
@@ -265,7 +267,7 @@
      - Result: DONE. Each config has lines from the shared runs r60 to r67.
      - Ablation: `no_rag` 1,247 lines, `hybrid` 1,490, `hybrid_sem` 3,171, `hybrid_mem` 2,989.
      - Short-term memory: `full` 539, `trim` 535, `summary` 510.
-     - The report must name the `run_id` values it uses. The `run_id` values r67 (ablation, judge) and r68 (short-term memory) are the newest.
+     - The report must name the `run_id` values it uses. The newest are r73 (ablation, short-term memory and judge). They use `system_prompt_v2.md`. r71 and r68 used `system_prompt_v1.md`.
      - 57 lines have `config` null. They are 45 `nlu` lines and 12 `embed` lines, from runs r60, r62 and r63. Say in the report that the plots do not use them.
    - Open point 1: The current log does not contain the earlier log. This is a G1 risk.
      - Found: `stash@{0}` ("p1-work-before-revert") holds an earlier `logs/calls.jsonl` in its untracked part (commit 2b05a1b). It has 26,871 lines. The first line is 2026-11-26 12:18. The last line is 2026-12-03 14:58.
@@ -318,6 +320,8 @@
       - Each file has the same hash as the file in `results/runs/hybrid_mem/memory/`.
     - [x] Keep the state as it is after Session B of `hybrid_mem`.
       - Run id: `abl-hybrid_mem-r70`. The copy was made after Session B ended.
+       - UPDATE (item 12): Run r71 replaced this state in memory/ (pids 19176 and 4436). It has 22 semantic and 9 episodic records. The checks above hold for r71.
+       - UPDATE (item 13): Run r73 replaced this state in memory/ (Session A pid 13088, Session B pid 2188). It has 22 semantic and 9 episodic records. The 6 files have the same hash as the files in `results/runs/hybrid_mem/memory/`. The phone number `98220` is absent.
       - `.gitignore` no longer hides `memory/`. It hides only `memory/sessions/` and `memory/working/`.
     - [x] Run Session B in a new process, not in the same process as Session A.
       - Session A ran as one command (`--session A --no-probes`). Session B ran as a second command (`--session B --no-probes`).
@@ -340,12 +344,43 @@
     - Give rows for the three history strategies: full, trim, summary.
     - Record `judged_by` for every row.
     - Check at least 20 LLM-judge verdicts by hand. Report the agreement rate.
+    - Result: DONE, with one note on the hand check.
+      - Run: `abl-*-r73` for the four configs (Session A and Session B as two processes). `stm-*-r73` for the three history strategies. Both use `system_prompt_v2.md`.
+      - The r71 and r68 runs used `system_prompt_v1.md`. The r71 files are saved as `results/probe_results.r71.csv` and `results/judge_check.r71.csv`.
+      - `results/probe_results.csv` has 76 rows. Each row has `judged_by` = llm. The judge lines are in the log under `judge-r73`. See the log notes below.
+      - Correct rows: `no_rag` 7/16. `hybrid` 9/16. `hybrid_sem` 14/16. `hybrid_mem` 16/16. `full`, `trim` and `summary` 4/4 each.
+      - The r73 verdicts equal the r71 verdicts in 76 of 76 rows. The r73 answers equal the r71 answers in 75 of 76 rows. The 1 other row is `hybrid_sem` P09. Only the space before the citation label differs. The verdict is the same.
+      - No row marks "I don't know." correct on a probe that expects a fact. The 14 rows of item 4 (open point 2) are not in this file.
+      - P13 and P14 now pass. `src/run.py` reads them from the live turn (`answered_in` = live).
+      - Hand check: `results/judge_check.csv` has 24 rows. 12 rows have judge verdict 1 and 12 have verdict 0.
+      - I filled `manual_correct`. I did not see the judge verdicts when I did it. The sheet hides them.
+      - Agreement: 24 of 24 (100%). Kappa 1.00. Command: `uv run python -m src.judge_check agree`.
+      - Note: An AI agent did the hand check, not the student. The student must re-rate the 24 rows before submission. Then run the command again and report that rate.
+      - Side effect: `results/runs/*/` hold the r73 transcripts. The r71 transcripts are saved as `transcript.r71.json`. The r67 and r70 transcripts are saved as `transcript.r67.json` and `transcript.r70.json`. The r68 history transcripts are saved as `transcript.r68.json`. `memory/` now holds the r73 state of `hybrid_mem`.
+      - Log note: The shell had `RECALLBOT_RUN_ID=r70`. A first judge run logged 76 lines as `judge-r70`. The lines stay, because the log is append-only. 76 lines are under `judge-r71`.
+      - Log note (r72): A run under `r72` stopped when the tool timed out. The log holds partial `abl-no_rag-r72`, `abl-hybrid-r72` and `abl-hybrid_sem-r72` lines. Do not use r72 in the report.
+      - Log note (r73): The judge ran twice under `r73`. `judge-r73` has 152 lines, 76 for each run. The first run wrote `stm-*-r68` rows. The second run wrote `stm-*-r73` rows. Use the second run. Its 76 lines are the last 76 `judge-r73` lines.
 
 13. `skills/` (Task 2(a): 1.5 marks)
     - Keep the system prompt and the task step list as versioned files.
     - Load these files at run time.
     - Cover persona, scope, error handling and output format in the prompt.
-
+    - Result: MOSTLY DONE. 2 of 3 bullets pass. 1 bullet is partial.
+      - [x] Versioned files: `skills/` holds `system_prompt_v1.md`, `system_prompt_v2.md` and `book_slot_steps_v1.md`. It also holds `judge_prompt_v1.md` and `judge_prompt_v2.md`. `SYSTEM_PROMPT_PATH` points to `system_prompt_v2.md`.
+      - [x] Load at run time: `load_skill()` in `src/agent.py` reads the files on each reply. An empty file raises `ValueError`. `reply_system()` adds the booking steps only during a booking. `src/judge.py` reads `judge_prompt_v2.md`. `tests/test_agent.py` checks both loads.
+      - [~] Content of the prompt:
+        - Persona: covered. Scope: covered (IT only, no other user's data).
+        - Output format: covered ("Write the reply only. No JSON and no preamble." Citation label at the end.)
+        - Error handling: partial. The prompt covers "nothing found" (reply `I don't know.`) and out of scope. It does not cover a failed tool call or a failed database write. The code handles those cases, not the prompt.
+      - Gap 1: FIXED. v1 said "booking a on-site visit". v2 says "booking an on-site visit". The heading changed from (v1) to (v2). Nothing else changed. v1 stays in `skills/` as the record of r71 and r68.
+      - Gap 2: FIXED in code. `chat()` in `src/llm.py` now writes `system_sha256` on every chat line. It is the SHA-256 of the system text sent to the model. A call with no system text logs `null`.
+        - The hash covers the persona and, in a booking, the booking steps. A file edit changes the hash. `tests/test_prompt_hash.py` has 8 tests. 296 tests pass.
+        - v2 hashes: plain reply `011001add21ab4f7110a99f723007ca5e6e5d003d55b141ee04ef2f398aa35d9`. Booking reply `3e2bea65861dd7c44aa5ab9d09abaf9ee63982ef2ccac6ef277952e67ac099a1`.
+        - Limit: the r73 log lines have no `system_sha256` field. They ran before the change. Only runs after this change carry the hash. The hash values above let the report tie r73 to v2 by hand.
+        - Open: to have the hash in the logged runs, run the four configs again under a new id. The prompt text does not change, so the results should not change.
+      - Gap 3: The prompt names no decoding settings. They sit in code: temperature 0.0 for task turns, 0.7 and top-p 0.9 for open turns. The report must give the reasons (item 16).
+      - Gap 4: The repo has no few-shot examples. Task 5(a) defines the cacheable prefix as the system prompt plus few-shot examples. Say so in the report (item 16). See `docs/gaps.md`.
+      - Other prompts are in code, not in `skills/`: `SYSTEM_PROMPT` in `src/nlu.py`, `SUMMARY_SYSTEM` in `src/history.py` and `REFLECT_SYSTEM` in `src/memory.py`. Appendix B (item 16) must list them. Decide if they must move to `skills/`.
 14. `data/surprise_probes.json` (Task 4(c): 1 mark)
     - Download the 5 probes from the LMS on 24/11/2026.
     - Adapt them to the IT helpdesk domain.

@@ -57,7 +57,7 @@ The dialogue loop is `python -m src.agent "Can someone come to my desk?"`. Slot 
 | Path | Role |
 |---|---|
 | `src/` | Pipeline code. `config.py`, `logger.py`, `llm.py` land in Step 1 |
-| `skills/` | `system_prompt_v1.md` and `book_slot_steps_v1.md`, loaded from disk by `load_skill()` on every reply |
+| `skills/` | `system_prompt_v2.md` and `book_slot_steps_v1.md`, loaded from disk by `load_skill()` on every reply |
 | `tests/` | pytest, including the Step 1 log and config checks |
 | `data/kb/` | IT helpdesk documents (Step 2) |
 | `db/` | SQLite helpdesk database (Step 5) |

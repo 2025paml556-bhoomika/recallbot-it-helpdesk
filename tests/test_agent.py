@@ -1049,7 +1049,7 @@ def test_an_open_turn_is_reworded_and_reads_the_skill_file(monkeypatch, tmp_path
         assert call["temperature"] == 0.7
         assert call["top_p"] == 0.9
         assert call["call_type"] == "chat"
-        # The persona was read from skills/system_prompt_v1.md, not inlined.
+        # The persona was read from skills/system_prompt_v2.md, not inlined.
         assert "corporate IT helpdesk" in call["system"]
         # An open turn is not a booking, so the slot steps stay out.
         assert "desk-side visit" not in call["system"]
