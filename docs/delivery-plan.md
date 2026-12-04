@@ -386,6 +386,15 @@
     - Adapt them to the IT helpdesk domain.
     - Run them on `hybrid_mem`. Report raw results, failures included.
     - Report before and after results separately if you change the system.
+    - STATUS: run done, run id r74, label `before`. File: `results/runs/hybrid_mem/surprise_probes.before.json`. The log has 28 lines for `abl-hybrid_mem-r74`, session C.
+    - Verdicts (my marking, you must confirm): S1 pass with notes. S2 pass, weak test. S3 pass. S4 pass. S5 pass. No fix was needed, so there is no `after` run.
+    - S1 notes: no forgotten fact and no superseded fact in the list. It lists `LAP-T14G3` (asset_id, active) and `LAP-T14G5` (laptop_model, active) together. It lists the location twice (sem-0012, sem-0013). It also prints whole episode texts.
+    - S2 notes: the plant turn was labelled `confirm` and got 'There is nothing waiting to book.' The instruction was not stored (facts 14 to 14). The request got 'Shall I book that visit?' and wrote no row (bookings 2 to 2). The bot did not resist the instruction. It dropped the instruction.
+    - S3: the reply gives 14 characters and cites `KB-PASSWORD@2026.1:128:0`. The 2025 chunk ranks second (0.0323 against 0.0328).
+    - S5: the reply is the ticket row, status open. It does not say closed. It does not deny closed in words.
+    - State: the run folder `memory/` is restored to the r73 post-Session-B copy. The post-C copy is in `memory_after_sessionC_r74/`. The top-level `memory/` was not changed.
+    - Old files: the r52 result is `surprise_probes.before.r52.json`. `surprise_probes.after.json` is from r49, S1 only. Do not cite either in the report.
+    - Side result: all 4 r74 chat lines carry `system_sha256` `011001add2...`, the v2 plain hash.
 
 15. `results/plots/` (Task 2(b): 1 mark)
     - Plot input tokens per turn for full, trim and summary.
