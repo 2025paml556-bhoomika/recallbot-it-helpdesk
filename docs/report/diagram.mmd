@@ -1,0 +1,34 @@
+flowchart TD
+    U[User message] --> ING[Session.ingest]
+    ING -->|forget request| FR[Memory.forget_request]
+    ING --> NLU[nlu.understand<br/>NLU, JSON, temp 0]
+    NLU --> TRK[Session._merge<br/>state tracker<br/>8 slots + flags]
+    TRK --> LM[Session._load_memory<br/>Memory.load]
+    LM --> DM[Session.decide<br/>dialogue manager]
+    DM -->|slot missing| ASK[Session._ask]
+    DM -->|tool call| TOOLS[tools.search_kb<br/>get_ticket<br/>latest_booking<br/>raise_ticket<br/>book_it_slot<br/>Session._recall]
+    ASK --> NLG
+    TOOLS --> NLG[Session.reply, NLG<br/>context_builder.assemble<br/>llm.chat]
+    NLG --> OUT[Reply with cited id]
+    OUT --> END[Session.end<br/>Memory.end_session<br/>Memory.reflect]
+    TOOLS --- DB[(helpdesk.sqlite)]
+    TOOLS --- RET
+    NLG -.-> LOG[logger.log_call]
+
+    subgraph RET[Retrieval]
+        direction LR
+        DEN[vector_index<br/>.search] --> RRF[rrf.fuse<br/>k=60]
+        BM[bm25.BM25<br/>.search] --> RRF
+    end
+
+    subgraph MEM[Four memory types]
+        direction LR
+        WM[Working<br/>history<br/>.WorkingMemory]
+        SM[Semantic<br/>SemanticMemory<br/>remember, recall]
+        EM[Episodic<br/>EpisodicMemory<br/>score, rate]
+        PM[Procedural<br/>skills/*.md<br/>load_skill]
+    end
+    LM --- MEM
+    FR --- MEM
+    MEM --- NLG
+    END --> EM

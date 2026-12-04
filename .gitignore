@@ -49,3 +49,10 @@ results/*_backup*/
 results/runs/*/memory_backup*/
 ui_server.err
 ui_server.log
+
+# Report build helpers. The diagram PNG stays.
+build/profile/
+build/mermaid.min.js
+build/pytest_*.txt
+build/pv_*.txt
+build/bi_*.*

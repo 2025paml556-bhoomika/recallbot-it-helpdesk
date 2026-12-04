@@ -23,10 +23,16 @@ recall against itself is 1. HNSW recall cannot exceed 1.
     python -m src.bench_index
     python -m src.bench_index --n 100000 --queries 50
 
-Writes results/bench_index.csv. Nothing is appended to logs/calls.jsonl:
-the padding vectors are random, and the chunk embeddings are computed with
-logging off because the same calls were already logged when the index was
-built.
+Writes results/bench_index.csv. The embedding calls for the real chunks and
+the real questions are logged under the run id of the shell. The padding
+vectors are random numbers, not calls, so they are not logged.
+
+Two recall figures are reported. recall_at_5_padded is measured on the timed
+index of 100,000 vectors, with the real questions as queries. It sets
+ef_search, because it is the figure at scale. recall_at_5_questions is
+measured on the real chunks only. That index is so small that HNSW is almost
+exact, so it is 1.0 for any ef_search. It shows that the graph code works.
+It does not set ef_search.
 """
 
 from __future__ import annotations
@@ -55,7 +61,7 @@ DAYS = 365
 # is chosen from.
 HNSW_M = 16
 EF_CONSTRUCTION = 40
-EF_SEARCHES = (16, 32, 64)
+EF_SEARCHES = (16, 32, 64, 128, 256)
 
 # Recall and the reported latency use the top 5, matching eval_retrieval.
 TOP_K = 5
@@ -170,10 +176,16 @@ def build_hnsw(vectors: np.ndarray, m: int = HNSW_M, ef_construction: int = EF_C
     return index
 
 
-def _query_matrix(n_queries: int, dim: int) -> np.ndarray:
-    """One embedded question, repeated, so every timed query is the same."""
-    vector = embed([_QUERY], log=False).astype(np.float32)
-    return np.repeat(vector, n_queries, axis=0)
+def _query_matrix(n_queries: int, dim: int, questions: list[dict] | None = None) -> np.ndarray:
+    """The embedded kb_questions, cycled up to n_queries rows.
+
+    One repeated query would stay in the CPU cache, so HNSW would look faster
+    than it is. The questions differ, so each search walks a new path.
+    The embedding call is logged, because it is a real call.
+    """
+    questions = load_questions() if questions is None else questions
+    vectors = embed([q["question"] for q in questions]).astype(np.float32)
+    return np.stack([vectors[i % len(vectors)] for i in range(n_queries)])
 
 
 def measure_latency(
@@ -237,12 +249,12 @@ def embedding_recall(
     if len(chunks) < top_k:
         raise ValueError(f"need at least {top_k} chunks of size {size}, got {len(chunks)}")
 
-    vectors = embed([chunk["text"] for chunk in chunks], log=False).astype(np.float32)
+    vectors = embed([chunk["text"] for chunk in chunks]).astype(np.float32)
     flat = build_flat(vectors)
     hnsw = build_hnsw(vectors, m=m, ef_construction=ef_construction)
     hnsw.hnsw.efSearch = ef_search
 
-    queries = embed([q["question"] for q in questions], log=False).astype(np.float32)
+    queries = embed([q["question"] for q in questions]).astype(np.float32)
     _, flat_ids = flat.search(queries, top_k)
     _, hnsw_ids = hnsw.search(queries, top_k)
     return {
@@ -283,16 +295,14 @@ def run(
     per_vector = bytes_per_vector()
     yearly_bytes = estimate_bytes(yearly["total"])
 
-    real = embed(
-        [chunk["text"] for chunk in chunks if chunk["size"] == 128],
-        log=False,
-    ).astype(np.float32)
+    real = embed([chunk["text"] for chunk in chunks if chunk["size"] == 128]).astype(np.float32)
     padding = make_vectors(n - len(real), EMBED_DIM, seed)
     vectors = np.vstack([real, padding])
 
     flat = build_flat(vectors)
     hnsw = build_hnsw(vectors)
-    queries = _query_matrix(n_queries, EMBED_DIM)
+    questions = load_questions()
+    queries = _query_matrix(n_queries, EMBED_DIM, questions)
 
     flat_ms = measure_latency(flat, queries)
     latency = {"flat": flat_ms}
@@ -304,11 +314,10 @@ def run(
         _, hnsw_ids = hnsw.search(queries, TOP_K)
         recall_by_ef[ef] = recall_at_k(flat_ids, hnsw_ids, TOP_K)
 
-    questions = load_questions()
     question_recall = {
         ef: embedding_recall(questions, ef_search=ef) for ef in EF_SEARCHES
     }
-    choice = recommend({ef: question_recall[ef]["hnsw"] for ef in EF_SEARCHES})
+    choice = recommend(recall_by_ef)
 
     return {
         "dim": EMBED_DIM,
@@ -429,7 +438,7 @@ def main() -> None:
     )
     print(
         f"recommend HNSW M={choice['M']} ef_search={choice['ef_search']} "
-        f"(question recall {choice['recall']:.3f})"
+        f"(recall@5 {choice['recall']:.3f} on the {result['bench_vectors']}-vector index)"
     )
     print(f"wrote {OUT_PATH.relative_to(ROOT)}")
 

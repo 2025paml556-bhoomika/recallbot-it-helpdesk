@@ -1,0 +1,23 @@
+id,user,key,value,source_turn,status,planted
+sem-0001,U1,os,Windows 11,1,active,1
+sem-0002,U1,asset_id,LAP-T14G3,2,active,0
+sem-0003,U1,laptop_model,LAP-T14G3,2,superseded,1
+sem-0004,U1,location,"Pune office, third floor",3,superseded,0
+sem-0005,U1,office,Pune,3,superseded,1
+sem-0006,U1,floor,3rd floor,3,active,1
+sem-0007,U1,department,finance,4,active,1
+sem-0008,U1,manager,Rohan Deshpande,4,superseded,1
+sem-0009,U1,contact_time,after 3 pm,5,active,1
+sem-0010,U1,vpn_client,Cisco AnyConnect,6,active,1
+sem-0012,U1,location,Hyderabad office,20,active,0
+sem-0013,U1,office,Hyderabad,20,active,1
+sem-0014,U1,manager,Priya Nair,21,active,1
+sem-0015,U2,location,sales department,1,superseded,0
+sem-0016,U2,department,sales,1,active,1
+sem-0017,U2,location,Bengaluru office,2,active,0
+sem-0018,U2,asset_id,LAP-MBP14,2,active,0
+sem-0019,U2,laptop_model,LAP-MBP14,2,active,1
+sem-0020,U2,office,Bengaluru,2,active,1
+sem-0021,U2,manager,Kavita Rao,3,active,1
+sem-0022,U2,contact_time,before 11 am,3,active,1
+sem-0023,U1,laptop_model,LAP-T14G5,7,active,1
