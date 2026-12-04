@@ -104,13 +104,13 @@ FACT_REPLIES = {
 
 # The reply instructions live in skills/ and are read from disk on each
 # reply, so editing the file changes the next session without a code change.
-# system_prompt_v1.md is the persona. book_slot_steps_v1.md is how a visit
+# system_prompt_v2.md is the persona. book_slot_steps_v1.md is how a visit
 # is gathered; it is included only while a booking is in progress, because
 # a password question has no use for it.
 from src.config import ABLATION_USES, ROOT
 
 SKILLS_DIR = ROOT / "skills"
-SYSTEM_PROMPT_PATH = SKILLS_DIR / "system_prompt_v1.md"
+SYSTEM_PROMPT_PATH = SKILLS_DIR / "system_prompt_v2.md"
 BOOKING_STEPS_PATH = SKILLS_DIR / "book_slot_steps_v1.md"
 
 

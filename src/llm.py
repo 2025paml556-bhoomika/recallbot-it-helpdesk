@@ -7,6 +7,7 @@ A call that fails raises and writes nothing to the log.
 
 from __future__ import annotations
 
+import hashlib
 import time
 from typing import Any
 
@@ -20,6 +21,18 @@ _CHAT_URL = f"{OLLAMA_HOST.rstrip('/')}/api/chat"
 
 class LLMError(RuntimeError):
     """Raised when the chat backend rejects or cannot complete a call."""
+
+
+def prompt_hash(system: str | None) -> str | None:
+    """The SHA-256 of the system prompt text, or None when no prompt is sent.
+
+    The hash is of the text that goes to the model, not of one file. A change
+    to a file in skills/ changes the text, so it changes the hash. A booking
+    reply adds the booking steps, so it has a different hash from a plain reply.
+    """
+    if not system:
+        return None
+    return hashlib.sha256(system.encode("utf-8")).hexdigest()
 
 
 class ChatResult(str):
@@ -154,6 +167,7 @@ def chat(
         extra={
             "temperature": temperature,
             "top_p": top_p,
+            "system_sha256": prompt_hash(system),
             "usage": {
                 "prompt_eval_count": input_tokens,
                 "eval_count": output_tokens,

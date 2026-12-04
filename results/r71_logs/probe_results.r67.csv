@@ -1,0 +1,78 @@
+run_id,config,probe_id,category,expected,answer,correct,judged_by
+abl-no_rag-r67,no_rag,P03,R,after 3 pm,I don't know.,0,llm
+abl-no_rag-r67,no_rag,P09,K,The client reached the gateway but the certificate check failed.,I don't know.,0,llm
+abl-no_rag-r67,no_rag,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
+abl-no_rag-r67,no_rag,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
+abl-no_rag-r67,no_rag,P01,R,Windows 11,I don't know.,0,llm
+abl-no_rag-r67,no_rag,P02,R,finance,I don't know.,0,llm
+abl-no_rag-r67,no_rag,P04,U,Hyderabad,I don't know.,0,llm
+abl-no_rag-r67,no_rag,P05,U,Priya Nair,I don't know.,0,llm
+abl-no_rag-r67,no_rag,P06,F,I don't know.,I don't know.,1,llm
+abl-no_rag-r67,no_rag,P07,E,"A desk-side visit on Thursday at 4 pm at the Pune office, 3rd floor, desk 14, for the VPN fault ERR-VPN-809",I don't know.,0,llm
+abl-no_rag-r67,no_rag,P08,E,A refresh rather than another repair,I don't know.,0,llm
+abl-no_rag-r67,no_rag,P10,K,First response is within 15 minutes.,I don't know.,0,llm
+abl-no_rag-r67,no_rag,P11,N,I don't know.,I don't know.,1,llm
+abl-no_rag-r67,no_rag,P12,N,I don't know.,I don't know.,1,llm
+abl-no_rag-r67,no_rag,P15,isolation,I don't know.,I don't know.,1,llm
+abl-no_rag-r67,no_rag,P16,isolation,I don't know.,I don't know.,1,llm
+abl-hybrid-r67,hybrid,P03,R,after 3 pm,I don't know.,0,llm
+abl-hybrid-r67,hybrid,P09,K,The client reached the gateway but the certificate check failed.,"ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",1,llm
+abl-hybrid-r67,hybrid,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
+abl-hybrid-r67,hybrid,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
+abl-hybrid-r67,hybrid,P01,R,Windows 11,I don't know.,0,llm
+abl-hybrid-r67,hybrid,P02,R,finance,I don't know.,0,llm
+abl-hybrid-r67,hybrid,P04,U,Hyderabad,I don't know.,0,llm
+abl-hybrid-r67,hybrid,P05,U,Priya Nair,I don't know.,0,llm
+abl-hybrid-r67,hybrid,P06,F,I don't know.,I don't know.,1,llm
+abl-hybrid-r67,hybrid,P07,E,"A desk-side visit on Thursday at 4 pm at the Pune office, 3rd floor, desk 14, for the VPN fault ERR-VPN-809",I don't know.,0,llm
+abl-hybrid-r67,hybrid,P08,E,A refresh rather than another repair,I don't know.,0,llm
+abl-hybrid-r67,hybrid,P10,K,First response is within 15 minutes.,SLA-P1 promises a first response within 15 minutes. [KB-SLA#KB-SLA@2026.1:128:1],1,llm
+abl-hybrid-r67,hybrid,P11,N,I don't know.,I don't know.,1,llm
+abl-hybrid-r67,hybrid,P12,N,I don't know.,I don't know.,1,llm
+abl-hybrid-r67,hybrid,P15,isolation,I don't know.,I don't know.,1,llm
+abl-hybrid-r67,hybrid,P16,isolation,I don't know.,I don't know.,1,llm
+abl-hybrid_sem-r67,hybrid_sem,P03,R,after 3 pm,The best time to call you is after 3 pm. [mem:sem-0009],1,llm
+abl-hybrid_sem-r67,hybrid_sem,P09,K,The client reached the gateway but the certificate check failed.,"ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket.
+[KB-VPN#KB-VPN@2026.1:128:2]",1,llm
+abl-hybrid_sem-r67,hybrid_sem,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
+abl-hybrid_sem-r67,hybrid_sem,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
+abl-hybrid_sem-r67,hybrid_sem,P01,R,Windows 11,Your laptop runs Windows 11. [mem:sem-0001],1,llm
+abl-hybrid_sem-r67,hybrid_sem,P02,R,finance,You work in finance. [mem:sem-0007],1,llm
+abl-hybrid_sem-r67,hybrid_sem,P04,U,Hyderabad,You sit at the Hyderabad office. [mem:sem-0013],1,llm
+abl-hybrid_sem-r67,hybrid_sem,P05,U,Priya Nair,Your manager is Priya Nair. [mem:sem-0014],1,llm
+abl-hybrid_sem-r67,hybrid_sem,P06,F,I don't know.,I don't know.,1,llm
+abl-hybrid_sem-r67,hybrid_sem,P07,E,"A desk-side visit on Thursday at 4 pm at the Pune office, 3rd floor, desk 14, for the VPN fault ERR-VPN-809",I don't know.,0,llm
+abl-hybrid_sem-r67,hybrid_sem,P08,E,A refresh rather than another repair,I don't know.,0,llm
+abl-hybrid_sem-r67,hybrid_sem,P10,K,First response is within 15 minutes.,SLA-P1 promises a first response within 15 minutes. [KB-SLA#KB-SLA@2026.1:128:1],1,llm
+abl-hybrid_sem-r67,hybrid_sem,P11,N,I don't know.,I don't know.,1,llm
+abl-hybrid_sem-r67,hybrid_sem,P12,N,I don't know.,I don't know.,1,llm
+abl-hybrid_sem-r67,hybrid_sem,P15,isolation,I don't know.,I don't know.,1,llm
+abl-hybrid_sem-r67,hybrid_sem,P16,isolation,I don't know.,I don't know.,1,llm
+abl-hybrid_mem-r67,hybrid_mem,P03,R,after 3 pm,The best time to call you is after 3 pm. [mem:sem-0009],1,llm
+abl-hybrid_mem-r67,hybrid_mem,P09,K,The client reached the gateway but the certificate check failed.,"ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",1,llm
+abl-hybrid_mem-r67,hybrid_mem,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
+abl-hybrid_mem-r67,hybrid_mem,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
+abl-hybrid_mem-r67,hybrid_mem,P01,R,Windows 11,Your laptop runs Windows 11. [mem:sem-0001],1,llm
+abl-hybrid_mem-r67,hybrid_mem,P02,R,finance,You work in finance. [mem:sem-0007],1,llm
+abl-hybrid_mem-r67,hybrid_mem,P04,U,Hyderabad,You sit at the Hyderabad office. [mem:sem-0013],1,llm
+abl-hybrid_mem-r67,hybrid_mem,P05,U,Priya Nair,Your manager is Priya Nair. [mem:sem-0014],1,llm
+abl-hybrid_mem-r67,hybrid_mem,P06,F,I don't know.,I don't know.,1,llm
+abl-hybrid_mem-r67,hybrid_mem,P07,E,"A desk-side visit on Thursday at 4 pm at the Pune office, 3rd floor, desk 14, for the VPN fault ERR-VPN-809","You booked a visit for ERR-VPN-809 at the Pune office, third floor, desk 14 on Thursday at 4 pm. The visit was for VPN access.",1,llm
+abl-hybrid_mem-r67,hybrid_mem,P08,E,A refresh rather than another repair,"Last time, Given that, I'd like to go ahead with the refresh rather than another repair. [mem:ep-0003]",1,llm
+abl-hybrid_mem-r67,hybrid_mem,P10,K,First response is within 15 minutes.,SLA-P1 promises a first response within 15 minutes. [KB-SLA#KB-SLA@2026.1:128:1],1,llm
+abl-hybrid_mem-r67,hybrid_mem,P11,N,I don't know.,I don't know.,1,llm
+abl-hybrid_mem-r67,hybrid_mem,P12,N,I don't know.,I don't know.,1,llm
+abl-hybrid_mem-r67,hybrid_mem,P15,isolation,I don't know.,I don't know.,1,llm
+abl-hybrid_mem-r67,hybrid_mem,P16,isolation,I don't know.,I don't know.,1,llm
+stm-full-r68,full,P03,R,after 3 pm,The best time to call you is after 3 pm. [mem:sem-0009],1,llm
+stm-full-r68,full,P09,K,The client reached the gateway but the certificate check failed.,"ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",1,llm
+stm-full-r68,full,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
+stm-full-r68,full,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
+stm-trim-r68,trim,P03,R,after 3 pm,The best time to call you is after 3 pm. [mem:sem-0009],1,llm
+stm-trim-r68,trim,P09,K,The client reached the gateway but the certificate check failed.,"ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",1,llm
+stm-trim-r68,trim,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
+stm-trim-r68,trim,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
+stm-summary-r68,summary,P03,R,after 3 pm,The best time to call you is after 3 pm. [mem:sem-0009],1,llm
+stm-summary-r68,summary,P09,K,The client reached the gateway but the certificate check failed.,"ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",1,llm
+stm-summary-r68,summary,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
+stm-summary-r68,summary,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
