@@ -210,3 +210,31 @@ def test_collect_and_judge_pass_the_session_slots_to_the_judge(tmp_path):
     assert seen[("hybrid", "P01")] == {"date": "Friday"}
     assert seen[("no_rag", "P01")] is None
     assert seen[("hybrid", "P11")] is None
+
+
+def test_collect_history_reads_only_the_three_strategies(tmp_path):
+    _ablation_root, history_root = _write_transcripts(tmp_path)
+    entries = probe_results.collect_history("r57", history_root=history_root)
+    assert [entry["config"] for entry in entries] == list(STRATEGIES)
+    assert {entry["run_id"] for entry in entries} == {f"stm-{name}-r57" for name in STRATEGIES}
+
+
+def test_collect_history_refuses_a_transcript_of_another_run(tmp_path):
+    _ablation_root, history_root = _write_transcripts(tmp_path, history="r73")
+    with pytest.raises(SystemExit):
+        probe_results.collect_history("r75", history_root=history_root)
+
+
+def test_replace_history_rows_keeps_the_ablation_rows():
+    old = _rows(2, 2) + [
+        {"run_id": "stm-full-r73", "config": "full", "probe_id": "P03", "category": "R",
+         "expected": "e", "answer": "old", "correct": 1, "judged_by": "llm"},
+    ]
+    new = [
+        {"run_id": "stm-full-r75", "config": "full", "probe_id": "P03", "category": "R",
+         "expected": "e", "answer": "new", "correct": 0, "judged_by": "llm"},
+    ]
+    rows = probe_results.replace_history_rows(old, new)
+    assert rows[:4] == old[:4]
+    assert [row["run_id"] for row in rows[4:]] == ["stm-full-r75"]
+    assert not any(row["run_id"] == "stm-full-r73" for row in rows)

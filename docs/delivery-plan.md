@@ -360,6 +360,13 @@
       - Log note: The shell had `RECALLBOT_RUN_ID=r70`. A first judge run logged 76 lines as `judge-r70`. The lines stay, because the log is append-only. 76 lines are under `judge-r71`.
       - Log note (r72): A run under `r72` stopped when the tool timed out. The log holds partial `abl-no_rag-r72`, `abl-hybrid-r72` and `abl-hybrid_sem-r72` lines. Do not use r72 in the report.
       - Log note (r73): The judge ran twice under `r73`. `judge-r73` has 152 lines, 76 for each run. The first run wrote `stm-*-r68` rows. The second run wrote `stm-*-r73` rows. Use the second run. Its 76 lines are the last 76 `judge-r73` lines.
+      - UPDATE (item 15): The 12 history rows are rebuilt from the r75 runs (`stm-full-r75`, `stm-trim-r75`, `stm-summary-r75`). The 64 ablation rows stay from r73. They are identical to the old file.
+      - Command: `RECALLBOT_RUN_ID=r75 uv run python -m src.probe_results --history-only --history-run r75`. The new flag `--history-only` judges the history rows only. It keeps the ablation rows. 3 new tests cover it. 303 tests pass.
+      - Judge calls: 12 lines in the log under `judge-r75`.
+      - Result: `full`, `trim` and `summary` are 4/4 each. Same counts as r73.
+      - Note: In the r75 transcripts, the phrase check marks P13 and P14 as failed (2 of 4 for each strategy). The judge marks them correct. The replies are "What time of day works?" and "Shall I book that visit?". The judge reads the slots held after the live turn. Report both numbers, or explain the gap in the report.
+      - Hand check: `results/judge_check.csv` had one history row (`stm-full-r73` P14). I moved it to `stm-full-r75`. The answer text is the same. The rating is unchanged. Agreement is still 24 of 24 (100%). Kappa 1.00. The student must still re-rate the 24 rows.
+      - Saved copies: `results/probe_results.r73.csv` and `results/judge_check.r73.csv`.
 
 13. `skills/` (Task 2(a): 1.5 marks)
     - Keep the system prompt and the task step list as versioned files.
@@ -409,7 +416,7 @@
       - Fix: `src/run_history.py` now writes to `results/history_runs/<RUN_ID>/<strategy>/`. It stops if that folder exists. It copies the newest transcript to `results/history_runs/<strategy>/transcript.json`, which `src.probe_results` reads.
       - Test: `tests/test_run_history_root.py` has 4 tests. 300 tests pass.
       - Check: the r75 summary run logged 4 summary calls. Its notes file has covered = 24.
-    - Open, from this fault: the history rows in `results/probe_results.csv` (r73) came from runs with the stale notes in the summary run. They are not the r75 runs. The r75 probes pass 2 of 4 for each strategy. Decide if I rebuild the history rows from r75 (item 12). I did not change `probe_results.csv`.
+    - History rows rebuilt from r75 (item 12). See the update under item 12.
     - Not done: I could not open the PNG. The browser tool blocks local files. Open it and check the lines before you use it.
     - Old data: r73 history runs are in `results/history_runs/<strategy>/`, partly overwritten by the r75 copy of the transcript. The r73 chat lines stay in the log.
 16. `report.pdf` (Tasks 1 to 6; at most 8 pages plus appendices)

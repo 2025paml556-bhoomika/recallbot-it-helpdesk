@@ -112,6 +112,30 @@ def judge_all(entries: list[dict], table: dict[str, dict], *, judge=judge_probe,
     return rows
 
 
+def collect_history(
+    history_run: str,
+    *,
+    history_root: Path = HISTORY_ROOT,
+) -> list[dict]:
+    """Every history probe reply to judge. Nothing is judged here."""
+    found: list[dict] = []
+    for strategy in STRATEGIES:
+        transcript = _read(history_root / strategy / "transcript.json", history_run)
+        for probe in transcript["probes"]:
+            found.append(_entry(transcript["run_id"], strategy, probe))
+    return found
+
+
+def replace_history_rows(existing: list[dict], history_rows: list[dict]) -> list[dict]:
+    """The existing rows with the history rows swapped for new ones.
+
+    A row is a history row when its config is a history strategy. The
+    ablation rows keep their place and their verdicts.
+    """
+    kept = [row for row in existing if row["config"] not in STRATEGIES]
+    return kept + history_rows
+
+
 def write_csv(rows: list[dict], path: Path = OUTPUT_PATH) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
@@ -138,11 +162,23 @@ def accuracy_by_config(rows: list[dict]) -> dict[str, tuple[int, int]]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build results/probe_results.csv")
-    parser.add_argument("--ablation-run", required=True, help="run id suffix of the ablation runs, e.g. r56")
+    parser.add_argument("--ablation-run", help="run id suffix of the ablation runs, e.g. r56")
     parser.add_argument("--history-run", required=True, help="run id suffix of the history runs, e.g. r57")
+    parser.add_argument(
+        "--history-only",
+        action="store_true",
+        help="judge and replace only the history rows. Keep the ablation rows in the file.",
+    )
     args = parser.parse_args()
-    entries = collect(args.ablation_run, args.history_run)
-    rows = judge_all(entries, load_probe_table())
+    if args.history_only:
+        entries = collect_history(args.history_run)
+        history_rows = judge_all(entries, load_probe_table())
+        rows = replace_history_rows(read_csv(), history_rows)
+    else:
+        if not args.ablation_run:
+            raise SystemExit("--ablation-run is required unless you use --history-only.")
+        entries = collect(args.ablation_run, args.history_run)
+        rows = judge_all(entries, load_probe_table())
     write_csv(rows)
     print(f"wrote {len(rows)} rows to {OUTPUT_PATH}")
     for config, (done, total) in accuracy_by_config(rows).items():
