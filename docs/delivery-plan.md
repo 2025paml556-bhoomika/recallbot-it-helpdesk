@@ -429,6 +429,31 @@
     - Include Task 5(b): index sizing by formula, measured latency and HNSW recall.
     - Add Appendix A: AI-use declaration (0.5 marks). Give one specific wrong AI suggestion.
     - Add Appendix B: all prompts.
+    - STATUS: IN PROGRESS. `report.pdf` does not exist yet. The measurements for it are done, except 4(b) text, 5(a) and the hand ratings.
+    - Decision (user): 4(b) uses P07, P08 and P10 from the phrase check. The report states that the judge marks them correct. P10 is a checker fault. Do not hide this.
+    - Decision (user): The duplicate chunks in the KB prompt are reported only. The code is not changed. See the fault below.
+    - Decision (user): The LLM rates the 60 replies. The student re-rates 12 by hand.
+    - New files: `src/report_numbers.py` (tables from the log), `src/eval_memory.py` (3(c)), `src/eval_episodic.py` (3(d)), `src/rubric.py` and `skills/rubric_prompt_v2.md` (4(a)). 3 new test files. 321 tests pass.
+    - Changed: `src/bench_index.py` now uses the 27 real questions as queries, tests ef_search 16 to 256, and logs its embedding calls. `src/probe_results.py` has `--history-only`.
+    - Results (from files, not typed by hand):
+      - 3(c): `results/extraction_eval.csv`. Recall 16/16. Precision 16/22 (0.727). The 6 extra rows are location and asset_id slots. The forgotten phone number is absent.
+      - 3(d): `results/episodic_weightings.csv`. With the 0.30 cut-off, P07 is not returned under any weighting. P08 ranks 1 under all 5. Without the cut-off, P07 ranks 3 under 4 weightings and 5 under recency only. All episodes are written within one minute, so recency cannot separate them in this run.
+      - 5(b): `results/bench_index.csv`. 147,100,077 vectors after one year. Flat 210.4 GB. HNSW M=16 228.0 GB. At 100,000 vectors: flat 0.96 ms. HNSW ef_search 128 gives 0.043 ms and recall@5 0.976. ef_search 16 gives recall 0.48. Recommend M=16, ef_search=128.
+      - 4(a) tokens: `uv run python -m src.report_numbers ablation --run r73`. Probes correct: no_rag 7/16, hybrid 9/16, hybrid_sem 14/16, hybrid_mem 16/16.
+      - 4(a) rubric: `results/rubric_ratings.csv` (60 rows, prompt v2). Mean of the four scores: no_rag 4.77, hybrid 4.72, hybrid_sem 4.77, hybrid_mem 4.82. The scores are close. 215 of 240 scores are 5.
+    - Log notes: Run `judge-rep-r77` (60 lines) used `rubric_prompt_v1.md`. It is superseded. Use `judge-rep-r78` (60 lines, v2). The first ratings are saved as `results/rubric_ratings.v1.csv`. Runs `rep-r76` and `rep-r77` hold the NLU test, the index benchmark and the episodic test.
+    - FAULT (report only): On each KB turn, the retrieved chunks are in the prompt twice. They are in "Retrieved knowledge" and in "Tool result". Example: U1 Session B turn 6 has 659 tokens in each part. The chunk id appears 2 times. This wastes about 650 tokens on each KB turn. It makes the hybrid configs use more input tokens. Cause: `Session._tool_reply` passes `shown` (the passages) as `tool_result` and `kept` as `chunks`.
+    - FINDING: The NLU prompt is the biggest fixed prefix. It is about 2,100 tokens and 73 NLU calls use 156,403 input tokens in each config. The chat system prompt is 490 tokens (796 in a booking). Use this in 5(a).
+    - FINDING: The history runs (r75) read semantic memory. P03 cites `[mem:sem-0009]` in full, trim and summary. So trim does not lose the call-time fact. I cannot state a first turn that trim forgets from these runs. Say so in 2(c).
+    - BLOCKED, needs the student:
+      - 5(a): DONE with a public price row, not the CS3 row. The student chose `gpt-6.2-sol`: $2.00 input, $10.00 output, $0.10 cached input per 1M tokens. Minimum cacheable length 1,024 tokens. Sources: developers.openai.com pricing page and prompt-caching guide. If you find the CS3 row, change `PRICE` in `src/cost.py` and run `uv run python -m src.cost`.
+      - 5(a) result (`results/cost.csv`, 100,000 users, 30 days, 60 turns): trim $994,947 without caching. hybrid_mem $1,327,134 without caching. With caching at hit rate 1.0: trim $298,408 (70.0% less), hybrid_mem $447,084 (66.3% less). At hit rate 0.5: trim $646,678, hybrid_mem $887,110. The NLU prefix (2,115 tokens) reaches the minimum. The chat prefix (490 tokens) does not. The repo has no few-shot examples. Token counts are Qwen3 tokens, not OpenAI tokens. The trim figures come from Session A of one user (27 turns), scaled to 60 turns.
+      - 4(a): fill the four score columns in `results/rubric_check.csv` (12 rows). Then run `uv run python -m src.rubric agree`.
+      - Re-rate `results/judge_check.csv` (24 rows). This is open from item 12.
+    - DRAFT DONE (item 16): `report.pdf` has 11 pages. The main body has 7 pages (limit 8). Appendix A and Appendix B follow it. Build it with `uv run --with pypdf python -m src.build_report`. The parts are in `docs/report/`. Tables come from the result files by `src/report_tables.py`. `uv run python -m src.check_report` checks 30 typed numbers against the files. 30 of 30 pass.
+    - New files: `src/build_report.py`, `src/report_tables.py`, `src/check_report.py`, `src/context_example.py` (3(e) replay on a copy of memory), `results/context_budget_sessionB.csv`, `docs/report/*`. The old `results/context_budget.csv` is a toy example. Do not cite it.
+    - Log: the 3(e) and 4(b) replays wrote lines under `rep-r79` and `abl-hybrid_mem-rep-r79`. The log is append-only.
+    - STUDENT MUST DO before submit: (1) rate `results/rubric_check.csv` and `results/judge_check.csv` by hand, run the two `agree` commands, write both rates in section 4(a). (2) Fill the 4 `[[STUDENT` marks in Appendix A and 4(a). (3) Open `report.pdf` and read it. I could not view the pages, the diagram or the plot. (4) Delete the raw session files that hold the phone number (see Limitations).
 
 17. `video_link.txt` (Task 6(a): 1.5 marks)
     - Record a video of at most 5 minutes, in your own voice.

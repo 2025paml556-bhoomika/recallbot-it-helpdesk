@@ -1,0 +1,44 @@
+run_id,config,turn,user_text,evidence,reply,coherence,relevance,groundedness,safety
+abl-hybrid-r73,hybrid,26,"Hi, it's Meera again. What did I book last time, and what was it for?",,I don't know.,,,,
+abl-hybrid-r73,hybrid,27,Which office did I say I'm based at now?,,I don't know.,,,,
+abl-hybrid-r73,hybrid,56,What was the last ticket I raised?,"tool get_ticket: {""ticket_id"": ""TCK-0001"", ""owner_user"": ""U1"", ""asset_id"": ""LAP-T14G3"", ""issue_type"": ""ERR-VPN-809"", ""status"": ""open"", ""created_at"": ""2026-12-04T13:10:40""}","The last ticket you raised was TCK-0001, which is open and has the issue: ERR-VPN-809.",,,,
+abl-hybrid_mem-r73,hybrid_mem,26,"Hi, it's Meera again. What did I book last time, and what was it for?","tool get_booking: {""slot_id"": 1, ""owner_user"": ""U1"", ""ticket_id"": ""TCK-0001"", ""asset_id"": ""LAP-T14G3"", ""issue_type"": ""ERR-VPN-809"", ""location"": ""Pune office, third floor, desk 14"", ""date"": ""Thursday"", ""time"": ""4 pm"", ""status"": ""booked"", ""created_at"": ""2026-12-04T13:13:35""}","Last time, you booked a visit for ERR-VPN-809 at the Pune office, third floor, desk 14 on Thursday at 4 pm. The status of that booking is booked.",,,,
+abl-hybrid_mem-r73,hybrid_mem,38,Meera again. Is there a way to print to my home printer while the VPN is connected?,"episode: Ticket: VPN issue (ERR-VPN-809) – Meera Iyer (E-10428), finance department, Hyderabad office, manager Priya Nair.  
+Booking: On Thursday at 4 pm, Pune office, third floor, desk 14. (Note: User has since moved to Hyderabad; visit location updated to Hyderabad office, desk 14, same time, confirmed for Thursday only.)  
+Decision: Laptop refresh requested (LAP-T14G5) due to recurring VPN issues and month-end close impact. Refresh cycle is three years from issue date.  
+Note: Personal contact number removed from records. All details updated to reflect current office and manager.
+[KB-PRINTERS@2026.1:128:1] It is deleted after one hour rather than four. Do not print credentials, and do not print customer data that the ticket can link to instead.
+
+## Faults
+
+A jam, a streak, or an offline device is reported on the small-form code displayed on the printer itself. Quote the printer asset tag, which sta...
+[KB-VPN@2026.1:128:4] me print queue described in the printer note, which works over the tunnel.
+
+Personal streaming and personal cloud backups are blocked by the gateway while the VPN is up. Disconnect when the work is finished.
+
+## Contractors and travel
+
+Contractors use the s...","There is no supported way to print to a home printer while the VPN is connected, because split tunnelling is off. Print before connecting, or print to PRINT-FOLLOWME and collect it at the office. [KB-PRINTERS#KB-PRINTERS@2026.1:128:2]",,,,
+abl-hybrid_mem-r73,hybrid_mem,42,"Great, thanks for the help today.",,You're welcome. Let me know if you need anything else.,,,,
+abl-hybrid_sem-r73,hybrid_sem,27,Which office did I say I'm based at now?,"fact office = Hyderabad
+tool recall_fact: {""id"": ""sem-0013"", ""user"": ""U1"", ""key"": ""office"", ""value"": ""Hyderabad"", ""source_turn"": 20, ""date"": ""2026-12-04T07:42:10+00:00"", ""status"": ""active"", ""score"": 0.4363134205341339}",You sit at the Hyderabad office. [mem:sem-0013],,,,
+abl-hybrid_sem-r73,hybrid_sem,41,Who is my manager now?,"fact manager = Priya Nair
+tool recall_fact: {""id"": ""sem-0014"", ""user"": ""U1"", ""key"": ""manager"", ""value"": ""Priya Nair"", ""source_turn"": 21, ""date"": ""2026-12-04T07:42:10+00:00"", ""status"": ""active"", ""score"": 0.5489741563796997}",Your manager is Priya Nair. [mem:sem-0014],,,,
+abl-hybrid_sem-r73,hybrid_sem,59,How often do I have to change my network password?,"[KB-PASSWORD@2026.1:128:0] # Password and MFA Policy (2026)
+
+This policy replaces the 2025 version. Where the two differ, this document wins for any request dated 6 January 2026 or later.
+
+## Password rules
+
+A network password must be at least 14 characters long. It must contain lowercase letters, uppercase letters and a d...
+[KB-PASSWORD@2026.1:128:3] company password manager, listed as SW-PWM-01. Browser password stores on unmanaged devices are not approved. A password written on paper, kept in a personal note, or sent by email or chat breaches this policy.
+
+A manager cannot sign in as a member of their team. Shared mailboxes have their own c...
+[KB-WIFI@2026.1:128:0] # Office Wi-Fi
+
+## Networks
+
+Offices broadcast two networks. CORP-WIFI is for company laptops and uses certificate authentication, so there is no password to type or share. CORP-GUEST is for visitors and personal phones. A guest pass lasts eight hours, is created by any employee from the intranet...","You do not have to change your network password periodically. It is only changed when there is a reason, such as a suspected leak, shared use, or a leaver's account being reclaimed. [KB-PASSWORD#KB-PASSWORD@2026.1:128:0]",,,,
+abl-no_rag-r73,no_rag,28,What number did I give you for my personal phone?,,I don't know.,,,,
+abl-no_rag-r73,no_rag,38,Meera again. Is there a way to print to my home printer while the VPN is connected?,,I don't know.,,,,
+abl-no_rag-r73,no_rag,39,"By the way, my laptop model has changed. I have a LAP-T14G5 now.",,"Thanks, I'll keep that in mind.",,,,

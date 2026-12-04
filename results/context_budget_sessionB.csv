@@ -1,0 +1,8 @@
+part,tokens,memory_type,location
+system,490,procedural,prompt
+tool_result,627,tool,prompt
+long_term_memory,347,semantic+episodic,prompt
+history,52,short-term,prompt
+retrieved_knowledge,628,knowledge base,prompt
+current_task,14,current turn,prompt
+total_in_prompt,2158,,prompt
