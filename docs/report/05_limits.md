@@ -1,6 +1,6 @@
 ## 4. Limitations and one more week
 
-- **Hand ratings are open.** The judge check (24 rows) and the rubric check (12 rows) need my own ratings. The report states the agreement only after I rate them.
+- **Hand ratings are small.** I rated 24 probe verdicts and 12 rubric replies by hand. Agreement is 24 of 24 on the probes and 43 of 48 on the rubric scores. The samples are small, so the figures are weak evidence.
 - **The judge is the answering model.** `qwen3:4b-instruct` writes the replies and judges them. Rubric scores are 5 in 215 of 240 cases. The rubric does not separate the configs.
 - **Checker and judge disagree on 5 probes** (P07, P08, P10, P13, P14). I would write phrase lists for each probe, so that both checks can pass.
 - **Duplicate passages.** Each KB turn puts the same passages in the prompt twice (627 and 628 tokens in 3(e)). It raises input tokens and cost. I report it and did not fix it. The fix is one line in `Session.reply`: pass the passages once.

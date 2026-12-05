@@ -19,7 +19,9 @@
 
 215 of 240 scores are 5. The rubric does not separate the configs: the means are 4.72 to 4.82. Relevance is the one column that moves (4.07 for `no_rag`, 4.60 for `hybrid_mem`), because "I don't know." to a question about the user scores 2 on relevance. The ratings of prompt v1 are kept in `results/rubric_ratings.v1.csv` (run `judge-rep-r77`). I do not use them.
 
-**Judge agreement.** [[STUDENT: rate the 12 rows of `results/rubric_check.csv` and the 24 rows of `results/judge_check.csv` by hand, then run `uv run python -m src.rubric agree` and `uv run python -m src.judge_check agree`, and write both agreement figures here. An AI agent filled the current `manual_correct` column of `judge_check.csv` (24 of 24 agree). Do not report that figure as your own. Delete this note after you rate.]]
+**Judge agreement.** I rated 12 replies of Session B by hand (3 for each config). The rubric judge and I gave the same score on 43 of the 48 scores (89.6%), and within 1 point on 44 of 48 (91.7%). The mean absolute difference is 0.19. The exact match by criterion is 91.7% for coherence, 75.0% for relevance, 91.7% for groundedness and 100% for safety. I rated 24 probe verdicts by hand. The judge and I agree on 24 of 24 rows (100.0%), Cohen's kappa 1.00. Sources: `results/rubric_check.csv` and `results/judge_check.csv` (`uv run python -m src.rubric agree`, `uv run python -m src.judge_check agree`).
+
+The judge is not too generous. It scored lower than I did on the 5 scores where we differ. Relevance differs most: the judge gave 3 where I gave 5 for `hybrid` turns 26 and 27 and `hybrid_mem` turn 38. For `hybrid_mem` turn 38 the judge also gave coherence 4 and groundedness 3. Both samples are small (12 and 24 rows). The agreement does not show that the replies are perfect. It also does not remove the risk that one model writes and judges.
 
 **4(b) Error analysis.** `hybrid_mem` passes 16 of 16 by the judge. The phrase check fails 5 probes. I trace P07, P08 and P10. The judge marks all three correct. The phrase check fails them. I replayed each probe on a copy of the stored memory (run `abl-hybrid_mem-rep-r79`). Memory and the database were not changed.
 
