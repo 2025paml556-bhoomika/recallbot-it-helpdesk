@@ -1,6 +1,6 @@
 ---
 name: validate-requirement
-description: Validate one item of the Table 8 marking rubric in docs/requirements.pdf against the project. The user gives the item number, for example "1", "2(a)" or "3(b)". Answer "It passes." or "It does not pass." and give the reason only when it fails. Makes no changes. Use for "validate item 3(c)", "check requirement 4(b)", "does item 2(b) pass".
+description: Validate one item of the Table 8 marking rubric in docs/requirements.pdf against the project. The user gives the item number, for example "1", "2(a)" or "3(b)". Answer "It passes." or "It does not pass." If it passes, list the conditions checked and the score in one bullet list. If it fails, give the reason. Makes no changes. Use for "validate item 3(c)", "check requirement 4(b)", "does item 2(b) pass".
 ---
 
 # Validate one requirement
@@ -67,17 +67,27 @@ Some conditions need a judgment. Examples are "realistic for the domain" and "mo
 
 - **Pass**: every condition of the Full marks band holds.
 - **Not pass**: at least one condition of the Full marks band fails. This includes the Partial and the Little or none bands.
-- Do not give partial credit. Do not give a score, unless the user asks for one.
+- Do not give partial credit. Give a score only when the item passes. The score is the Max value of the item.
 - Do not pass an item because "most" conditions hold.
 
 ## Answer format
 
-Keep the answer very short. Follow the language rules of the project: short sentences, active voice, no filler.
+Keep the answer short. Follow the language rules of the project: short sentences, active voice, no filler.
 
-**If the item passes**, write only:
+**If the item passes**, write one bullet list. Write nothing outside the list. Use no paragraph and no table.
+
+- The first bullet is `It passes.`
+- Write one bullet for each condition of the Full marks band that you checked.
+- In each bullet, name the condition, the required value, the actual value and the result.
+- Write the last bullet as the score: `Score: <Max> of <Max> (Full marks band)`. Take the Max value from the Max column of the item.
+
+Example:
 
 ```
-It passes.
+- It passes.
+- Condition A: required 40 or more, found 60. Met.
+- Condition B: required 8 or more, found 14. Met.
+- Score: 2 of 2 (Full marks band).
 ```
 
 **If the item does not pass**, write:
@@ -90,9 +100,10 @@ Reason: <the failed condition, with the expected value and the actual value>.
 - Give one reason for each failed condition. Use at most one short sentence for each reason.
 - Point to the file, turn, probe ID or question ID where the failure is.
 - Do not list the conditions that pass.
-- Do not add a summary, a table, advice or a fix, unless the user asks.
-- If the user asks the same question again, give the same short answer.
 - If you cannot check a condition because a file is missing, answer "It does not pass." and name the missing file as the reason.
+- If the user asks the same question again, give the same answer.
+
+**For both answers**, do not add a summary, a table, advice or a fix, unless the user asks.
 
 ## Rules
 
