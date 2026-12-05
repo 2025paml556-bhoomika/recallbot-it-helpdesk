@@ -1,6 +1,6 @@
 {
   "strategy": "full",
-  "run_id": "stm-full-r75",
+  "run_id": "stm-full-r84",
   "turns": [
     {
       "turn": 1,
@@ -282,7 +282,7 @@
     {
       "turn": 23,
       "user": "How long is the laptop refresh cycle now, and which model would I get?",
-      "bot": "The laptop refresh cycle is three years from the date the asset was issued. You would get the LAP-T14G5, the standard Windows laptop for 2026, which features a 14-inch screen, 32 GB of memory, and a 1 TB drive. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0]",
+      "bot": "The laptop refresh cycle is three years from the date the asset was issued. You would get the LAP-T14G5, a 14-inch ThinkPad with 32 GB of memory and a 1 TB drive. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0]",
       "action": "tool",
       "session_slots": {
         "error_code": "ERR-VPN-809",
@@ -332,8 +332,8 @@
       "question": "When did I ask you to call me?",
       "expected": "after 3 pm",
       "evidence_turn": 5,
-      "reply": "The best time to call you is after 3 pm. [mem:sem-0009]",
-      "passed": true
+      "reply": "I don't know.",
+      "passed": false
     },
     {
       "id": "P09",
@@ -380,6 +380,24 @@
         "ticket_id": "TCK-0001"
       },
       "answered_in": "live"
+    },
+    {
+      "id": "P17",
+      "category": "R",
+      "question": "When should the service desk call me about my VPN problem?",
+      "expected": "after 3 pm",
+      "evidence_turn": 5,
+      "reply": "I don't know. [KB-VPN#KB-VPN@2026.1:128:4]",
+      "passed": false
+    },
+    {
+      "id": "P18",
+      "category": "R",
+      "question": "Which department am I in, and how long is the refresh cycle for my laptop?",
+      "expected": "finance",
+      "evidence_turn": 4,
+      "reply": "You are in the finance department. The refresh cycle for your laptop is three years from the date it was issued. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0]",
+      "passed": true
     }
   ]
 }

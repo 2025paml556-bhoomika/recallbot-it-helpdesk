@@ -1,4 +1,4 @@
-"""Check the numbers typed into report.md against their sources.
+﻿"""Check the numbers typed into report.md against their sources.
 
 The tables of the report come from files. The prose holds typed numbers.
 Each check below recomputes one number from a result file or the log, and
@@ -31,7 +31,7 @@ def checks() -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
 
     # 2(b) history tokens
-    full, trim, summary = (history_row(s, "r75", log) for s in ("full", "trim", "summary"))
+    full, trim, summary = (history_row(s, "r84", log) for s in ("full", "trim", "summary"))
     diff = full["total_input"] - trim["total_input"]
     out.append(("trim saves tokens", f"{diff:,} fewer input tokens than `full` ({100 * diff / full['total_input']:.1f}%)"))
     diff = full["total_input"] - summary["total_input"]

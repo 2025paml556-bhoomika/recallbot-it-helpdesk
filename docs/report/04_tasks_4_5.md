@@ -1,4 +1,4 @@
-### Task 4. Evaluation and error analysis
+﻿### Task 4. Evaluation and error analysis
 
 **4(a) Ablation and dialogue quality.** Run `abl-<config>-r73`. Session A and Session B ran as two processes. All numbers come from `logs/calls.jsonl` and `results/probe_results.csv` (`uv run python -m src.report_numbers ablation --run r73`).
 
@@ -47,13 +47,13 @@
 
 ### Task 5. Cost and scale
 
-**5(a) Token economics.** One conversation per user per day, 60 turns, 100,000 users, 30 days. Tokens per turn are measured: `trim` from `stm-trim-r75`, `hybrid_mem` from `abl-hybrid_mem-r73`. Price row: **`gpt-6.2-sol`, standard tier, not the CS3 table.** $2.00 per 1M input tokens, $10.00 per 1M output tokens, $0.10 per 1M cached input tokens. Minimum cacheable length 1,024 tokens. A 30-minute cache write costs 1.25 times the input price. Sources: the OpenAI pricing page and prompt-caching guide. Source of the numbers: `results/cost.csv` (`uv run python -m src.cost`).
+**5(a) Token economics.** One conversation per user per day, 60 turns, 100,000 users, 30 days. Tokens per turn are measured: `trim` from `stm-trim-r84`, `hybrid_mem` from `abl-hybrid_mem-r73`. Price row: **`gpt-6.2-sol`, standard tier, not the CS3 table.** $2.00 per 1M input tokens, $10.00 per 1M output tokens, $0.10 per 1M cached input tokens. Minimum cacheable length 1,024 tokens. A 30-minute cache write costs 1.25 times the input price. Sources: the OpenAI pricing page and prompt-caching guide. Source of the numbers: `results/cost.csv` (`uv run python -m src.cost`).
 
 <<TABLE:cost>>
 
 - **Fixed prefix.** The NLU system prompt has 2,115 tokens, with its examples. It reaches the minimum. The chat system prompt has 490 tokens (796 in a booking). It does not reach it. The chat prefix is 534 tokens short. The repo has no few-shot examples in the chat prompt. I would add 5 or 6 examples of about 100 tokens each, so that the prefix passes 1,024 tokens. I did not add them.
 - **Model of the cache.** Only the NLU prefix is cached. Each call that holds it is billed at the cached price for those 2,115 tokens. One write per 30-minute window over the month is charged: 1,440 windows. The hit rate 1.0 is the best case. 0.5 is a cautious case.
-- **Limits.** The token counts are Qwen3 tokens. OpenAI counts tokens a little differently. The tokens come from a 4B local model. The dollar figures are an estimate of this volume at `gpt-6.2-sol` prices. A hosted model would write different output lengths. The `trim` row uses Session A of one user (27 turns), scaled to 60 turns. The `hybrid_mem` row uses all 60 turns. The two rows are not measured on the same turns. The duplicate-passage fault adds about 630 input tokens to each KB turn, so it raises the `hybrid_mem` cost.
+- **Limits.** The token counts are Qwen3 tokens. OpenAI counts tokens a little differently. The tokens come from a 4B local model. The dollar figures are an estimate of this volume at `gpt-6.2-sol` prices. A hosted model would write different output lengths. The `trim` row uses Session A of one user (28 logged turns), scaled to 60 turns. The `hybrid_mem` row uses all 60 turns. The two rows are not measured on the same turns. The duplicate-passage fault adds about 630 input tokens to each KB turn, so it raises the `hybrid_mem` cost.
 
 **5(b) Vector index sizing.** Source: `results/bench_index.csv` (`uv run python -m src.bench_index`).
 

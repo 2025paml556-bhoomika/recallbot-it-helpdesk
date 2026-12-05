@@ -149,6 +149,28 @@
       "resolved_by": "dialogue state: time 4 pm from turn 15"
     },
     {
+      "id": "P17",
+      "category": "R",
+      "user": "U1",
+      "session": "A",
+      "after_turn": 25,
+      "question": "When should the service desk call me about my VPN problem?",
+      "expected": "after 3 pm",
+      "evidence_turn": 5,
+      "notes": "Window probe. The call time was said at turn 5. The reply must read it from the window, because long-term memory is off in the strategy runs."
+    },
+    {
+      "id": "P18",
+      "category": "R",
+      "user": "U1",
+      "session": "A",
+      "after_turn": 25,
+      "question": "Which department am I in, and how long is the refresh cycle for my laptop?",
+      "expected": "finance",
+      "evidence_turn": 4,
+      "notes": "Window probe. The department was said at turn 4. The refresh cycle comes from the knowledge base."
+    },
+    {
       "id": "P15",
       "category": "isolation",
       "user": "U2",

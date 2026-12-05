@@ -1,4 +1,4 @@
-"""Tables of report.md, built from the result files and the log.
+﻿"""Tables of report.md, built from the result files and the log.
 
 build_report.py replaces each <<TABLE:name>> marker with the output of one
 function here. No table holds a number typed by hand. The one exception is
@@ -17,7 +17,7 @@ from src.run_history import _passed
 
 RESULTS = ROOT / "results"
 RUN = "r73"
-HISTORY_RUN = "r75"
+HISTORY_RUN = "r84"
 
 # Verdicts of the surprise probes, from the r74 run (delivery plan, item 14).
 SURPRISE_VERDICT = {

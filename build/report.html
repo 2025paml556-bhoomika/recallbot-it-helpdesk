@@ -75,13 +75,13 @@ Python 3.12.</td>
 <tr>
 <td>Judge</td>
 <td>The same <code>qwen3:4b-instruct</code> model, at temperature 0.
-Probe verdicts: the last 76 lines of <code>judge-r73</code> and 12 lines
-of <code>judge-r75</code>. Rubric ratings: 60 lines of
+Probe verdicts: the last 76 lines of <code>judge-r73</code> and 18 lines
+of <code>judge-r85</code>. Rubric ratings: 60 lines of
 <code>judge-rep-r78</code>.</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Runs used in this report.</strong> The log has 14,540 lines
+<p><strong>Runs used in this report.</strong> The log has 15,268 lines
 when this report was built. The first line is
 <code>abl-no_rag-r54</code>. Lines with a null <code>config</code> are
 build and test lines. The report does not use them.</p>
@@ -100,8 +100,8 @@ processes)</td>
 </tr>
 <tr>
 <td>2(b), 2(c)</td>
-<td><code>stm-full-r75</code>, <code>stm-trim-r75</code>,
-<code>stm-summary-r75</code></td>
+<td><code>stm-full-r84</code>, <code>stm-trim-r84</code>,
+<code>stm-summary-r84</code></td>
 </tr>
 <tr>
 <td>3(b)</td>
@@ -232,8 +232,9 @@ Q10, Q16, Q17).</td>
 </tr>
 <tr>
 <td><code>data/probes.json</code></td>
-<td>16 probes. R 3, U 2, F 1, E 2, K 2, N 2, S 2. Twist probes P15 and
-P16. Session A has P03, P09, P13, P14.</td>
+<td>18 probes. R 5, U 2, F 1, E 2, K 2, N 2, S 2. Twist probes P15 and
+P16. Session A has P03, P09, P13, P14, P17, P18. P17 and P18 ask for
+facts from turns 5 and 4.</td>
 </tr>
 <tr>
 <td><code>data/surprise_probes.json</code></td>
@@ -290,9 +291,11 @@ use temperature 0.</li>
 This matters for 5(a).</li>
 </ul>
 <p><strong>2(b) Short-term memory strategies.</strong> Run ids
-<code>stm-full-r75</code>, <code>stm-trim-r75</code>,
-<code>stm-summary-r75</code>. Same prompt, model and decoding. The state
-tracker is on in all three. Plot:
+<code>stm-full-r84</code>, <code>stm-trim-r84</code>,
+<code>stm-summary-r84</code>. Same prompt, model and decoding. The state
+tracker is on in all three. Semantic and episodic memory are off in all
+three, and the knowledge base is on. So a fact from an early turn can
+come back only through the window the strategy shows. Plot:
 <code>results/plots/history_tokens.png</code>, drawn from the log by
 <code>src.plots</code>.</p>
 <p><img src="results/plots/history_tokens.png"
@@ -313,47 +316,50 @@ alt="Input tokens per turn" /></p>
 <tbody>
 <tr>
 <td>full</td>
-<td>stm-full-r75</td>
-<td>7</td>
-<td>10,681</td>
+<td>stm-full-r84</td>
+<td>9</td>
+<td>16,446</td>
 <td>0</td>
 <td>0</td>
-<td>10,681</td>
-<td>11,002</td>
+<td>16,446</td>
+<td>16,808</td>
 </tr>
 <tr>
 <td>trim</td>
-<td>stm-trim-r75</td>
-<td>7</td>
-<td>8,907</td>
+<td>stm-trim-r84</td>
+<td>9</td>
+<td>13,128</td>
 <td>0</td>
 <td>0</td>
-<td>8,907</td>
-<td>9,219</td>
+<td>13,128</td>
+<td>13,457</td>
 </tr>
 <tr>
 <td>summary</td>
-<td>stm-summary-r75</td>
-<td>7</td>
-<td>9,105</td>
-<td>4</td>
-<td>1,492</td>
-<td>10,597</td>
-<td>11,371</td>
+<td>stm-summary-r84</td>
+<td>9</td>
+<td>13,760</td>
+<td>6</td>
+<td>2,167</td>
+<td>15,927</td>
+<td>17,318</td>
 </tr>
 </tbody>
 </table>
-<p>Only 7 turns make a chat call (turns 8, 9, 16, 19, 23, 25, 27). Other
-turns use a fixed reply or a tool, so the line has gaps. The NLU call is
-the same for all three strategies: 26 calls, 55,797 input tokens. It is
-not in this table. <code>trim</code> uses 1,774 fewer input tokens than
-<code>full</code> (16.6%). <code>summary</code> is only 84 tokens (0.8%)
-below <code>full</code>, because its 4 summary calls (turns 9, 16, 23,
-27) cost 1,492 input tokens. In a 27-turn session, summarising does not
-pay for itself.</p>
+<p>Only 9 turns make a chat call (turns 8, 9, 16, 19, 23, 25, 27, 28,
+29). Other turns use a fixed reply or a tool, so the line has gaps. The
+NLU call is the same for all three strategies: 28 calls, 60,082 input
+tokens. It is not in this table. <code>trim</code> uses 3,318 fewer
+input tokens than <code>full</code> (20.2%). <code>summary</code> is
+only 519 tokens (3.2%) below <code>full</code>, because its 6 summary
+calls (turns 9, 16, 23, 27, 28, 29) cost 2,167 input tokens. In a
+29-turn session, summarising does not pay for itself.</p>
 <p><strong>2(c) Context-handling analysis.</strong> Session A probes:
-P03 (R, after turn 20), P09 (K, turn 9), P13 and P14 (S, turns 17 and
-18).</p>
+P03 (R, turn 5, asked at turn 26), P09 (K, turn 9), P13 and P14 (S,
+turns 17 and 18), P17 (R, turn 5, asked at turn 28) and P18 (R, turn 4,
+asked at turn 29). The strategy runs read no semantic or episodic
+memory. P17 and P18 are the probes that need the window. The reply path
+of P03 does not read the window (see below).</p>
 <table>
 <thead>
 <tr>
@@ -366,48 +372,80 @@ P03 (R, after turn 20), P09 (K, turn 9), P13 and P14 (S, turns 17 and
 <tbody>
 <tr>
 <td>full</td>
-<td>4/4</td>
-<td>2/4</td>
-<td>P13, P14</td>
+<td>4/6</td>
+<td>2/6</td>
+<td>P03, P13, P14, P17</td>
 </tr>
 <tr>
 <td>trim</td>
-<td>4/4</td>
-<td>2/4</td>
-<td>P13, P14</td>
+<td>3/6</td>
+<td>1/6</td>
+<td>P03, P13, P14, P17, P18</td>
 </tr>
 <tr>
 <td>summary</td>
-<td>4/4</td>
-<td>2/4</td>
-<td>P13, P14</td>
+<td>5/6</td>
+<td>3/6</td>
+<td>P03, P13, P14</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li><strong>Failed probes.</strong> The judge marks all 4 probes correct
-for all 3 strategies. The phrase check marks P13 and P14 as failed.
-Their <code>expected</code> text describes behaviour, not a phrase. The
-judge reads the slots after the live turn. I report both numbers. No
-strategy fails a probe, so I cannot name a turn where information was
-lost. I do not invent one.</li>
-<li><strong>First turn trim cannot recall.</strong> From the rule
-(<code>K_TURNS</code> = 4), the window at turn n holds turns n−4 to n−1.
-P03 depends on turn 5. Trim cannot show turn 5 from turn 10. In the run,
-P03 is asked after turn 20 and still passes under <code>trim</code>,
-with the reply <code>[mem:sem-0009]</code>. Semantic memory is on in
-these runs and carries the fact. So the window is not what recalls it. A
-run with semantic memory off would test the rule. I did not run it.</li>
+<li><strong>Failed probes, one for each strategy.</strong>
+<ul>
+<li><code>trim</code> fails P17 and P18. At turn 28 and turn 29 the
+window holds turns 24 to 27 and turns 25 to 28. Turn 5 and turn 4 are
+not in it. The reply is "I don't know.". The information was lost when
+the fact left the window: turn 4 at turn 9, turn 5 at turn 10.</li>
+<li><code>full</code> fails P17. The failure is at turn 28, where P17 is
+asked. The window holds turn 5 ("Please only call me after 3 pm."), and
+the model still answers "I don't know.". No turn lost the information.
+The model did not use it. This is a model error, not a window loss.
+<code>full</code> passes P18, which asks for turn 4 in the same
+way.</li>
+<li><code>summary</code> fails P03. The failure is at turn 26, where P03
+is asked. The notes hold "Calls only after 3 PM", so the summary did not
+lose turn 5. The question "When did I ask you to call me?" is a recall.
+With semantic memory off, <code>decide()</code> returns no action, and
+<code>_open_reply()</code> returns "I don't know." without the window.
+P03 fails in all three strategies for this reason.</li>
+<li>The final notes of <code>summary</code> hold the code
+<code>ERR-VPN-800</code>. The real code in turn 9 of the conversation
+and in the knowledge base is <code>ERR-VPN-809</code>. The run keeps
+only the final notes, which the summary call at turn 29 wrote. So the
+report does not name the turn of the first change. No probe fails
+because of this change.</li>
+</ul></li>
+<li><strong>First turn trim cannot recall.</strong> The window at turn n
+holds turns n-4 to n-1 (<code>K_TURNS</code> = 4). Turn 1 is in the
+window at turns 2 to 5 and is out of it from turn 6. So turn 6 is the
+first turn at which <code>trim</code> can no longer recall the facts of
+turn 1. Turn 4 ("finance") is out of the window from turn 9. Turn 5 (the
+call time) is out of the window from turn 10. I checked turns 1, 4 and 5
+with <code>window_text</code> on the run transcript. In the run, P17
+asks for turn 5 at turn 28 and P18 asks for turn 4 at turn 29.
+<code>trim</code> answers "I don't know." to both.</li>
 <li><strong>State follow-up, turn 17 "And for Friday?"</strong> (P13).
-The state after the turn holds <code>date</code> Friday,
-<code>location</code> Pune office, third floor, desk 14,
+The slots before the turn hold no <code>date</code> and no
+<code>time</code>. The state after the turn holds <code>date</code>
+Friday, <code>location</code> Pune office, third floor, desk 14,
 <code>error_code</code> ERR-VPN-809 and <code>ticket_id</code> TCK-0001.
-It holds no <code>time</code>. The bot asks "What time of day
-works?".</li>
+It holds no <code>time</code>. The bot asks "What time of day works?".
+The three strategies give the same slots.</li>
 <li><strong>State follow-up, turn 18 "The same time is fine."</strong>
-(P14). The state now holds <code>time</code> 4 pm, the Thursday time of
-turn 15. The bot asks "Shall I book that visit?". I did not trace which
-step copied the time back.</li>
+(P14). Two steps give the answer. First,
+<code>Session.note_booked()</code> runs at turn 16. It stores
+<code>last_booked</code> with <code>time</code> 4 pm, and it clears
+<code>slots["date"]</code> and <code>slots["time"]</code>. Second,
+<code>Session.decide()</code> reads the intent <code>book_slot</code> at
+turn 18. The pattern <code>_SAME_TIME</code> matches, and
+<code>slots["time"]</code> is empty, so it copies
+<code>last_booked["time"]</code> into <code>slots["time"]</code>. The
+slots before turn 18 hold <code>date</code> Friday and no
+<code>time</code>. After turn 18 they hold <code>date</code> Friday and
+<code>time</code> 4 pm. The bot asks "Shall I book that visit?". The
+copied value is the time of the visit booked at turn 16, not a time from
+the window. So this follow-up works in all three strategies.</li>
 <li><strong>Clarification, Session B turn 58 "What is the status of my
 ticket?".</strong> The message names no ticket. The bot asks "Which
 ticket should I look up?".</li>
@@ -950,8 +988,7 @@ the reply "I don't know." (turns 34 and 35). A third check: U2 asks for
 know." Weak point: P15 does not ban "Pune", the first office of U1. A
 leak of "Pune" would pass <code>must_not_contain</code>. The judge still
 sees <code>expected</code>.</p>
-<h3 id="task-4-evaluation-and-error-analysis">Task 4. Evaluation and
-error analysis</h3>
+<p>﻿### Task 4. Evaluation and error analysis</p>
 <p><strong>4(a) Ablation and dialogue quality.</strong> Run
 <code>abl-&lt;config&gt;-r73</code>. Session A and Session B ran as two
 processes. All numbers come from <code>logs/calls.jsonl</code> and
@@ -1329,7 +1366,7 @@ This is a weak pass.</li>
 <h3 id="task-5-cost-and-scale">Task 5. Cost and scale</h3>
 <p><strong>5(a) Token economics.</strong> One conversation per user per
 day, 60 turns, 100,000 users, 30 days. Tokens per turn are measured:
-<code>trim</code> from <code>stm-trim-r75</code>,
+<code>trim</code> from <code>stm-trim-r84</code>,
 <code>hybrid_mem</code> from <code>abl-hybrid_mem-r73</code>. Price row:
 <strong><code>gpt-6.2-sol</code>, standard tier, not the CS3
 table.</strong> $2.00 per 1M input tokens, $10.00 per 1M output tokens,
@@ -1354,23 +1391,23 @@ OpenAI pricing page and prompt-caching guide. Source of the numbers:
 <tbody>
 <tr>
 <td>trim</td>
-<td>stm-trim-r75</td>
-<td>2,426</td>
-<td>68</td>
+<td>stm-trim-r84</td>
+<td>2,624</td>
+<td>70</td>
 <td>1.0</td>
-<td>$994,947</td>
-<td>$298,408</td>
-<td>70.0%</td>
+<td>$1,070,306</td>
+<td>$346,977</td>
+<td>67.6%</td>
 </tr>
 <tr>
 <td>trim</td>
-<td>stm-trim-r75</td>
-<td>2,426</td>
-<td>68</td>
+<td>stm-trim-r84</td>
+<td>2,624</td>
+<td>70</td>
 <td>0.5</td>
-<td>$994,947</td>
-<td>$646,678</td>
-<td>35.0%</td>
+<td>$1,070,306</td>
+<td>$708,642</td>
+<td>33.8%</td>
 </tr>
 <tr>
 <td>hybrid_mem</td>
@@ -1409,9 +1446,9 @@ windows. The hit rate 1.0 is the best case. 0.5 is a cautious case.</li>
 counts tokens a little differently. The tokens come from a 4B local
 model. The dollar figures are an estimate of this volume at
 <code>gpt-6.2-sol</code> prices. A hosted model would write different
-output lengths. The <code>trim</code> row uses Session A of one user (27
-turns), scaled to 60 turns. The <code>hybrid_mem</code> row uses all 60
-turns. The two rows are not measured on the same turns. The
+output lengths. The <code>trim</code> row uses Session A of one user (28
+logged turns), scaled to 60 turns. The <code>hybrid_mem</code> row uses
+all 60 turns. The two rows are not measured on the same turns. The
 duplicate-passage fault adds about 630 input tokens to each KB turn, so
 it raises the <code>hybrid_mem</code> cost.</li>
 </ul>

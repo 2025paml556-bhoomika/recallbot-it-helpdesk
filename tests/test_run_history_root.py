@@ -12,6 +12,8 @@ import json
 import pytest
 
 from src import run_history
+from src.agent import Session
+from src.memory import Memory
 
 
 @pytest.fixture(autouse=True)
@@ -63,6 +65,54 @@ def test_a_run_does_not_load_the_notes_of_an_older_run(tmp_path, monkeypatch):
 
     saved = tmp_path / "r99" / "summary" / "memory" / "U1" / "A.json"
     assert not saved.exists() or "OLD NOTES" not in saved.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("strategy", ["full", "trim", "summary"])
+def test_a_history_run_reads_no_long_term_memory(tmp_path, monkeypatch, strategy):
+    """Facts and episodes are off, so only the window can carry an early turn."""
+    monkeypatch.setattr(run_history, "RUN_ROOT", tmp_path)
+    monkeypatch.setattr(run_history, "RUN_ID", "r99")
+    reads = []
+    real_load = Memory.load
+
+    def spy(self, text, **kwargs):
+        reads.append(kwargs)
+        return real_load(self, text, **kwargs)
+
+    monkeypatch.setattr(Memory, "load", spy)
+
+    run_history.run_strategy(strategy, _turns(), [])
+
+    assert reads, "the run never read memory"
+    for call in reads:
+        assert call["semantic"] is False
+        assert call["episodic"] is False
+        # The log label is still the strategy, not a new config name.
+        assert call["config"] == strategy
+
+
+def test_the_history_uses_keep_only_the_knowledge_base():
+    assert run_history.HISTORY_USES == {"kb": True, "semantic": False, "episodic": False}
+
+
+def test_a_session_takes_the_memory_types_it_is_given(tmp_path):
+    session = Session(
+        "U1", "A", memory=Memory("U1", "A", root=tmp_path), uses={"semantic": False, "episodic": False}
+    )
+
+    assert session.uses == {"kb": True, "semantic": False, "episodic": False}
+    assert session.config is None
+
+
+def test_a_session_refuses_an_unknown_memory_type(tmp_path):
+    with pytest.raises(ValueError):
+        Session("U1", "A", memory=Memory("U1", "A", root=tmp_path), uses={"vector": True})
+
+
+def test_a_session_with_no_uses_still_reads_everything(tmp_path):
+    session = Session("U1", "A", memory=Memory("U1", "A", root=tmp_path))
+
+    assert session.uses == {"kb": True, "semantic": True, "episodic": True}
 
 
 def test_a_run_refuses_a_folder_that_already_exists(tmp_path, monkeypatch):
