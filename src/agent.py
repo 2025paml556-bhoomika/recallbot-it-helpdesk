@@ -410,6 +410,7 @@ class Session:
         memory=None,
         strategy: str = "full",
         config: str | None = None,
+        uses: dict[str, bool] | None = None,
     ) -> None:
         if strategy not in STRATEGIES:
             raise ValueError(f"strategy must be one of {STRATEGIES}, got {strategy!r}")
@@ -422,7 +423,16 @@ class Session:
         # Which memory types this run may read. None means all of them, which
         # is how the page and the tests behave. An ablation run names one.
         self.config = config
-        self.uses = ABLATION_USES.get(config, {"kb": True, "semantic": True, "episodic": True})
+        # A caller may name the memory types itself. A history run does this:
+        # it turns long-term memory off and keeps the config label as the
+        # strategy name, so the log lines stay full, trim or summary.
+        if uses is not None:
+            unknown = set(uses) - {"kb", "semantic", "episodic"}
+            if unknown:
+                raise ValueError(f"unknown memory type in uses: {sorted(unknown)}")
+            self.uses = {"kb": True, "semantic": True, "episodic": True} | dict(uses)
+        else:
+            self.uses = ABLATION_USES.get(config, {"kb": True, "semantic": True, "episodic": True})
         # None logs under the process RUN_ID. A strategy run passes its own.
         self.run_id: str | None = None
         self.turn = 0

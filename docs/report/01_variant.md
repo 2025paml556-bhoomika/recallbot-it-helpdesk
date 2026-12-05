@@ -1,4 +1,4 @@
-# RecallBot V06: corporate IT helpdesk
+﻿# RecallBot V06: corporate IT helpdesk
 
 Bhoomika Bathla, BITS ID 2025paml556. Variant V06. Twist A: multi-user isolation. Window k = 4 turns. Context window 4,096 tokens. Scale 100,000 daily users.
 
@@ -11,14 +11,14 @@ Bhoomika Bathla, BITS ID 2025paml556. Variant V06. Twist A: multi-user isolation
 | Embedding model | `sentence-transformers/all-MiniLM-L6-v2`. 384 dimensions. Mean pooling, then L2 normalisation (`src/embedder.py`). |
 | Index | FAISS `IndexFlatIP`. 77 vectors: 58 chunks of 128 tokens and 19 chunks of 512 tokens. |
 | Hardware | Intel Core i9-13900K (24 cores), 31.8 GB RAM, NVIDIA RTX 3060. Python 3.12. |
-| Judge | The same `qwen3:4b-instruct` model, at temperature 0. Probe verdicts: the last 76 lines of `judge-r73` and 12 lines of `judge-r75`. Rubric ratings: 60 lines of `judge-rep-r78`. |
+| Judge | The same `qwen3:4b-instruct` model, at temperature 0. Probe verdicts: the last 76 lines of `judge-r73` and 18 lines of `judge-r85`. Rubric ratings: 60 lines of `judge-rep-r78`. |
 
 **Runs used in this report.** The log has <<LOG_LINES>> lines when this report was built. The first line is `abl-no_rag-r54`. Lines with a null `config` are build and test lines. The report does not use them.
 
 | Use | Run ids |
 |---|---|
 | 4(a) ablation, 4(b), 3(f) | `abl-<config>-r73` (Session A and Session B in two processes) |
-| 2(b), 2(c) | `stm-full-r75`, `stm-trim-r75`, `stm-summary-r75` |
+| 2(b), 2(c) | `stm-full-r84`, `stm-trim-r84`, `stm-summary-r84` |
 | 3(b) | `hitrate-r69` |
 | 4(c) | `abl-hybrid_mem-r74` (session C) |
 | 4(a) rubric | `judge-rep-r78` (prompt v2). `judge-rep-r77` used prompt v1. It is superseded. |

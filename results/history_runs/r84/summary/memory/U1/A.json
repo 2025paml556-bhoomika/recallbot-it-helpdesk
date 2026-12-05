@@ -1,0 +1,6 @@
+{
+  "user": "U1",
+  "session": "A",
+  "summary": "Notes:  \nUser: Meera Iyer (E-10428), Windows 11, LAP-T14G3, Hyderabad, Finance, Manager: Priya Nair. Home access via Cisco AnyConnect. Calls only after 3 PM.  \nIssue: VPN fails with ERR-VPN-800 (cert check failed). Root cause: clock >5 min off or expired cert. Solution: Auto-sync clock; if persists, re-enrol cert. Ticket to be raised.  \nVisit: Thursday, 4 PM, Hyderabad, Desk 14. Confirmed. Ticket ID not assigned.  \nLaptop refresh cycle: 3 years. Next model: LAP-T14G5 (14\", 32GB RAM, 1TB). Refresh requested over repair.  \nUser satisfied. No further issues reported.  \nClarification: User asked when I last called; no record of call. Bot does not know.",
+  "covered": 26
+}

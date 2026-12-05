@@ -44,6 +44,12 @@ UNKNOWN_ANSWER = "I don't know."
 # in Session B is long-term memory, which is a later step.
 SESSION = "A"
 
+# The memory types a history run may read. Only the knowledge base is on.
+# Semantic and episodic memory are off, so a fact from an early turn can come
+# back only through the window the strategy shows. With them on, the fact
+# store answers every probe and the three strategies cannot differ.
+HISTORY_USES = {"kb": True, "semantic": False, "episodic": False}
+
 # A state probe is answered in the live turn it repeats. See _state_probe.
 STATE_CATEGORY = "S"
 
@@ -76,6 +82,7 @@ def run_strategy(strategy: str, turns: list[dict], probes: list[dict]) -> dict:
         db_path=root / "helpdesk.sqlite",
         memory=Memory("U1", "A", root=root / "memory"),
         strategy=strategy,
+        uses=HISTORY_USES,
     )
     session.run_id = run_id
     for turn in turns:

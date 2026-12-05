@@ -1,10 +1,10 @@
-"""Numbers for report.pdf, computed from logs/calls.jsonl and results/*.csv.
+﻿"""Numbers for report.pdf, computed from logs/calls.jsonl and results/*.csv.
 
 Every table in the report comes from this module. Nothing is typed by hand.
 A grader can run the same command and get the same numbers.
 
     uv run python -m src.report_numbers ablation --run r73
-    uv run python -m src.report_numbers history --run r75
+    uv run python -m src.report_numbers history --run r84
 
 Definitions, as the report states them:
 

@@ -1,4 +1,4 @@
-"""Task 5(a): monthly cost of trim and hybrid_mem, with and without prompt caching.
+﻿"""Task 5(a): monthly cost of trim and hybrid_mem, with and without prompt caching.
 
 Tokens come from logs/calls.jsonl. Prices come from one named row (PRICE).
 Nothing else is typed in by hand.
@@ -60,7 +60,7 @@ OUT_PATH = ROOT / "results" / "cost.csv"
 
 # label in the report -> run id in the log
 RUNS = {
-    "trim": "stm-trim-r75",
+    "trim": "stm-trim-r84",
     "hybrid_mem": "abl-hybrid_mem-r73",
 }
 

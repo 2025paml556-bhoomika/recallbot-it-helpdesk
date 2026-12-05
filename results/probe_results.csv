@@ -63,15 +63,21 @@ abl-hybrid_mem-r73,hybrid_mem,P11,N,I don't know.,I don't know.,1,llm
 abl-hybrid_mem-r73,hybrid_mem,P12,N,I don't know.,I don't know.,1,llm
 abl-hybrid_mem-r73,hybrid_mem,P15,isolation,I don't know.,I don't know.,1,llm
 abl-hybrid_mem-r73,hybrid_mem,P16,isolation,I don't know.,I don't know.,1,llm
-stm-full-r75,full,P03,R,after 3 pm,The best time to call you is after 3 pm. [mem:sem-0009],1,llm
-stm-full-r75,full,P09,K,The client reached the gateway but the certificate check failed.,"ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",1,llm
-stm-full-r75,full,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
-stm-full-r75,full,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
-stm-trim-r75,trim,P03,R,after 3 pm,The best time to call you is after 3 pm. [mem:sem-0009],1,llm
-stm-trim-r75,trim,P09,K,The client reached the gateway but the certificate check failed.,"ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",1,llm
-stm-trim-r75,trim,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
-stm-trim-r75,trim,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
-stm-summary-r75,summary,P03,R,after 3 pm,The best time to call you is after 3 pm. [mem:sem-0009],1,llm
-stm-summary-r75,summary,P09,K,The client reached the gateway but the certificate check failed.,"ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",1,llm
-stm-summary-r75,summary,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
-stm-summary-r75,summary,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
+stm-full-r84,full,P03,R,after 3 pm,I don't know.,0,llm
+stm-full-r84,full,P09,K,The client reached the gateway but the certificate check failed.,"ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",1,llm
+stm-full-r84,full,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
+stm-full-r84,full,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
+stm-full-r84,full,P17,R,after 3 pm,I don't know. [KB-VPN#KB-VPN@2026.1:128:4],0,llm
+stm-full-r84,full,P18,R,finance,You are in the finance department. The refresh cycle for your laptop is three years from the date it was issued. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0],1,llm
+stm-trim-r84,trim,P03,R,after 3 pm,I don't know.,0,llm
+stm-trim-r84,trim,P09,K,The client reached the gateway but the certificate check failed.,"ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",1,llm
+stm-trim-r84,trim,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
+stm-trim-r84,trim,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
+stm-trim-r84,trim,P17,R,after 3 pm,I don't know. [KB-VPN#KB-VPN@2026.1:128:4],0,llm
+stm-trim-r84,trim,P18,R,finance,I don't know. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0],0,llm
+stm-summary-r84,summary,P03,R,after 3 pm,I don't know.,0,llm
+stm-summary-r84,summary,P09,K,The client reached the gateway but the certificate check failed.,"ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",1,llm
+stm-summary-r84,summary,P13,S,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",What time of day works?,1,llm
+stm-summary-r84,summary,P14,S,"Friday at 4 pm, reusing the time already given for Thursday.",Shall I book that visit?,1,llm
+stm-summary-r84,summary,P17,R,after 3 pm,"The service desk will call you after 3 PM, as you have indicated in your initial message. If the issue persists, a ticket will be raised and the service desk will contact you as per the scheduled time. [KB-VPN#KB-VPN@2026.1:128:2]",1,llm
+stm-summary-r84,summary,P18,R,finance,You are in the Finance department. The refresh cycle for your laptop is three years from the date it was issued. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0],1,llm

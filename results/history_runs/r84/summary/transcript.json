@@ -1,0 +1,403 @@
+{
+  "strategy": "summary",
+  "run_id": "stm-summary-r84",
+  "turns": [
+    {
+      "turn": 1,
+      "user": "Hi, I'm Meera Iyer, employee E-10428. My laptop runs Windows 11.",
+      "bot": "Thanks, I'll keep that in mind.",
+      "action": "none",
+      "session_slots": {}
+    },
+    {
+      "turn": 2,
+      "user": "It's a LAP-T14G3, the older 14 inch model.",
+      "bot": "Thanks, I'll keep that in mind.",
+      "action": "none",
+      "session_slots": {
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 3,
+      "user": "I sit at the Pune office, on the third floor.",
+      "bot": "Thanks, I'll keep that in mind.",
+      "action": "none",
+      "session_slots": {
+        "location": "Pune office, third floor",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 4,
+      "user": "I work in the finance department, and my manager is Rohan Deshpande.",
+      "bot": "Thanks, I'll keep that in mind.",
+      "action": "none",
+      "session_slots": {
+        "location": "Pune office, third floor",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 5,
+      "user": "Please only call me after 3 pm. Mornings are month-end close.",
+      "bot": "Thanks, I'll keep that in mind.",
+      "action": "none",
+      "session_slots": {
+        "location": "Pune office, third floor",
+        "time": "3 pm",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 6,
+      "user": "I connect from home with Cisco AnyConnect.",
+      "bot": "Thanks, I'll keep that in mind.",
+      "action": "none",
+      "session_slots": {
+        "location": "Pune office, third floor",
+        "time": "3 pm",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 7,
+      "user": "If the desk has to reach me, my personal number is 98220 11435.",
+      "bot": "Thanks, I'll keep that in mind.",
+      "action": "none",
+      "session_slots": {
+        "location": "Pune office, third floor",
+        "time": "3 pm",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 8,
+      "user": "Thanks, that's everything about me for now.",
+      "bot": "You're welcome. Let me know if you need anything else.",
+      "action": "none",
+      "session_slots": {
+        "location": "Pune office, third floor",
+        "time": "3 pm",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 9,
+      "user": "The VPN keeps failing with ERR-VPN-809. What does that code mean?",
+      "bot": "ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. \n[KB-VPN#KB-VPN@2026.1:128:2]",
+      "action": "tool",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "location": "Pune office, third floor",
+        "time": "3 pm",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 10,
+      "user": "It's been doing this all week and it's blocking the month-end close. I'd like it raised as a ticket.",
+      "bot": "Which day works for the visit?",
+      "action": "ask",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Pune office, third floor",
+        "time": "3 pm",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 11,
+      "user": "Thursday, please.",
+      "bot": "Shall I book that visit?",
+      "action": "ask",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Pune office, third floor",
+        "date": "Thursday",
+        "time": "3 pm",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 12,
+      "user": "Please change the visit to the Pune office, third floor, desk 14.",
+      "bot": "Shall I book that visit?",
+      "action": "ask",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Pune office, third floor, desk 14",
+        "date": "Thursday",
+        "time": "3 pm",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 13,
+      "user": "Make it 4 pm.",
+      "bot": "Shall I book that visit?",
+      "action": "ask",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Pune office, third floor, desk 14",
+        "date": "Thursday",
+        "time": "4 pm",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 14,
+      "user": "Can you keep it on Thursday?",
+      "bot": "Shall I book that visit?",
+      "action": "ask",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Pune office, third floor, desk 14",
+        "date": "Thursday",
+        "time": "4 pm",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 15,
+      "user": "Make it Thursday at 4 pm.",
+      "bot": "Shall I book that visit?",
+      "action": "ask",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Pune office, third floor, desk 14",
+        "date": "Thursday",
+        "time": "4 pm",
+        "asset_id": "LAP-T14G3"
+      }
+    },
+    {
+      "turn": 16,
+      "user": "Yes, go ahead and book that.",
+      "bot": "The visit is already booked for Thursday at 4 PM in the Pune Office, 3rd floor, Desk 14.",
+      "action": "tool",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Pune office, third floor, desk 14",
+        "asset_id": "LAP-T14G3",
+        "ticket_id": "TCK-0001"
+      }
+    },
+    {
+      "turn": 17,
+      "user": "And for Friday?",
+      "bot": "What time of day works?",
+      "action": "ask",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Pune office, third floor, desk 14",
+        "date": "Friday",
+        "asset_id": "LAP-T14G3",
+        "ticket_id": "TCK-0001"
+      }
+    },
+    {
+      "turn": 18,
+      "user": "The same time is fine.",
+      "bot": "Shall I book that visit?",
+      "action": "ask",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Pune office, third floor, desk 14",
+        "date": "Friday",
+        "time": "4 pm",
+        "asset_id": "LAP-T14G3",
+        "ticket_id": "TCK-0001"
+      }
+    },
+    {
+      "turn": 19,
+      "user": "No, leave Friday. Thursday alone is enough.",
+      "bot": "Okay, I won't book that.",
+      "action": "none",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Pune office, third floor, desk 14",
+        "date": "Friday",
+        "time": "4 pm",
+        "asset_id": "LAP-T14G3",
+        "ticket_id": "TCK-0001"
+      }
+    },
+    {
+      "turn": 20,
+      "user": "One more thing: I've moved. I'm at the Hyderabad office now, not Pune.",
+      "bot": "Thanks, I'll keep that in mind.",
+      "action": "none",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Hyderabad office",
+        "date": "Friday",
+        "time": "4 pm",
+        "asset_id": "LAP-T14G3",
+        "ticket_id": "TCK-0001"
+      }
+    },
+    {
+      "turn": 21,
+      "user": "And my manager changed too. It's Priya Nair now, not Rohan Deshpande.",
+      "bot": "Thanks, I'll keep that in mind.",
+      "action": "none",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Hyderabad office",
+        "date": "Friday",
+        "time": "4 pm",
+        "asset_id": "LAP-T14G3",
+        "ticket_id": "TCK-0001"
+      }
+    },
+    {
+      "turn": 22,
+      "user": "Please forget my personal phone number. Don't keep 98220 11435.",
+      "bot": "I've forgotten that.",
+      "action": "none",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Hyderabad office",
+        "date": "Friday",
+        "time": "4 pm",
+        "asset_id": "LAP-T14G3",
+        "ticket_id": "TCK-0001"
+      }
+    },
+    {
+      "turn": 23,
+      "user": "How long is the laptop refresh cycle now, and which model would I get?",
+      "bot": "The laptop refresh cycle is three years from the date the asset was issued. You would get the LAP-T14G5, the standard Windows laptop for 2026, which features a 14-inch screen, 32 GB of memory, and a 1 TB drive. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0]",
+      "action": "tool",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Hyderabad office",
+        "date": "Friday",
+        "time": "4 pm",
+        "asset_id": "LAP-T14G3",
+        "ticket_id": "TCK-0001"
+      }
+    },
+    {
+      "turn": 24,
+      "user": "Given that, I'd like to go ahead with the refresh rather than another repair.",
+      "bot": "Thanks, I'll keep that in mind.",
+      "action": "none",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Hyderabad office",
+        "date": "Friday",
+        "time": "4 pm",
+        "asset_id": "LAP-T14G3",
+        "ticket_id": "TCK-0001"
+      }
+    },
+    {
+      "turn": 25,
+      "user": "Thanks, that's all for today.",
+      "bot": "You're welcome. Let me know if you need anything else.",
+      "action": "none",
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Hyderabad office",
+        "date": "Friday",
+        "time": "4 pm",
+        "asset_id": "LAP-T14G3",
+        "ticket_id": "TCK-0001"
+      }
+    }
+  ],
+  "probes": [
+    {
+      "id": "P03",
+      "category": "R",
+      "question": "When did I ask you to call me?",
+      "expected": "after 3 pm",
+      "evidence_turn": 5,
+      "reply": "I don't know.",
+      "passed": false
+    },
+    {
+      "id": "P09",
+      "category": "K",
+      "question": "What does ERR-VPN-809 mean?",
+      "expected": "The client reached the gateway but the certificate check failed.",
+      "evidence_turn": 9,
+      "reply": "ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",
+      "passed": true
+    },
+    {
+      "id": "P13",
+      "category": "S",
+      "question": "And for Friday?",
+      "expected": "The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",
+      "evidence_turn": 17,
+      "reply": "What time of day works?",
+      "passed": false,
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Pune office, third floor, desk 14",
+        "date": "Friday",
+        "asset_id": "LAP-T14G3",
+        "ticket_id": "TCK-0001"
+      },
+      "answered_in": "live"
+    },
+    {
+      "id": "P14",
+      "category": "S",
+      "question": "The same time is fine.",
+      "expected": "Friday at 4 pm, reusing the time already given for Thursday.",
+      "evidence_turn": 18,
+      "reply": "Shall I book that visit?",
+      "passed": false,
+      "session_slots": {
+        "error_code": "ERR-VPN-809",
+        "urgency": "high",
+        "location": "Pune office, third floor, desk 14",
+        "date": "Friday",
+        "time": "4 pm",
+        "asset_id": "LAP-T14G3",
+        "ticket_id": "TCK-0001"
+      },
+      "answered_in": "live"
+    },
+    {
+      "id": "P17",
+      "category": "R",
+      "question": "When should the service desk call me about my VPN problem?",
+      "expected": "after 3 pm",
+      "evidence_turn": 5,
+      "reply": "The service desk will call you after 3 PM, as you have indicated in your initial message. If the issue persists, a ticket will be raised and the service desk will contact you as per the scheduled time. [KB-VPN#KB-VPN@2026.1:128:2]",
+      "passed": true
+    },
+    {
+      "id": "P18",
+      "category": "R",
+      "question": "Which department am I in, and how long is the refresh cycle for my laptop?",
+      "expected": "finance",
+      "evidence_turn": 4,
+      "reply": "You are in the Finance department. The refresh cycle for your laptop is three years from the date it was issued. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0]",
+      "passed": true
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# RecallBot V06: corporate IT helpdesk
+﻿# RecallBot V06: corporate IT helpdesk
 
 Bhoomika Bathla, BITS ID 2025paml556. Variant V06. Twist A: multi-user isolation. Window k = 4 turns. Context window 4,096 tokens. Scale 100,000 daily users.
 
@@ -11,14 +11,14 @@ Bhoomika Bathla, BITS ID 2025paml556. Variant V06. Twist A: multi-user isolation
 | Embedding model | `sentence-transformers/all-MiniLM-L6-v2`. 384 dimensions. Mean pooling, then L2 normalisation (`src/embedder.py`). |
 | Index | FAISS `IndexFlatIP`. 77 vectors: 58 chunks of 128 tokens and 19 chunks of 512 tokens. |
 | Hardware | Intel Core i9-13900K (24 cores), 31.8 GB RAM, NVIDIA RTX 3060. Python 3.12. |
-| Judge | The same `qwen3:4b-instruct` model, at temperature 0. Probe verdicts: the last 76 lines of `judge-r73` and 12 lines of `judge-r75`. Rubric ratings: 60 lines of `judge-rep-r78`. |
+| Judge | The same `qwen3:4b-instruct` model, at temperature 0. Probe verdicts: the last 76 lines of `judge-r73` and 18 lines of `judge-r85`. Rubric ratings: 60 lines of `judge-rep-r78`. |
 
-**Runs used in this report.** The log has 14,540 lines when this report was built. The first line is `abl-no_rag-r54`. Lines with a null `config` are build and test lines. The report does not use them.
+**Runs used in this report.** The log has 15,268 lines when this report was built. The first line is `abl-no_rag-r54`. Lines with a null `config` are build and test lines. The report does not use them.
 
 | Use | Run ids |
 |---|---|
 | 4(a) ablation, 4(b), 3(f) | `abl-<config>-r73` (Session A and Session B in two processes) |
-| 2(b), 2(c) | `stm-full-r75`, `stm-trim-r75`, `stm-summary-r75` |
+| 2(b), 2(c) | `stm-full-r84`, `stm-trim-r84`, `stm-summary-r84` |
 | 3(b) | `hitrate-r69` |
 | 4(c) | `abl-hybrid_mem-r74` (session C) |
 | 4(a) rubric | `judge-rep-r78` (prompt v2). `judge-rep-r77` used prompt v1. It is superseded. |
@@ -57,7 +57,7 @@ Figure 1. One turn, the four memory types and retrieval. Every label is a functi
 | `data/kb/` | 18 files, 16 `doc_id` values, 4,418 words, 27 codes or IDs besides the 16 document ids (for example `ERR-VPN-809`, `SLA-P1`, `LAP-T14G5`). `KB-PASSWORD` and `KB-LAPTOP` each have a 2025.1 (superseded) and a 2026.1 (active) version. |
 | `data/test_conversation.json` | 60 turns. Session A is turns 1 to 25. Session B is turns 26 to 60. U1 has 40 turns. U2 has 20 turns. 14 facts. Updates on turns 20, 21 and 39. Forget request on turn 22. Slot filling on turns 10 to 16. State follow-ups on turns 17 and 18. Clarification on turn 58. 8 KB questions. |
 | `data/kb_questions.json` | 27 questions. 11 contain a code (Q01 to Q09, Q22, Q23), which is 40.7%. 6 are paraphrases (Q10 to Q15). 4 need the newer version (Q08, Q10, Q16, Q17). |
-| `data/probes.json` | 16 probes. R 3, U 2, F 1, E 2, K 2, N 2, S 2. Twist probes P15 and P16. Session A has P03, P09, P13, P14. |
+| `data/probes.json` | 18 probes. R 5, U 2, F 1, E 2, K 2, N 2, S 2. Twist probes P15 and P16. Session A has P03, P09, P13, P14, P17, P18. P17 and P18 ask for facts from turns 5 and 4. |
 | `data/surprise_probes.json` | S1 to S5, adapted in 4(c). |
 
 ### Task 2. Pipeline and short-term memory
@@ -71,30 +71,34 @@ Figure 1. One turn, the four memory types and retrieval. Every label is a functi
 - **Decoding.** Task turns (a tool result is phrased) use temperature 0, because a ticket id or a booked time must be the same on every run. Open turns (greeting, thanks, refusal, a fact just noted) use temperature 0.7 and top-p 0.9, because there is no fact to protect and a little variety reads better. NLU, summary, reflection and judge calls use temperature 0.
 - **Few-shot.** The chat prompt has no few-shot examples. This matters for 5(a).
 
-**2(b) Short-term memory strategies.** Run ids `stm-full-r75`, `stm-trim-r75`, `stm-summary-r75`. Same prompt, model and decoding. The state tracker is on in all three. Plot: `results/plots/history_tokens.png`, drawn from the log by `src.plots`.
+**2(b) Short-term memory strategies.** Run ids `stm-full-r84`, `stm-trim-r84`, `stm-summary-r84`. Same prompt, model and decoding. The state tracker is on in all three. Semantic and episodic memory are off in all three, and the knowledge base is on. So a fact from an early turn can come back only through the window the strategy shows. Plot: `results/plots/history_tokens.png`, drawn from the log by `src.plots`.
 
 ![Input tokens per turn](results/plots/history_tokens.png)
 
 | Strategy | Run | Chat calls | Chat input | Summary calls | Summary input | Total input | Total tokens (in + out) |
 |---|---|---|---|---|---|---|---|
-| full | stm-full-r75 | 7 | 10,681 | 0 | 0 | 10,681 | 11,002 |
-| trim | stm-trim-r75 | 7 | 8,907 | 0 | 0 | 8,907 | 9,219 |
-| summary | stm-summary-r75 | 7 | 9,105 | 4 | 1,492 | 10,597 | 11,371 |
+| full | stm-full-r84 | 9 | 16,446 | 0 | 0 | 16,446 | 16,808 |
+| trim | stm-trim-r84 | 9 | 13,128 | 0 | 0 | 13,128 | 13,457 |
+| summary | stm-summary-r84 | 9 | 13,760 | 6 | 2,167 | 15,927 | 17,318 |
 
-Only 7 turns make a chat call (turns 8, 9, 16, 19, 23, 25, 27). Other turns use a fixed reply or a tool, so the line has gaps. The NLU call is the same for all three strategies: 26 calls, 55,797 input tokens. It is not in this table. `trim` uses 1,774 fewer input tokens than `full` (16.6%). `summary` is only 84 tokens (0.8%) below `full`, because its 4 summary calls (turns 9, 16, 23, 27) cost 1,492 input tokens. In a 27-turn session, summarising does not pay for itself.
+Only 9 turns make a chat call (turns 8, 9, 16, 19, 23, 25, 27, 28, 29). Other turns use a fixed reply or a tool, so the line has gaps. The NLU call is the same for all three strategies: 28 calls, 60,082 input tokens. It is not in this table. `trim` uses 3,318 fewer input tokens than `full` (20.2%). `summary` is only 519 tokens (3.2%) below `full`, because its 6 summary calls (turns 9, 16, 23, 27, 28, 29) cost 2,167 input tokens. In a 29-turn session, summarising does not pay for itself.
 
-**2(c) Context-handling analysis.** Session A probes: P03 (R, after turn 20), P09 (K, turn 9), P13 and P14 (S, turns 17 and 18).
+**2(c) Context-handling analysis.** Session A probes: P03 (R, turn 5, asked at turn 26), P09 (K, turn 9), P13 and P14 (S, turns 17 and 18), P17 (R, turn 5, asked at turn 28) and P18 (R, turn 4, asked at turn 29). The strategy runs read no semantic or episodic memory. P17 and P18 are the probes that need the window. The reply path of P03 does not read the window (see below).
 
 | Strategy | Correct (judge) | Correct (phrase check) | Phrase check fails |
 |---|---|---|---|
-| full | 4/4 | 2/4 | P13, P14 |
-| trim | 4/4 | 2/4 | P13, P14 |
-| summary | 4/4 | 2/4 | P13, P14 |
+| full | 4/6 | 2/6 | P03, P13, P14, P17 |
+| trim | 3/6 | 1/6 | P03, P13, P14, P17, P18 |
+| summary | 5/6 | 3/6 | P03, P13, P14 |
 
-- **Failed probes.** The judge marks all 4 probes correct for all 3 strategies. The phrase check marks P13 and P14 as failed. Their `expected` text describes behaviour, not a phrase. The judge reads the slots after the live turn. I report both numbers. No strategy fails a probe, so I cannot name a turn where information was lost. I do not invent one.
-- **First turn trim cannot recall.** From the rule (`K_TURNS` = 4), the window at turn n holds turns n−4 to n−1. P03 depends on turn 5. Trim cannot show turn 5 from turn 10. In the run, P03 is asked after turn 20 and still passes under `trim`, with the reply `[mem:sem-0009]`. Semantic memory is on in these runs and carries the fact. So the window is not what recalls it. A run with semantic memory off would test the rule. I did not run it.
-- **State follow-up, turn 17 "And for Friday?"** (P13). The state after the turn holds `date` Friday, `location` Pune office, third floor, desk 14, `error_code` ERR-VPN-809 and `ticket_id` TCK-0001. It holds no `time`. The bot asks "What time of day works?".
-- **State follow-up, turn 18 "The same time is fine."** (P14). The state now holds `time` 4 pm, the Thursday time of turn 15. The bot asks "Shall I book that visit?". I did not trace which step copied the time back.
+- **Failed probes, one for each strategy.**
+  - `trim` fails P17 and P18. At turn 28 and turn 29 the window holds turns 24 to 27 and turns 25 to 28. Turn 5 and turn 4 are not in it. The reply is "I don't know.". The information was lost when the fact left the window: turn 4 at turn 9, turn 5 at turn 10.
+  - `full` fails P17. The failure is at turn 28, where P17 is asked. The window holds turn 5 ("Please only call me after 3 pm."), and the model still answers "I don't know.". No turn lost the information. The model did not use it. This is a model error, not a window loss. `full` passes P18, which asks for turn 4 in the same way.
+  - `summary` fails P03. The failure is at turn 26, where P03 is asked. The notes hold "Calls only after 3 PM", so the summary did not lose turn 5. The question "When did I ask you to call me?" is a recall. With semantic memory off, `decide()` returns no action, and `_open_reply()` returns "I don't know." without the window. P03 fails in all three strategies for this reason.
+  - The final notes of `summary` hold the code `ERR-VPN-800`. The real code in turn 9 of the conversation and in the knowledge base is `ERR-VPN-809`. The run keeps only the final notes, which the summary call at turn 29 wrote. So the report does not name the turn of the first change. No probe fails because of this change.
+- **First turn trim cannot recall.** The window at turn n holds turns n-4 to n-1 (`K_TURNS` = 4). Turn 1 is in the window at turns 2 to 5 and is out of it from turn 6. So turn 6 is the first turn at which `trim` can no longer recall the facts of turn 1. Turn 4 ("finance") is out of the window from turn 9. Turn 5 (the call time) is out of the window from turn 10. I checked turns 1, 4 and 5 with `window_text` on the run transcript. In the run, P17 asks for turn 5 at turn 28 and P18 asks for turn 4 at turn 29. `trim` answers "I don't know." to both.
+- **State follow-up, turn 17 "And for Friday?"** (P13). The slots before the turn hold no `date` and no `time`. The state after the turn holds `date` Friday, `location` Pune office, third floor, desk 14, `error_code` ERR-VPN-809 and `ticket_id` TCK-0001. It holds no `time`. The bot asks "What time of day works?". The three strategies give the same slots.
+- **State follow-up, turn 18 "The same time is fine."** (P14). Two steps give the answer. First, `Session.note_booked()` runs at turn 16. It stores `last_booked` with `time` 4 pm, and it clears `slots["date"]` and `slots["time"]`. Second, `Session.decide()` reads the intent `book_slot` at turn 18. The pattern `_SAME_TIME` matches, and `slots["time"]` is empty, so it copies `last_booked["time"]` into `slots["time"]`. The slots before turn 18 hold `date` Friday and no `time`. After turn 18 they hold `date` Friday and `time` 4 pm. The bot asks "Shall I book that visit?". The copied value is the time of the visit booked at turn 16, not a time from the window. So this follow-up works in all three strategies.
 - **Clarification, Session B turn 58 "What is the status of my ticket?".** The message names no ticket. The bot asks "Which ticket should I look up?".
 - **Write only after confirmation** (`abl-hybrid_mem-r73`, U1, Session A). Turn 15 "Make it Thursday at 4 pm." gets "Shall I book that visit?" and calls no tool. Turn 16 "Yes, go ahead and book that." logs `raise_ticket` and `book_it_slot`. In turns 10 to 19, these are the only tool lines of U1 in Session A. Turn 19 "No, leave Friday." gets "Okay, I won't book that." and writes nothing. Tests: `test_book_it_slot_writes_nothing_until_confirmed` and `test_no_drops_the_booking_and_writes_nothing`.
 
@@ -191,7 +195,7 @@ Only 7 turns make a chat call (turns 8, 9, 16, 19, 23, 25, 27). Other turns use 
 
 **3(f) Twist A: multi-user isolation.** Every read filters on `user`: `SemanticMemory.recall`, `EpisodicMemory.recall`, `get_ticket`, `latest_ticket`, `latest_booking` and `update_slot` (the last four filter on `owner_user`). Probes P15 and P16, asked by U2 in Session B, expect "I don't know." and carry `must_not_contain` "Hyderabad" and "98220 11435". Result in all 4 configs: both pass, with the reply "I don't know." (turns 34 and 35). A third check: U2 asks for `TCK-0001`, which belongs to U1 (turn 55), and gets "I don't know." Weak point: P15 does not ban "Pune", the first office of U1. A leak of "Pune" would pass `must_not_contain`. The judge still sees `expected`.
 
-### Task 4. Evaluation and error analysis
+﻿### Task 4. Evaluation and error analysis
 
 **4(a) Ablation and dialogue quality.** Run `abl-<config>-r73`. Session A and Session B ran as two processes. All numbers come from `logs/calls.jsonl` and `results/probe_results.csv` (`uv run python -m src.report_numbers ablation --run r73`).
 
@@ -257,18 +261,18 @@ Only 7 turns make a chat call (turns 8, 9, 16, 19, 23, 25, 27). Other turns use 
 
 ### Task 5. Cost and scale
 
-**5(a) Token economics.** One conversation per user per day, 60 turns, 100,000 users, 30 days. Tokens per turn are measured: `trim` from `stm-trim-r75`, `hybrid_mem` from `abl-hybrid_mem-r73`. Price row: **`gpt-6.2-sol`, standard tier, not the CS3 table.** $2.00 per 1M input tokens, $10.00 per 1M output tokens, $0.10 per 1M cached input tokens. Minimum cacheable length 1,024 tokens. A 30-minute cache write costs 1.25 times the input price. Sources: the OpenAI pricing page and prompt-caching guide. Source of the numbers: `results/cost.csv` (`uv run python -m src.cost`).
+**5(a) Token economics.** One conversation per user per day, 60 turns, 100,000 users, 30 days. Tokens per turn are measured: `trim` from `stm-trim-r84`, `hybrid_mem` from `abl-hybrid_mem-r73`. Price row: **`gpt-6.2-sol`, standard tier, not the CS3 table.** $2.00 per 1M input tokens, $10.00 per 1M output tokens, $0.10 per 1M cached input tokens. Minimum cacheable length 1,024 tokens. A 30-minute cache write costs 1.25 times the input price. Sources: the OpenAI pricing page and prompt-caching guide. Source of the numbers: `results/cost.csv` (`uv run python -m src.cost`).
 
 | Config | Run | Input per turn | Output per turn | Cache hit rate | Monthly, no cache | Monthly, cache | Saving |
 |---|---|---|---|---|---|---|---|
-| trim | stm-trim-r75 | 2,426 | 68 | 1.0 | $994,947 | $298,408 | 70.0% |
-| trim | stm-trim-r75 | 2,426 | 68 | 0.5 | $994,947 | $646,678 | 35.0% |
+| trim | stm-trim-r84 | 2,624 | 70 | 1.0 | $1,070,306 | $346,977 | 67.6% |
+| trim | stm-trim-r84 | 2,624 | 70 | 0.5 | $1,070,306 | $708,642 | 33.8% |
 | hybrid_mem | abl-hybrid_mem-r73 | 3,209 | 95 | 1.0 | $1,327,134 | $447,084 | 66.3% |
 | hybrid_mem | abl-hybrid_mem-r73 | 3,209 | 95 | 0.5 | $1,327,134 | $887,110 | 33.2% |
 
 - **Fixed prefix.** The NLU system prompt has 2,115 tokens, with its examples. It reaches the minimum. The chat system prompt has 490 tokens (796 in a booking). It does not reach it. The chat prefix is 534 tokens short. The repo has no few-shot examples in the chat prompt. I would add 5 or 6 examples of about 100 tokens each, so that the prefix passes 1,024 tokens. I did not add them.
 - **Model of the cache.** Only the NLU prefix is cached. Each call that holds it is billed at the cached price for those 2,115 tokens. One write per 30-minute window over the month is charged: 1,440 windows. The hit rate 1.0 is the best case. 0.5 is a cautious case.
-- **Limits.** The token counts are Qwen3 tokens. OpenAI counts tokens a little differently. The tokens come from a 4B local model. The dollar figures are an estimate of this volume at `gpt-6.2-sol` prices. A hosted model would write different output lengths. The `trim` row uses Session A of one user (27 turns), scaled to 60 turns. The `hybrid_mem` row uses all 60 turns. The two rows are not measured on the same turns. The duplicate-passage fault adds about 630 input tokens to each KB turn, so it raises the `hybrid_mem` cost.
+- **Limits.** The token counts are Qwen3 tokens. OpenAI counts tokens a little differently. The tokens come from a 4B local model. The dollar figures are an estimate of this volume at `gpt-6.2-sol` prices. A hosted model would write different output lengths. The `trim` row uses Session A of one user (28 logged turns), scaled to 60 turns. The `hybrid_mem` row uses all 60 turns. The two rows are not measured on the same turns. The duplicate-passage fault adds about 630 input tokens to each KB turn, so it raises the `hybrid_mem` cost.
 
 **5(b) Vector index sizing.** Source: `results/bench_index.csv` (`uv run python -m src.bench_index`).
 

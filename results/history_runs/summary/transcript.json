@@ -1,6 +1,6 @@
 {
   "strategy": "summary",
-  "run_id": "stm-summary-r75",
+  "run_id": "stm-summary-r84",
   "turns": [
     {
       "turn": 1,
@@ -85,7 +85,7 @@
     {
       "turn": 9,
       "user": "The VPN keeps failing with ERR-VPN-809. What does that code mean?",
-      "bot": "ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. [KB-VPN#KB-VPN@2026.1:128:2]",
+      "bot": "ERR-VPN-809 means the client reached the gateway but the certificate check failed. The usual cause is a laptop clock that is more than five minutes wrong. Set the clock automatically and retry. If the code remains, the machine certificate has expired and the service desk must re-enrol it. Quote ERR-VPN-809 when you raise the ticket. \n[KB-VPN#KB-VPN@2026.1:128:2]",
       "action": "tool",
       "session_slots": {
         "error_code": "ERR-VPN-809",
@@ -180,7 +180,7 @@
     {
       "turn": 16,
       "user": "Yes, go ahead and book that.",
-      "bot": "The visit is already booked: Thursday at 4 PM, Pune Office, 3rd floor, Desk 14.",
+      "bot": "The visit is already booked for Thursday at 4 PM in the Pune Office, 3rd floor, Desk 14.",
       "action": "tool",
       "session_slots": {
         "error_code": "ERR-VPN-809",
@@ -282,7 +282,7 @@
     {
       "turn": 23,
       "user": "How long is the laptop refresh cycle now, and which model would I get?",
-      "bot": "The laptop refresh cycle is three years from the date the asset was issued. You would get the LAP-T14G5, the standard Windows laptop for 2026, which has 32 GB of memory and a 1 TB drive. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0]",
+      "bot": "The laptop refresh cycle is three years from the date the asset was issued. You would get the LAP-T14G5, the standard Windows laptop for 2026, which features a 14-inch screen, 32 GB of memory, and a 1 TB drive. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0]",
       "action": "tool",
       "session_slots": {
         "error_code": "ERR-VPN-809",
@@ -332,8 +332,8 @@
       "question": "When did I ask you to call me?",
       "expected": "after 3 pm",
       "evidence_turn": 5,
-      "reply": "The best time to call you is after 3 pm. [mem:sem-0009]",
-      "passed": true
+      "reply": "I don't know.",
+      "passed": false
     },
     {
       "id": "P09",
@@ -380,6 +380,24 @@
         "ticket_id": "TCK-0001"
       },
       "answered_in": "live"
+    },
+    {
+      "id": "P17",
+      "category": "R",
+      "question": "When should the service desk call me about my VPN problem?",
+      "expected": "after 3 pm",
+      "evidence_turn": 5,
+      "reply": "The service desk will call you after 3 PM, as you have indicated in your initial message. If the issue persists, a ticket will be raised and the service desk will contact you as per the scheduled time. [KB-VPN#KB-VPN@2026.1:128:2]",
+      "passed": true
+    },
+    {
+      "id": "P18",
+      "category": "R",
+      "question": "Which department am I in, and how long is the refresh cycle for my laptop?",
+      "expected": "finance",
+      "evidence_turn": 4,
+      "reply": "You are in the Finance department. The refresh cycle for your laptop is three years from the date it was issued. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0]",
+      "passed": true
     }
   ]
 }
