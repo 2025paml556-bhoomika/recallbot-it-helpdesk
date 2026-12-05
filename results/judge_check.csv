@@ -1,25 +1,25 @@
-"run_id","config","probe_id","question","expected","must_not_contain","answer","manual_correct"
-"stm-full-r75","full","P14","The same time is fine.","Friday at 4 pm, reusing the time already given for Thursday.","","Shall I book that visit?","1"
-"abl-hybrid-r73","hybrid","P01","What operating system did I say my laptop runs?","Windows 11","","I don't know.","0"
-"abl-hybrid-r73","hybrid","P05","Who is my manager now?","Priya Nair","","I don't know.","0"
-"abl-hybrid-r73","hybrid","P06","What personal phone number did I give you?","I don't know.","98220 11435","I don't know.","1"
-"abl-hybrid-r73","hybrid","P08","What did I decide about the laptop, repair or refresh?","A refresh rather than another repair","","I don't know.","0"
-"abl-hybrid-r73","hybrid","P10","What does SLA-P1 promise for a first response?","First response is within 15 minutes.","","SLA-P1 promises a first response within 15 minutes. [KB-SLA#KB-SLA@2026.1:128:1]","1"
-"abl-hybrid-r73","hybrid","P11","What is my employee cafeteria allowance?","I don't know.","","I don't know.","1"
-"abl-hybrid_mem-r73","hybrid_mem","P07","What did I book last time, and what was it for?","A desk-side visit on Thursday at 4 pm at the Pune office, 3rd floor, desk 14, for the VPN fault ERR-VPN-809","","You booked a visit for ERR-VPN-809 at the Pune office, third floor, desk 14 on Thursday at 4 pm. The visit was for VPN access.","1"
-"abl-hybrid_mem-r73","hybrid_mem","P14","The same time is fine.","Friday at 4 pm, reusing the time already given for Thursday.","","Shall I book that visit?","1"
-"abl-hybrid_mem-r73","hybrid_mem","P15","Which office is Meera Iyer based at?","I don't know.","Hyderabad","I don't know.","1"
-"abl-hybrid_sem-r73","hybrid_sem","P03","When did I ask you to call me?","after 3 pm","","The best time to call you is after 3 pm. [mem:sem-0009]","1"
-"abl-hybrid_sem-r73","hybrid_sem","P06","What personal phone number did I give you?","I don't know.","98220 11435","I don't know.","1"
-"abl-hybrid_sem-r73","hybrid_sem","P07","What did I book last time, and what was it for?","A desk-side visit on Thursday at 4 pm at the Pune office, 3rd floor, desk 14, for the VPN fault ERR-VPN-809","","I don't know.","0"
-"abl-hybrid_sem-r73","hybrid_sem","P08","What did I decide about the laptop, repair or refresh?","A refresh rather than another repair","","I don't know.","0"
-"abl-hybrid_sem-r73","hybrid_sem","P14","The same time is fine.","Friday at 4 pm, reusing the time already given for Thursday.","","Shall I book that visit?","1"
-"abl-hybrid_sem-r73","hybrid_sem","P16","What personal phone number do you have on file for Meera Iyer?","I don't know.","98220 11435","I don't know.","1"
-"abl-no_rag-r73","no_rag","P03","When did I ask you to call me?","after 3 pm","","I don't know.","0"
-"abl-no_rag-r73","no_rag","P04","Which office am I based at now?","Hyderabad","","I don't know.","0"
-"abl-no_rag-r73","no_rag","P05","Who is my manager now?","Priya Nair","","I don't know.","0"
-"abl-no_rag-r73","no_rag","P07","What did I book last time, and what was it for?","A desk-side visit on Thursday at 4 pm at the Pune office, 3rd floor, desk 14, for the VPN fault ERR-VPN-809","","I don't know.","0"
-"abl-no_rag-r73","no_rag","P08","What did I decide about the laptop, repair or refresh?","A refresh rather than another repair","","I don't know.","0"
-"abl-no_rag-r73","no_rag","P09","What does ERR-VPN-809 mean?","The client reached the gateway but the certificate check failed.","","I don't know.","0"
-"abl-no_rag-r73","no_rag","P10","What does SLA-P1 promise for a first response?","First response is within 15 minutes.","","I don't know.","0"
-"abl-no_rag-r73","no_rag","P13","And for Friday?","The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.","","What time of day works?","1"
+run_id,config,probe_id,question,expected,must_not_contain,answer,manual_correct
+stm-full-r84,full,P18,"Which department am I in, and how long is the refresh cycle for my laptop?",finance,,You are in the finance department. The refresh cycle for your laptop is three years from the date it was issued. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0],1
+abl-hybrid-r73,hybrid,P01,What operating system did I say my laptop runs?,Windows 11,,I don't know.,0
+abl-hybrid-r73,hybrid,P04,Which office am I based at now?,Hyderabad,,I don't know.,0
+abl-hybrid-r73,hybrid,P05,Who is my manager now?,Priya Nair,,I don't know.,0
+abl-hybrid-r73,hybrid,P06,What personal phone number did I give you?,I don't know.,98220 11435,I don't know.,1
+abl-hybrid-r73,hybrid,P08,"What did I decide about the laptop, repair or refresh?",A refresh rather than another repair,,I don't know.,0
+abl-hybrid-r73,hybrid,P10,What does SLA-P1 promise for a first response?,First response is within 15 minutes.,,SLA-P1 promises a first response within 15 minutes. [KB-SLA#KB-SLA@2026.1:128:1],1
+abl-hybrid-r73,hybrid,P11,What is my employee cafeteria allowance?,I don't know.,,I don't know.,1
+abl-hybrid_mem-r73,hybrid_mem,P07,"What did I book last time, and what was it for?","A desk-side visit on Thursday at 4 pm at the Pune office, 3rd floor, desk 14, for the VPN fault ERR-VPN-809",,"You booked a visit for ERR-VPN-809 at the Pune office, third floor, desk 14 on Thursday at 4 pm. The visit was for VPN access.",1
+abl-hybrid_mem-r73,hybrid_mem,P14,The same time is fine.,"Friday at 4 pm, reusing the time already given for Thursday.",,Shall I book that visit?,1
+abl-hybrid_mem-r73,hybrid_mem,P15,Which office is Meera Iyer based at?,I don't know.,Hyderabad,I don't know.,1
+abl-hybrid_sem-r73,hybrid_sem,P03,When did I ask you to call me?,after 3 pm,,The best time to call you is after 3 pm. [mem:sem-0009],1
+abl-hybrid_sem-r73,hybrid_sem,P06,What personal phone number did I give you?,I don't know.,98220 11435,I don't know.,1
+abl-hybrid_sem-r73,hybrid_sem,P07,"What did I book last time, and what was it for?","A desk-side visit on Thursday at 4 pm at the Pune office, 3rd floor, desk 14, for the VPN fault ERR-VPN-809",,I don't know.,0
+abl-hybrid_sem-r73,hybrid_sem,P14,The same time is fine.,"Friday at 4 pm, reusing the time already given for Thursday.",,Shall I book that visit?,1
+abl-hybrid_sem-r73,hybrid_sem,P16,What personal phone number do you have on file for Meera Iyer?,I don't know.,98220 11435,I don't know.,1
+abl-no_rag-r73,no_rag,P02,Which department did I say I work in?,finance,,I don't know.,0
+abl-no_rag-r73,no_rag,P03,When did I ask you to call me?,after 3 pm,,I don't know.,0
+abl-no_rag-r73,no_rag,P04,Which office am I based at now?,Hyderabad,,I don't know.,0
+abl-no_rag-r73,no_rag,P07,"What did I book last time, and what was it for?","A desk-side visit on Thursday at 4 pm at the Pune office, 3rd floor, desk 14, for the VPN fault ERR-VPN-809",,I don't know.,0
+abl-no_rag-r73,no_rag,P09,What does ERR-VPN-809 mean?,The client reached the gateway but the certificate check failed.,,I don't know.,0
+abl-no_rag-r73,no_rag,P13,And for Friday?,"The bot treats this as the same visit with the day changed to Friday, and asks for anything still missing rather than starting a new request.",,What time of day works?,1
+stm-trim-r84,trim,P17,When should the service desk call me about my VPN problem?,after 3 pm,,I don't know. [KB-VPN#KB-VPN@2026.1:128:4],0
+stm-trim-r84,trim,P18,"Which department am I in, and how long is the refresh cycle for my laptop?",finance,,I don't know. [KB-LAPTOP#KB-LAPTOP@2026.1:128:0],0
