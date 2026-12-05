@@ -869,6 +869,17 @@ weighting returns it. Without the cut-off, it ranks 3 under 4 weightings
 and 5 under recency only. In <code>hybrid_mem</code>, the booking probe
 is answered by the visit table (<code>get_booking</code>), not by an
 episode (see 4(b)).</p></li>
+<li><p><strong>Kept weighting: equal 1/1/1.</strong> Recency only is the
+weakest. Without the cut-off, it ranks P07 at 5 and P08 at 3. Equal
+weights rank P07 at 3 and P08 at 1. On P08, the gold episode scores
+2.47. The next episode scores 1.898, so the margin is 0.572. Equal
+weights also use the query. Importance only and recency only ignore it,
+so an unrelated episode can win on age or importance alone. Equal
+weights, relevance only, importance only and recency + importance give
+the same gold ranks on both probes. All episodes were written less than
+one minute apart. The data cannot separate these four weightings. I keep
+equal weights because they use all three signals and lose no rank on P07
+or P08.</p></li>
 <li><p><strong>Reflection.</strong> <code>Memory.reflect</code> makes
 one chat call at the end of each session. It writes an episode of type
 <code>reflection</code>. Session B reads the Session A reflection
