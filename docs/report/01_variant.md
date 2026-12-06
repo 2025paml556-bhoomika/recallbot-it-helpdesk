@@ -20,7 +20,7 @@ Bhoomika Bathla, BITS ID 2025paml556. Variant V06. Twist A: multi-user isolation
 | 4(a) ablation, 4(b), 3(f) | `abl-<config>-r73` (Session A and Session B in two processes) |
 | 2(b), 2(c) | `stm-full-r84`, `stm-trim-r84`, `stm-summary-r84` |
 | 3(b) | `hitrate-r69` |
-| 4(c) | `abl-hybrid_mem-r74` (session C) |
+| 4(c) | `abl-hybrid_mem-r74` (session C, U1), `abl-hybrid_mem-r89` (session C, U2, S1 only) |
 | 4(a) rubric | `judge-rep-r78` (prompt v2). `judge-rep-r77` used prompt v1. It is superseded. |
 | 2(a) NLU, 3(c), 3(d), 3(e), 5(b) | `rep-r76`, `rep-r77`, `rep-r79`, `abl-hybrid_mem-rep-r79` |
 

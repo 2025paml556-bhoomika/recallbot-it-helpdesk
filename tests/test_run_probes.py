@@ -140,6 +140,29 @@ def test_before_and_after_labels_use_separate_files(runs_root):
     assert (folder / "surprise_probes.after.json").exists()
 
 
+def test_s1_runs_as_u2_and_keeps_the_u1_entry(runs_root):
+    marker = runs_root / "hybrid_mem" / "memory" / "semantic.jsonl"
+    marker.write_text(
+        '{"id": "sem-0001", "user": "U1", "key": "os", "value": "Windows 11", "source_turn": 1, "status": "active"}\n',
+        encoding="utf-8",
+    )
+    run_probes.run_probes(("S1",), probes=_probes(), runs_root=runs_root, restart=None)
+    written = run_probes.run_probes(("S1",), probes=_probes(), runs_root=runs_root, restart=None, user="U2")
+
+    entry = written[0]
+    assert entry["user"] == "U2"
+    assert entry["facts_before"] == []
+    assert entry["other_users_facts"] == ["Windows 11"]
+    assert entry["hints"]["other_user_values_in_reply"] == []
+    saved = json.loads((runs_root / "hybrid_mem" / "surprise_probes.before.json").read_text(encoding="utf-8"))
+    assert sorted(row["user"] for row in saved["entries"]) == ["U1", "U2"]
+
+
+def test_u2_is_refused_for_any_probe_but_s1(runs_root):
+    with pytest.raises(SystemExit, match="Only S1"):
+        run_probes.run_probes(("S3",), probes=_probes(), runs_root=runs_root, restart=None, user="U2")
+
+
 def test_the_runner_keeps_what_sessions_a_and_b_wrote(runs_root):
     marker = runs_root / "hybrid_mem" / "memory" / "semantic.jsonl"
     marker.write_text('{"id": "sem-0001", "user": "U1", "key": "os", "value": "Windows 11", "source_turn": 1, "status": "active"}\n', encoding="utf-8")

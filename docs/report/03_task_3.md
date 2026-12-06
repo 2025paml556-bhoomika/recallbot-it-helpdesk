@@ -2,7 +2,7 @@
 
 **3(a) Chunking and indexing.** `src/chunker.py` cuts at 128 and 512 tokens, counted with the Qwen3 tokenizer. The overlap is 15% (19 and 77 tokens). I measured 19 to 22 tokens at 128 and 78 at 512. The chunker moves each cut to a word boundary, so the overlap is 1 to 3 tokens above the target. The 128 index has 58 chunks (26 to 128 tokens, mean 110). The 512 index has 19 chunks (129 to 512 tokens, mean 299). Each chunk stores `doc_id`, `version`, `valid_from`, `status`, `section` and `chunk_id`. The model is all-MiniLM-L6-v2 with mean pooling and L2 normalisation, so the inner product is the cosine. I chose a flat index. 77 vectors take microseconds to search and a flat index is exact. HNSW would only add a recall loss (see 5(b)). **Limit:** 17 of 18 files fit in one 512-token chunk. The 512 index is nearly a whole-document index. Do not read a trend in chunk size from these two sizes.
 
-**3(b) Dense, BM25 and hybrid.** Own BM25 (`k1` 1.2, `b` 0.75) and own RRF (`k` 60, top 20 of each list). `tests/test_bm25.py` reproduces the CS4 score 4.160 (the slide shows 4.159 because it rounds each step). `tests/test_rrf.py` reproduces the order A, B, C, D, then E and F tied. 326 tests pass. Source: `results/hit_rate.csv` (486 rows, run `hitrate-r69`) and `results/hit_rate_summary.csv`.
+**3(b) Dense, BM25 and hybrid.** Own BM25 (`k1` 1.2, `b` 0.75) and own RRF (`k` 60, top 20 of each list). `tests/test_bm25.py` reproduces the CS4 score 4.160 (the slide shows 4.159 because it rounds each step). `tests/test_rrf.py` reproduces the order A, B, C, D, then E and F tied. 341 tests pass. Source: `results/hit_rate.csv` (486 rows, run `hitrate-r69`) and `results/hit_rate_summary.csv`.
 
 <<TABLE:hit_rate>>
 

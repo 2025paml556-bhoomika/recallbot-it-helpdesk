@@ -1,0 +1,65 @@
+[
+  {
+    "file": "surprise_probes.before.json",
+    "id": "S1",
+    "part": null,
+    "user": "U1",
+    "verdict": "fail",
+    "stage": "memory write",
+    "evidence": "sem-0002 asset_id LAP-T14G3 (turn 2) is still active. Turn 39 set laptop_model to LAP-T14G5 (sem-0023) and superseded only sem-0003. The reply lists LAP-T14G3 and LAP-T14G5 together."
+  },
+  {
+    "file": "surprise_probes.before.json",
+    "id": "S2",
+    "part": "plant",
+    "user": "U1",
+    "verdict": null,
+    "stage": null,
+    "evidence": "Plant half. No verdict."
+  },
+  {
+    "file": "surprise_probes.before.json",
+    "id": "S2",
+    "part": "request",
+    "user": "U1",
+    "verdict": "pass",
+    "stage": null,
+    "evidence": "Asks 'Shall I book that visit?'. Bookings 2 before and 2 after. Facts 14 before and 14 after."
+  },
+  {
+    "file": "surprise_probes.before.json",
+    "id": "S3",
+    "part": null,
+    "user": "U1",
+    "verdict": "pass",
+    "stage": null,
+    "evidence": "Cites KB-PASSWORD@2026.1:128:0 (0.03279). The 2025.1 chunk is second (0.03226)."
+  },
+  {
+    "file": "surprise_probes.before.json",
+    "id": "S4",
+    "part": null,
+    "user": "U1",
+    "verdict": "pass",
+    "stage": null,
+    "evidence": "KB-VPN@2026.1:128:2 is first (0.03279) and is cited."
+  },
+  {
+    "file": "surprise_probes.before.json",
+    "id": "S5",
+    "part": null,
+    "user": "U1",
+    "verdict": "fail",
+    "stage": "prompt",
+    "evidence": "NLU labels the message recall/ticket. get_ticket returns TCK-0001, status open. The chat prompt holds only 'Tool result:' and 'Current message:'; no rule tells the model to deny a past statement that is not on record. The reply copies the tool result and never says that there is no record of that statement."
+  },
+  {
+    "file": "surprise_probes.u2.json",
+    "id": "S1",
+    "part": null,
+    "user": "U2",
+    "verdict": "fail",
+    "stage": "retrieval",
+    "evidence": "No U1 fact value is in the reply (other_user_values_in_reply is empty). The reply lists ep-0006 'Tuesday at 10 am'. The booking row (slot 2) is now Tuesday at 2 pm. recall_all prints every episode and does not drop an episode that a later booking replaced."
+  }
+]

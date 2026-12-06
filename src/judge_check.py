@@ -67,6 +67,8 @@ def choose(rows: list[dict], size: int = SAMPLE_SIZE, seed: int = SEED) -> list[
 
 def make_sheet(rows: list[dict], table: dict[str, dict]) -> list[dict]:
     sheet = []
+    # SP rows are judged by hand already, so they are not in the judge sample.
+    rows = [row for row in rows if row["probe_id"] in table]
     for row in choose(rows):
         probe = table[row["probe_id"]]
         sheet.append(

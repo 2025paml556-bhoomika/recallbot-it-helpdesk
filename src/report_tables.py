@@ -2,7 +2,8 @@
 
 build_report.py replaces each <<TABLE:name>> marker with the output of one
 function here. No table holds a number typed by hand. The one exception is
-SURPRISE_VERDICT, which records the verdicts the student confirmed.
+results/surprise_verdicts.json, which records the verdicts the student
+confirmed for the surprise probes.
 """
 
 from __future__ import annotations
@@ -19,14 +20,8 @@ RESULTS = ROOT / "results"
 RUN = "r73"
 HISTORY_RUN = "r84"
 
-# Verdicts of the surprise probes, from the r74 run (delivery plan, item 14).
-SURPRISE_VERDICT = {
-    "S1": "pass (weak)",
-    "S2": "pass (weak test)",
-    "S3": "pass",
-    "S4": "pass",
-    "S5": "pass (weak)",
-}
+# Verdicts of the surprise probes, confirmed by hand, one per raw entry.
+SURPRISE_VERDICTS = RESULTS / "surprise_verdicts.json"
 
 
 def _read(name: str) -> list[dict]:
@@ -149,15 +144,35 @@ def rubric() -> str:
 
 
 def surprise() -> str:
-    data = json.loads((ROOT / "results" / "runs" / "hybrid_mem" / "surprise_probes.before.json").read_text(encoding="utf-8"))
+    verdicts = json.loads(SURPRISE_VERDICTS.read_text(encoding="utf-8"))
+    raw: dict[str, list[dict]] = {}
     rows = []
-    for entry in data["entries"]:
+    for verdict in verdicts:
+        if verdict["file"] not in raw:
+            path = RESULTS / "runs" / "hybrid_mem" / verdict["file"]
+            raw[verdict["file"]] = json.loads(path.read_text(encoding="utf-8"))["entries"]
+        entry = next(
+            row
+            for row in raw[verdict["file"]]
+            if (row["id"], row.get("part"), row.get("user")) == (verdict["id"], verdict["part"], verdict["user"])
+        )
         label = entry["id"] + (f" ({entry['part']})" if entry.get("part") else "")
         reply = (entry["reply"] or "").replace("\n", " ")
         reply = reply if len(reply) <= 110 else reply[:107] + "..."
-        verdict = SURPRISE_VERDICT[entry["id"]] if entry.get("part") != "plant" else "-"
-        rows.append([label, entry["text"][:70], reply.replace("|", "/"), verdict])
-    return _md(["Probe", "Message", "Reply (raw, cut at 110 characters)", "Verdict"], rows)
+        run = entry["run_id"].rsplit("-", 1)[-1]
+        rows.append(
+            [
+                label,
+                entry["user"],
+                run,
+                entry["text"][:70],
+                reply.replace("|", "/"),
+                verdict["verdict"] or "-",
+                verdict["stage"] or "-",
+            ]
+        )
+    header = ["Probe", "User", "Run", "Message", "Reply (raw, cut at 110 characters)", "Verdict", "Failing stage"]
+    return _md(header, rows)
 
 
 def cost() -> str:

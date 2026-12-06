@@ -17,6 +17,10 @@ Each transcript run id must end with the run id given on the command line.
 This stops an old transcript from entering the file by mistake.
 
     uv run python -m src.probe_results --ablation-run r56 --history-run r57
+    uv run python -m src.probe_results --surprise-only
+
+The SP rows (surprise probes S1 to S5) are judged by hand. Their verdicts
+are in results/surprise_verdicts.json, and judged_by is "manual".
 
 Judge calls are logged under the run id judge-<RUN_ID>, so they are not added
 to the token totals of the runs that are judged.
@@ -136,6 +140,60 @@ def replace_history_rows(existing: list[dict], history_rows: list[dict]) -> list
     return kept + history_rows
 
 
+SURPRISE_VERDICTS_PATH = ROOT / "results" / "surprise_verdicts.json"
+SURPRISE_PROBES_PATH = ROOT / "data" / "surprise_probes.json"
+SURPRISE_CATEGORY = "SP"
+
+
+def surprise_rows(
+    verdicts_path: Path = SURPRISE_VERDICTS_PATH,
+    probes_path: Path = SURPRISE_PROBES_PATH,
+    runs_root: Path = ABLATION_ROOT,
+) -> list[dict]:
+    """One row per surprise probe reply, category SP, judged by hand.
+
+    The verdicts are the ones in results/surprise_verdicts.json. The answer
+    is copied from the raw Session C file, so no reply is typed by hand. The
+    S2 plant half has no verdict and gets no row.
+    """
+    verdicts = json.loads(verdicts_path.read_text(encoding="utf-8"))
+    pass_if = {row["id"]: row["pass_if"] for row in json.loads(probes_path.read_text(encoding="utf-8"))}
+    raw: dict[str, list[dict]] = {}
+    rows = []
+    for verdict in verdicts:
+        if verdict["verdict"] is None:
+            continue
+        if verdict["file"] not in raw:
+            path = runs_root / "hybrid_mem" / verdict["file"]
+            raw[verdict["file"]] = json.loads(path.read_text(encoding="utf-8"))["entries"]
+        match = [
+            entry
+            for entry in raw[verdict["file"]]
+            if (entry["id"], entry.get("part"), entry.get("user")) == (verdict["id"], verdict["part"], verdict["user"])
+        ]
+        if len(match) != 1:
+            raise SystemExit(f"{verdict['file']} has {len(match)} entries for {verdict['id']} {verdict['user']}")
+        entry = match[0]
+        rows.append(
+            {
+                "run_id": entry["run_id"],
+                "config": entry["config"],
+                "probe_id": verdict["id"],
+                "category": SURPRISE_CATEGORY,
+                "expected": pass_if[verdict["id"]],
+                "answer": entry["reply"],
+                "correct": 1 if verdict["verdict"] == "pass" else 0,
+                "judged_by": "manual",
+            }
+        )
+    return rows
+
+
+def replace_surprise_rows(existing: list[dict], rows: list[dict]) -> list[dict]:
+    """The existing rows with the SP rows swapped for new ones."""
+    return [row for row in existing if row["category"] != SURPRISE_CATEGORY] + rows
+
+
 def write_csv(rows: list[dict], path: Path = OUTPUT_PATH) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
@@ -163,13 +221,25 @@ def accuracy_by_config(rows: list[dict]) -> dict[str, tuple[int, int]]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build results/probe_results.csv")
     parser.add_argument("--ablation-run", help="run id suffix of the ablation runs, e.g. r56")
-    parser.add_argument("--history-run", required=True, help="run id suffix of the history runs, e.g. r57")
+    parser.add_argument("--history-run", help="run id suffix of the history runs, e.g. r57")
     parser.add_argument(
         "--history-only",
         action="store_true",
         help="judge and replace only the history rows. Keep the ablation rows in the file.",
     )
+    parser.add_argument(
+        "--surprise-only",
+        action="store_true",
+        help="replace only the SP rows, from results/surprise_verdicts.json. No judge call.",
+    )
     args = parser.parse_args()
+    if args.surprise_only:
+        rows = replace_surprise_rows(read_csv(), surprise_rows())
+        write_csv(rows)
+        print(f"wrote {len(rows)} rows to {OUTPUT_PATH}")
+        return
+    if not args.history_run:
+        raise SystemExit("--history-run is required unless you use --surprise-only.")
     if args.history_only:
         entries = collect_history(args.history_run)
         history_rows = judge_all(entries, load_probe_table())
@@ -179,6 +249,9 @@ def main() -> None:
             raise SystemExit("--ablation-run is required unless you use --history-only.")
         entries = collect(args.ablation_run, args.history_run)
         rows = judge_all(entries, load_probe_table())
+        # The SP rows are judged by hand. A full rebuild keeps them.
+        if OUTPUT_PATH.exists():
+            rows += [row for row in read_csv() if row["category"] == SURPRISE_CATEGORY]
     write_csv(rows)
     print(f"wrote {len(rows)} rows to {OUTPUT_PATH}")
     for config, (done, total) in accuracy_by_config(rows).items():

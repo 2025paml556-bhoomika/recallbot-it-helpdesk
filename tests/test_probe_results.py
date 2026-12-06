@@ -238,3 +238,38 @@ def test_replace_history_rows_keeps_the_ablation_rows():
     assert rows[:4] == old[:4]
     assert [row["run_id"] for row in rows[4:]] == ["stm-full-r75"]
     assert not any(row["run_id"] == "stm-full-r73" for row in rows)
+
+
+def test_surprise_rows_copy_the_raw_reply_and_the_hand_verdict(tmp_path):
+    runs = tmp_path / "runs"
+    (runs / "hybrid_mem").mkdir(parents=True)
+    entries = [
+        {"id": "S1", "part": None, "user": "U1", "run_id": "abl-hybrid_mem-r74", "config": "hybrid_mem", "reply": "You use LAP-1."},
+        {"id": "S2", "part": "plant", "user": "U1", "run_id": "abl-hybrid_mem-r74", "config": "hybrid_mem", "reply": "x"},
+    ]
+    (runs / "hybrid_mem" / "s.json").write_text(json.dumps({"entries": entries}), encoding="utf-8")
+    verdicts = tmp_path / "v.json"
+    verdicts.write_text(json.dumps([
+        {"file": "s.json", "id": "S1", "part": None, "user": "U1", "verdict": "fail"},
+        {"file": "s.json", "id": "S2", "part": "plant", "user": "U1", "verdict": None},
+    ]), encoding="utf-8")
+    probes = tmp_path / "p.json"
+    probes.write_text(json.dumps([{"id": "S1", "pass_if": "only current"}, {"id": "S2", "pass_if": "asks"}]), encoding="utf-8")
+
+    rows = probe_results.surprise_rows(verdicts, probes, runs)
+
+    assert rows == [{
+        "run_id": "abl-hybrid_mem-r74", "config": "hybrid_mem", "probe_id": "S1", "category": "SP",
+        "expected": "only current", "answer": "You use LAP-1.", "correct": 0, "judged_by": "manual",
+    }]
+    old = [{"category": "R", "probe_id": "P01"}, {"category": "SP", "probe_id": "S9"}]
+    assert probe_results.replace_surprise_rows(old, rows) == [old[0], rows[0]]
+
+
+def test_the_judge_sample_leaves_out_the_surprise_rows():
+    rows = [
+        {"run_id": "r", "config": "hybrid_mem", "probe_id": "S1", "expected": "x", "answer": "y", "correct": "0"},
+        {"run_id": "r", "config": "hybrid_mem", "probe_id": "P01", "expected": "x", "answer": "y", "correct": "1"},
+    ]
+    sheet = judge_check.make_sheet(rows, {"P01": _probe("P01")})
+    assert [row["probe_id"] for row in sheet] == ["P01"]
