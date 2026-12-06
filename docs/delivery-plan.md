@@ -400,7 +400,7 @@
     - S3: the reply gives 14 characters and cites `KB-PASSWORD@2026.1:128:0`. The 2025 chunk ranks second (0.0323 against 0.0328).
     - S5: the reply is the ticket row, status open. It does not say closed. It does not deny closed in words.
     - State: the run folder `memory/` is restored to the r73 post-Session-B copy. The post-C copy is in `memory_after_sessionC_r74/`. The top-level `memory/` was not changed.
-    - Old files: the r52 result is `surprise_probes.before.r52.json`. `surprise_probes.after.json` is from r49, S1 only. Do not cite either in the report.
+    - Old files: the r52 result is `surprise_probes.before.r52.json`. `surprise_probes.r49s1.json` (was `surprise_probes.after.json`) is from r49, S1 only. Do not cite either in the report.
     - Side result: all 4 r74 chat lines carry `system_sha256` `011001add2...`, the v2 plain hash.
 
 15. `results/plots/` (Task 2(b): 1 mark)
