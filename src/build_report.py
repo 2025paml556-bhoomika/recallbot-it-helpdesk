@@ -37,7 +37,7 @@ DIAGRAM_FONT_PX = 16
 MIN_LABEL_PT = 6.0
 
 STYLE = """
-@page { size: A4; margin: 12mm 13mm; }
+@page { size: A4; margin: 8mm 13mm; }
 body { font: 9pt/1.32 Calibri, 'Segoe UI', sans-serif; color: #111; }
 h1 { font-size: 15pt; margin: 0 0 4px; }
 h2 { font-size: 12pt; margin: 10px 0 3px; border-bottom: 1px solid #999; }
