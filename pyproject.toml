@@ -15,6 +15,7 @@ dependencies = [
     # Pulled in by transformers and sentence-transformers. Pinned so installs match uv.lock.
     "tokenizers==0.20.3",
     "huggingface-hub==0.26.5",
+    "pypdf>=7.2.0",
 ]
 
 [dependency-groups]

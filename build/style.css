@@ -13,4 +13,5 @@ code { font: 7.8pt Consolas, monospace; }
 pre { font: 7pt/1.2 Consolas, monospace; white-space: pre-wrap; background: #f4f4f4; padding: 3px; margin: 3px 0; }
 pre code { font-size: 7pt; }
 img { max-width: 100%; }
+img[alt="Architecture"] { display: block; margin: 0 auto; max-height: 392pt; width: auto; }
 .pb { page-break-before: always; }

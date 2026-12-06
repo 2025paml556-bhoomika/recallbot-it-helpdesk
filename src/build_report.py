@@ -51,6 +51,7 @@ code { font: 7.8pt Consolas, monospace; }
 pre { font: 7pt/1.2 Consolas, monospace; white-space: pre-wrap; background: #f4f4f4; padding: 3px; margin: 3px 0; }
 pre code { font-size: 7pt; }
 img { max-width: 100%; }
+img[alt="Architecture"] { display: block; margin: 0 auto; max-height: 392pt; width: auto; }
 .pb { page-break-before: always; }
 """
 
@@ -102,7 +103,7 @@ def _write_diagram_page() -> Path:
     page.write_text(
         '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff">'
         f'<pre class="mermaid">{source}</pre><script src="mermaid.min.js"></script>'
-        '<script>mermaid.initialize({startOnLoad:true,flowchart:{useMaxWidth:false,htmlLabels:true}});</script>',
+        '<script>mermaid.initialize({startOnLoad:true,flowchart:{useMaxWidth:false,htmlLabels:true,nodeSpacing:20,rankSpacing:25,padding:6}});</script>',
         encoding="utf-8",
     )
     return page
@@ -158,6 +159,9 @@ def to_pdf(markdown: str) -> None:
     # pandoc adds a title block. The report has its own h1.
     text = html.read_text(encoding="utf-8")
     text = re.sub(r'<header id="title-block-header">.*?</header>', "", text, flags=re.S)
+    # The HTML file is in build/. Chrome resolves image paths from that folder.
+    # The report uses paths from the project root, so go up one folder.
+    text = re.sub(r'(<img src=")(?!https?:|file:|data:|\.\./)', r"\1../", text)
     html.write_text(text, encoding="utf-8")
     REPORT_PDF.unlink(missing_ok=True)
     subprocess.run(
