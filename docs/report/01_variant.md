@@ -1,4 +1,4 @@
-﻿# RecallBot V06: corporate IT helpdesk
+# RecallBot V06: corporate IT helpdesk
 
 Bhoomika Bathla, BITS ID 2025paml556. Variant V06. Twist A: multi-user isolation. Window k = 4 turns. Context window 4,096 tokens. Scale 100,000 daily users.
 
@@ -42,6 +42,6 @@ Figure 1. One turn, the four memory types and retrieval. Every label is a functi
 | Working memory | `history.WorkingMemory`, `history.window_text` |
 | Semantic memory | `SemanticMemory.extract`, `remember`, `recall`, `forget` |
 | Episodic memory | `EpisodicMemory.add`, `recall`, `score`, `rate`, `Memory.reflect` |
-| Procedural memory | `skills/system_prompt_v2.md`, `skills/book_slot_steps_v1.md`, read by `agent.load_skill` |
+| Procedural memory | `skills/system_prompt_v3.md` (v2 in r73), `skills/book_slot_steps_v1.md`, read by `agent.load_skill` |
 | NLG | `Session.reply`, then `llm.chat` |
 | Context budget | `context_builder.assemble`, `assert_budget` |

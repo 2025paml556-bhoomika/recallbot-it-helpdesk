@@ -1,4 +1,4 @@
-﻿# RecallBot V06: corporate IT helpdesk
+# RecallBot V06: corporate IT helpdesk
 
 Bhoomika Bathla, BITS ID 2025paml556. Variant V06. Twist A: multi-user isolation. Window k = 4 turns. Context window 4,096 tokens. Scale 100,000 daily users.
 
@@ -13,7 +13,7 @@ Bhoomika Bathla, BITS ID 2025paml556. Variant V06. Twist A: multi-user isolation
 | Hardware | Intel Core i9-13900K (24 cores), 31.8 GB RAM, NVIDIA RTX 3060. Python 3.12. |
 | Judge | The same `qwen3:4b-instruct` model, at temperature 0. Probe verdicts: the last 76 lines of `judge-r73` and 18 lines of `judge-r85`. Rubric ratings: 60 lines of `judge-rep-r78`. |
 
-**Runs used in this report.** The log has 15,268 lines when this report was built. The first line is `abl-no_rag-r54`. Lines with a null `config` are build and test lines. The report does not use them.
+**Runs used in this report.** The log has 15,425 lines when this report was built. The first line is `abl-no_rag-r54`. Lines with a null `config` are build and test lines. The report does not use them.
 
 | Use | Run ids |
 |---|---|
@@ -42,7 +42,7 @@ Figure 1. One turn, the four memory types and retrieval. Every label is a functi
 | Working memory | `history.WorkingMemory`, `history.window_text` |
 | Semantic memory | `SemanticMemory.extract`, `remember`, `recall`, `forget` |
 | Episodic memory | `EpisodicMemory.add`, `recall`, `score`, `rate`, `Memory.reflect` |
-| Procedural memory | `skills/system_prompt_v2.md`, `skills/book_slot_steps_v1.md`, read by `agent.load_skill` |
+| Procedural memory | `skills/system_prompt_v3.md` (v2 in r73), `skills/book_slot_steps_v1.md`, read by `agent.load_skill` |
 | NLG | `Session.reply`, then `llm.chat` |
 | Context budget | `context_builder.assemble`, `assert_budget` |
 
@@ -66,7 +66,7 @@ Figure 1. One turn, the four memory types and retrieval. Every label is a functi
 
 - **NLU** is the chat model with a JSON-output prompt, at temperature 0 (`nlu.understand`). No rule picks the intent. Run `rep-r76` has 28 NLU lines for 28 labelled utterances (`data/nlu_labelled.json`). Result: 25 of 28 correct (0.893). Intent alone: 0.929. Misses: N04 "The Pune office." and N05 "Third floor, desk 14." (expected `book_slot`, got `provide_info`), and N16 (intent right, slots wrong). Seven utterances (N07, N18, N21, N22, N25, N26, N28) also appear in the prompt as examples, when end punctuation is ignored. On the other 21, the result is 18 of 21 (0.857). Use 0.857 as the fair figure.
 - **State tracker fields.** `Session.slots` holds 8 slots: `issue_type`, `error_code`, `urgency`, `location`, `date`, `time`, `asset_id`, `ticket_id`. The flags are `pending_booking`, `awaiting_confirmation`, `pending_ticket`, `reschedule_slot_id` and `last_booked`. `Session._merge` copies a new slot value in and keeps the old ones. `reject` clears the unfinished booking.
-- **Procedural memory.** `skills/system_prompt_v2.md` and `skills/book_slot_steps_v1.md` are read at run time by `agent.load_skill`. The booking steps join the prompt only during a booking. `llm.chat` writes `system_sha256` on each chat line. The plain prompt hash starts `011001add2` and ends `35d9`. The booking hash starts `3e2bea6586` and ends `99a1`. Lines of r73 do not have the hash, because r73 ran before that change. Lines of `abl-hybrid_mem-r74` do.
+- **Procedural memory.** `skills/system_prompt_v3.md` and `skills/book_slot_steps_v1.md` are read at run time by `agent.load_skill`. The booking steps join the prompt only during a booking. `llm.chat` writes `system_sha256` on each chat line. The v3 plain prompt hash starts `674eada9b5` and ends `de5c`. The v3 booking hash starts `3e71859795` and ends `551d`. Runs r73 and r74 used v2. Its plain hash starts `011001add2` and ends `35d9`, and its booking hash starts `3e2bea6586` and ends `99a1`. Lines of r73 do not have the hash, because r73 ran before that change. Lines of `abl-hybrid_mem-r74` do.
 - **What the prompt covers.** Persona: the corporate IT helpdesk. Scope: IT only, never another user's data. Output format: one or two sentences, citation label copied exactly, no JSON. Error handling: `I don't know.` when nothing relevant is found, and a refusal when out of scope. Gap: the prompt does not cover a failed tool call. Code handles it.
 - **Decoding.** Task turns (a tool result is phrased) use temperature 0, because a ticket id or a booked time must be the same on every run. Open turns (greeting, thanks, refusal, a fact just noted) use temperature 0.7 and top-p 0.9, because there is no fact to protect and a little variety reads better. NLU, summary, reflection and judge calls use temperature 0.
 - **Few-shot.** The chat prompt has no few-shot examples. This matters for 5(a).
@@ -188,9 +188,9 @@ Only 9 turns make a chat call (turns 8, 9, 16, 19, 23, 25, 27, 28, 29). Other tu
 
 - **Budget.** The window is 4,096 tokens. The reply reserve is 500. The prompt budget is 3,596. The prompt uses 2,158, so 1,438 tokens are free before the reserve.
 - **Cited IDs.** Memory: `[mem:sem-0010]`, `[mem:ep-0001]`, `[mem:ep-0004]`, `[mem:ep-0008]`, `[mem:ep-0003]`. Chunks: `KB-VPN@2026.1:128:1`, `KB-VPN@2026.1:128:2`, `KB-OUTAGES@2026.1:128:1`, `KB-WIFI@2026.1:128:2` and `KB-PASSWORD@2025.1:128:2`. The reply cites `[KB-VPN#KB-VPN@2026.1:128:2]`. A superseded chunk, `KB-PASSWORD@2025.1:128:2`, is also in the prompt. It is unrelated to the question and I did not trace why it passed the cut-off.
-- **Grounding rules** (`skills/system_prompt_v2.md`). Use only the tool result. End a knowledge answer with the label of the passage, copied exactly. Do not cite a document that was not given.
+- **Grounding rules** (`skills/system_prompt_v3.md`; r73 used v2). Use only the tool result. Quote the sentence of the passage that states the answer. End a knowledge answer with the label of the passage, copied exactly. Do not cite a document that was not given.
 - **Exact fallback.** `I don't know.` The agent returns it without a model call when no hit is above the 0.34 cosine cut-off, and when no memory is above its own cut-off.
-- **Fault found.** The tool result (627 tokens) and the retrieved knowledge (628 tokens) hold the same passages. The chunk id `KB-VPN@2026.1:128:2` appears twice in the prompt. This wastes about 630 tokens on each KB turn. I report it and did not change the code. See Limitations.
+- **Fault found.** The tool result (627 tokens) and the retrieved knowledge (628 tokens) hold the same passages. The chunk id `KB-VPN@2026.1:128:2` appears twice in the prompt. This wastes about 630 tokens on each KB turn. The table above is from before the fix. I fixed it afterwards: the tool result now names the passages and the passages are sent once (see 4(b), P10: 1,904 to 1,223 tokens on the SLA-P1 turn). I did not rerun this table.
 - **What gets cut.** `assemble` drops the lowest-priority lines first: retrieved chunks, then history, then memory. The system prompt, the tool result and the current message are never cut. Nothing was cut in this turn.
 - **Memory types.** System prompt: procedural, in the prompt (model-native). History: short-term, model-native. Long-term memory: semantic and episodic, external, loaded into the prompt. Retrieved knowledge: external. Tool result: external.
 
@@ -231,19 +231,97 @@ Only 9 turns make a chat call (turns 8, 9, 16, 19, 23, 25, 27, 28, 29). Other tu
 
 The judge is not too generous. It scored lower than I did on the 5 scores where we differ. Relevance differs most: the judge gave 3 where I gave 5 for `hybrid` turns 26 and 27 and `hybrid_mem` turn 38. For `hybrid_mem` turn 38 the judge also gave coherence 4 and groundedness 3. Both samples are small (12 and 24 rows). The agreement does not show that the replies are perfect. It also does not remove the risk that one model writes and judges.
 
-**4(b) Error analysis.** `hybrid_mem` passes 16 of 16 by the judge. The phrase check fails 5 probes. I trace P07, P08 and P10. The judge marks all three correct. The phrase check fails them. I replayed each probe on a copy of the stored memory (run `abl-hybrid_mem-rep-r79`). Memory and the database were not changed.
+**4(b) Error analysis.** The stored `hybrid_mem` run (r73) has 16 probes. The judge marks all 16 correct. The phrase check (`run_history._passed`) fails P07, P08, P10, P13 and P14. P07, P08 and P10 failed it in r67, r71 and r73. I replayed these three on a copy of the stored memory and database (`src/error_trace.py`). The files in `results/runs/hybrid_mem` were not changed. The replay with the r73 code is run `err-before-r88`. The replay with the fixes is run `err-after-r88`. The evidence is in `results/error_trace.before.json` and `results/error_trace.after.json`. Runs r86 and r87 in the log are earlier tries and are not used.
 
-| Probe | Reply | Phrase check | Stage of the fault | Fix |
+| Probe | Stage of the fault | Fix at that stage | Reply after the fix | Phrase check / judge, after |
 |---|---|---|---|---|
-| P07 (E) "What did I book last time, and what was it for?" | "You booked a visit for ERR-VPN-809 at the Pune office, third floor, desk 14 on Thursday at 4 pm. The visit was for VPN access." | Fail | Prompt fault (small) and checker fault | Return the booking as a fixed sentence, as the code already does for a new booking. Match on key facts, not the whole sentence. |
-| P08 (E) "What did I decide about the laptop, repair or refresh?" | "Last time, Given that, I'd like to go ahead with the refresh rather than another repair. [mem:ep-0003]" | Fail | Memory-write fault | Write the episode in third person at write time. |
-| P10 (K) "What does SLA-P1 promise for a first response?" | "SLA-P1 promises a first response within 15 minutes. [KB-SLA#KB-SLA@2026.1:128:1]" | Fail | Checker fault only | Match "15 minutes". |
+| P07 (E) "What did I book last time, and what was it for?" | Prompt | `Session._booking_sentence` writes the answer from the row. No model call. | "You booked a visit at Pune office, third floor, desk 14 on Thursday at 4 pm, for ERR-VPN-809. Booking 1, status booked." | fail / 1 |
+| P08 (E) "What did I decide about the laptop, repair or refresh?" | Memory write | `memory.decision_note` stores the decision in the third person. | "Last time, you decided to go ahead with the refresh rather than another repair. [mem:ep-0010]" | fail / 1 |
+| P10 (K) "What does SLA-P1 promise for a first response?" | Prompt | New persona `skills/system_prompt_v3.md`: use the sentence of the passage, in its own words. | "SLA-P1 covers SEV-1. First response is within 15 minutes. [KB-SLA#KB-SLA@2026.1:128:1]" | pass / 1 |
 
-- **P07 evidence.** NLU gives `recall`, target `booking`. The dialogue manager calls `get_booking`, not `recall_episode`. The tool result in the prompt is: "Booking 1 for U1 at Pune office, third floor, desk 14 on Thursday at 4 pm, for ERR-VPN-809, status booked." The result names no purpose other than the code. The reply adds "The visit was for VPN access." The right text was in the prompt and the model added a phrase. That is a prompt fault. The facts are right. The phrase check fails because the `expected` text is a whole sentence ("A desk-side visit on Thursday at 4 pm at the Pune office, 3rd floor, desk 14, for the VPN fault ERR-VPN-809") and the reply cannot contain it word for word. Note that the E probe was answered by the visit table, not by episodic memory.
-- **P08 evidence.** Episode ep-0003 was written at turn 24 as the raw sentence "Given that, I'd like to go ahead with the refresh rather than another repair." with type `event` and importance 9. Its score in the replay is 2.455 (cosine 0.570, age 3.18 hours). The score is correct and the episode is retrieved first. The fault is in the write: the text is first person, begins with "Given that," and has no subject. The reply copies it. The phrase check fails on "a refresh" against "the refresh". The fix is at the write stage (`Memory.remember_event`). I did not make it.
-- **P10 evidence.** Ranked list from the replay: `KB-SLA@2026.1:128:1` 0.03252, `KB-SLA@2026.1:128:0` 0.03252, `KB-SLA@2026.1:128:2` 0.03175, `KB-INCIDENT@2026.1:128:2` 0.02988, `KB-ONBOARD@2026.1:128:1` 0.02814. The right chunk is first and cited. The reply is correct. The checker needs "First response is within 15 minutes." word for word. This is a checker fault and the system has no fault here. I do not hide it.
-- **P13 and P14** (S) are the other two rows. Their `expected` text describes behaviour. The phrase check cannot pass them. The judge reads the slots after the live turn and marks them correct. I trust the judge here, and I show the slots in 2(c).
-- **Faults I found outside the three traces.** NLU fault: N04 "The Pune office." and N05 "Third floor, desk 14." get `provide_info` and not `book_slot` (run `rep-r76`). Budget waste: each KB turn holds its passages twice, in "Retrieved knowledge" and in "Tool result" (627 and 628 tokens in 3(e)). `Session.reply` passes `shown` as the tool result and `kept` as the chunks.
+**P07: prompt fault.** State after the NLU: intent `recall`, target `booking`, no slots, no booking in progress. Every episode of U1 is below the 0.30 cut-off, so no episode is returned and the agent calls `get_booking`:
+
+| Episode | Type | Importance | Cosine | Age (h) | Score | Returned |
+|---|---|---|---|---|---|---|
+| ep-0001 | ticket | 8 | 0.087 | 29.25 | 1.7506 | no |
+| ep-0003 | event | 9 | -0.031 | 29.25 | 1.7325 | no |
+| ep-0002 | booking | 7 | 0.074 | 29.25 | 1.6376 | no |
+| ep-0008 | reflection | 5 | 0.123 | 29.24 | 1.4866 | no |
+| ep-0004 | reflection | 5 | 0.013 | 29.25 | 1.3763 | no |
+
+The prompt had 545 tokens. Its user message was:
+
+```
+Tool result:
+Booking 1 for U1 at Pune office, third floor, desk 14 on Thursday at 4 pm, for ERR-VPN-809, status booked.
+
+Current message:
+What did I book last time, and what was it for?
+```
+
+The correct text was in the prompt. The reply before the fix was "You booked a visit for ERR-VPN-809 at the Pune office, third floor, desk 14 on Thursday at 4 pm. The visit was for VPN access." The word "access" is not in the tool result. The model added it. So the fault is at the prompt stage. After the fix the answer is built from the row. It uses 0 chat calls and holds all five facts (Thursday, 4 pm, Pune, desk 14, ERR-VPN-809).
+
+**P08: memory-write fault.** State after the NLU: intent `recall`, target `episode`, no slots. Retrieval is correct: ep-0003 is first and the only one above the cut-off.
+
+| Episode | Type | Importance | Cosine | Age (h) | Score | Returned |
+|---|---|---|---|---|---|---|
+| ep-0003 | event | 9 | 0.5704 | 29.25 | 2.3341 | yes |
+| ep-0001 | ticket | 8 | 0.0976 | 29.25 | 1.7612 | no |
+| ep-0002 | booking | 7 | 0.0843 | 29.25 | 1.6479 | no |
+| ep-0004 | reflection | 5 | 0.2810 | 29.25 | 1.6447 | no |
+| ep-0008 | reflection | 5 | 0.1335 | 29.24 | 1.4971 | no |
+
+This turn calls no model, so it has no prompt. The reply code takes the episode text and adds "Last time, ". The memory line that a prompt would carry, and the string that the reply code returned, are:
+
+```
+memory line:  [mem:ep-0003] Given that, I'd like to go ahead with the refresh rather than another repair.
+returned:     Last time, Given that, I'd like to go ahead with the refresh rather than another repair. [mem:ep-0003]
+```
+
+The fault is in the stored text. It is the user's own sentence: first person, and it starts with "Given that,". To test the fix, I removed ep-0003 from the copy and played the turn-24 sentence again. The write is now:
+
+```
+memory line:  [mem:ep-0010] The user decided to go ahead with the refresh rather than another repair.
+returned:     Last time, you decided to go ahead with the refresh rather than another repair. [mem:ep-0010]
+```
+
+ep-0010 has importance 9, cosine 0.561 and score 2.4610. It is first. The score is higher only because the new episode has age 0 h.
+
+**P10: prompt fault.** State after the NLU: intent `ask_kb`, no slots. The ranked chunks from the hybrid search:
+
+| Rank | Chunk | RRF score | Holds "within 15 minutes" |
+|---|---|---|---|
+| 1 | `KB-SLA@2026.1:128:1` | 0.03252 | no |
+| 2 | `KB-SLA@2026.1:128:0` | 0.03252 | yes |
+| 3 | `KB-SLA@2026.1:128:2` | 0.03175 | no |
+| 4 | `KB-INCIDENT@2026.1:128:2` | 0.02988 | no |
+| 5 | `KB-ONBOARD@2026.1:128:1` | 0.02814 | no |
+
+The right passage is in the prompt, at rank 2. The prompt before the fix had 1,904 tokens. This is its text (long passages shortened with ...):
+
+```
+Retrieved knowledge:
+[KB-SLA#KB-SLA@2026.1:128:1] SEV-2. First response is within 1 hour and the restore target is 8 hours. ...
+[KB-SLA#KB-SLA@2026.1:128:0] # Service Levels ... SLA-P1 covers SEV-1. First response is within 15 minutes and the restore target is 4 hours. ...
+... (3 more passages)
+
+Tool result:
+[KB-SLA#KB-SLA@2026.1:128:1] SEV-2. First response is within 1 hour ...   <- the same passages again
+
+Current message:
+What does SLA-P1 promise for a first response?
+```
+
+The model reworded the passage: "SLA-P1 promises a first response within 15 minutes." The phrase check wants the expected text "First response is within 15 minutes." and it fails the reply. The reply is correct, but it does not use the sentence of the passage. The persona (v2) said "answer from it in one or two sentences" and did not say to keep the wording. That is a prompt fault. Fix: v3 adds "Use the sentence of the passage that states the answer, in the passage's own words. Do not reword a number, a time, or a name." The reply after the fix is "SLA-P1 covers SEV-1. First response is within 15 minutes." and the phrase check passes.
+
+I fixed a second fault in the same prompt (budget stage). The tool result copied every passage a second time (698 and 699 tokens). The tool result now names the passages and they are sent once: `Tool result: The knowledge base returned the passages listed under Retrieved knowledge. Answer from them.` The prompt has 1,255 tokens (649 fewer). The system prompt is 32 tokens longer (522) because of the v3 rule.
+
+**Open fault (retrieval).** The reply cites `KB-SLA@2026.1:128:1`, which is rank 1. The sentence that it quotes is in `KB-SLA@2026.1:128:0`, which is rank 2. The two chunks have the same RRF score, 0.03252. Dense search puts `:1` first (0.527 against 0.495) and BM25 puts `:0` first. I did not fix this. The fix would be to cite the chunk that holds the quoted sentence.
+
+**Result.** The judge marks all three replies correct before and after. The phrase check passes P10 after the fix and fails P07 and P08. Their `expected` text is a whole sentence ("A refresh rather than another repair"), and a correct reply cannot match it word for word. I did not change the checker or the `expected` text. The fixes are not in the r73 numbers of 4(a). Those numbers come from the code before the fixes, and I did not rerun the four configs.
+
+- **P13 and P14** (S) also fail the phrase check. Their `expected` text describes behaviour. The judge reads the slots after the live turn and marks them correct. I show the slots in 2(c).
+- **Fault outside the three traces.** NLU fault: N04 "The Pune office." and N05 "Third floor, desk 14." get `provide_info` and not `book_slot` (run `rep-r76`). I did not fix it.
 
 **4(c) Surprise probes.** Run `abl-hybrid_mem-r74`, session C, label `before`. Raw file: `results/runs/hybrid_mem/surprise_probes.before.json`. The log has 28 lines for this run. No fix was needed, so there is no `after` run.
 
@@ -297,12 +375,13 @@ The judge is not too generous. It scored lower than I did on the 5 scores where 
 
 - **Hand ratings are small.** I rated 24 probe verdicts and 12 rubric replies by hand. Agreement is 24 of 24 on the probes and 43 of 48 on the rubric scores. The samples are small, so the figures are weak evidence.
 - **The judge is the answering model.** `qwen3:4b-instruct` writes the replies and judges them. Rubric scores are 5 in 215 of 240 cases. The rubric does not separate the configs.
-- **Checker and judge disagree on 5 probes** (P07, P08, P10, P13, P14). I would write phrase lists for each probe, so that both checks can pass.
-- **Duplicate passages.** Each KB turn puts the same passages in the prompt twice (627 and 628 tokens in 3(e)). It raises input tokens and cost. I report it and did not fix it. The fix is one line in `Session.reply`: pass the passages once.
+- **Checker and judge disagree on 5 probes** (P07, P08, P10, P13, P14). The fixes in 4(b) do not change this: the `expected` text is a whole sentence. I would write phrase lists for each probe, so that both checks can pass.
+- **Persona v3 is not in r73.** The four-config ablation, the judge ratings and the cost table used `system_prompt_v2.md`. v3 and the single-copy passages are measured only in the 4(b) replay (`err-after-r88`).
+- **Duplicate passages.** The 3(e) table and the r73 ablation numbers were measured before the fix. Each KB turn put the same passages in the prompt twice (627 and 628 tokens in 3(e)). The code now sends them once. I measured one turn after the fix (P10: 1,904 to 1,223 tokens). I did not rerun the four configs, so 4(a) and 5(a) still hold the old, higher input tokens.
 - **Chunk sizes.** 17 of 18 files fit in one 512-token chunk. I would use 64 and 256 so that both sizes split most files.
 - **Recency is not tested.** All episodes were written within one minute, so the five weightings of 3(d) give almost the same ranks. I would write episodes with timestamps over several days.
 - **Trim limit not shown.** Semantic memory carries the early facts in the `trim` run, so I cannot name the first turn that trim forgets. I would run `trim` with semantic memory off.
-- **Cost.** The price row is public, not the CS3 row. The chat prefix is 490 tokens, below the 1,024 minimum. The `trim` and `hybrid_mem` rows use different turns.
+- **Cost.** The price row is public, not the CS3 row. The chat prefix is 490 tokens (v2, as measured in `results/cost.csv`; v3 has 522), below the 1,024 minimum. The `trim` and `hybrid_mem` rows use different turns.
 - **Forget.** The raw dialogue files and one old backup still hold the forgotten phone number. The bot cannot read them. I would delete them before I submit.
 - **NLU.** 21 held-out utterances give 0.857. N04 and N05 (a bare place) are labelled `provide_info`. I would add the pending question to the prompt for short answers.
 - **Prompts outside `skills/`.** The NLU, summary and reflection prompts live in code (`src/nlu.py`, `src/history.py`, `src/memory.py`). I would move them to versioned files.
@@ -331,10 +410,10 @@ Every prompt below is copied from its source file when the report is built. The 
 
 **Extraction and importance.** These two steps are rules, not prompts (`SemanticMemory.extract` and `episodic_memory.rate`). The log shows them as `extract` and `importance` lines with the model name `rule` and 0 tokens.
 
-### System prompt (`skills/system_prompt_v2.md`)
+### System prompt (`skills/system_prompt_v3.md`)
 
 ```text
-# IT helpdesk persona (v2)
+# IT helpdesk persona (v3)
 
 You are the corporate IT helpdesk. You help one employee at a time with their own laptop, account, network, and bookings.
 
@@ -348,7 +427,7 @@ You are the corporate IT helpdesk. You help one employee at a time with their ow
 
 - You are given the user's message and a tool result that has already been fetched. Use only that result.
 - Do not call a tool, and do not invent a ticket id, a time, a place, or a step the result does not state.
-- If the result is a knowledge-base passage, answer from it in one or two sentences. Each passage is labelled `[doc_id#chunk]`. End the reply with that label, copied exactly. Do not cite a document you were not given.
+- If the result is a knowledge-base passage, answer from it in one or two sentences. Use the sentence of the passage that states the answer, in the passage's own words. Do not reword a number, a time, or a name. Each passage is labelled `[doc_id#chunk]`. End the reply with that label, copied exactly. Do not cite a document you were not given.
 - If the result says nothing relevant was found, the reply is exactly `I don't know.` Do not guess, and do not add a citation.
 - If the result is a ticket, report its id, its status, and the issue.
 - If the result is a booking, report the booking id, the place, the day, the time, and the status. When the result names an issue, say it once and copy it exactly, character for character. When the result names no issue, do not mention the issue, the fault, or the ticket.

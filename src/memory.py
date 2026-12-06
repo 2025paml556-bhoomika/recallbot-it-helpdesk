@@ -432,6 +432,35 @@ def _delete_user_sessions(user: str, folder: Path) -> int:
     return removed
 
 
+# A decision is stored as the user typed it: "Given that, I'd like to go ahead
+# with the refresh rather than another repair." It is first person and it opens
+# with a linking phrase, so a later session reads it back with no subject.
+_LEADING_LINK = re.compile(
+    r"^\s*(?:given that|in that case|so|well|okay|ok|then|right)\s*,?\s*",
+    re.IGNORECASE,
+)
+_WANT = re.compile(
+    r"^(?:I(?:'d| would) like to|I want to|I(?:'ll| will)|I(?:'ve| have) decided to|I decided to)\s+",
+    re.IGNORECASE,
+)
+
+
+def decision_note(text: str) -> str:
+    """The decision as a third-person sentence for the episode store.
+
+    The linking phrase is cut and "I'd like to go ahead" becomes "The user
+    decided to go ahead". A sentence that does not match is kept whole and
+    prefixed, so the episode still names its subject: "The user said: ...".
+    """
+    body = _LEADING_LINK.sub("", (text or "").strip())
+    if not body:
+        return (text or "").strip()
+    found = _WANT.match(body)
+    if found:
+        return "The user decided to " + body[found.end():].rstrip()
+    return "The user said: " + body
+
+
 def fact_text(slots: dict) -> list[str]:
     """The standing facts present in a slot dict, phrased as a sentence each."""
     lines = []

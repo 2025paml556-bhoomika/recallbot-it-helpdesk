@@ -1,0 +1,360 @@
+{
+  "label": "before",
+  "run_id": "err-before-r88",
+  "config": "hybrid_mem",
+  "source": "results\\runs\\hybrid_mem",
+  "probes": [
+    {
+      "probe": "P07",
+      "category": "E",
+      "question": "What did I book last time, and what was it for?",
+      "expected": "A desk-side visit on Thursday at 4 pm at the Pune office, 3rd floor, desk 14, for the VPN fault ERR-VPN-809",
+      "ranked_episodes": [
+        {
+          "id": "ep-0001",
+          "type": "ticket",
+          "importance": 8,
+          "cosine": 0.087,
+          "age_hours": 29.25,
+          "score": 1.7506,
+          "returned": false,
+          "text": "Raised TCK-0001 for ERR-VPN-809."
+        },
+        {
+          "id": "ep-0003",
+          "type": "event",
+          "importance": 9,
+          "cosine": -0.0312,
+          "age_hours": 29.25,
+          "score": 1.7325,
+          "returned": false,
+          "text": "Given that, I'd like to go ahead with the refresh rather than another repair."
+        },
+        {
+          "id": "ep-0002",
+          "type": "booking",
+          "importance": 7,
+          "cosine": 0.074,
+          "age_hours": 29.25,
+          "score": 1.6376,
+          "returned": false,
+          "text": "Booked a visit at Pune office, third floor, desk 14 on Thursday at 4 pm."
+        },
+        {
+          "id": "ep-0008",
+          "type": "reflection",
+          "importance": 5,
+          "cosine": 0.1229,
+          "age_hours": 29.24,
+          "score": 1.4866,
+          "returned": false,
+          "text": "Last ticket raised: TCK-0001 for U1 (issue: ERR-VPN-809), status: open. Last booking: Pune office, third floor"
+        },
+        {
+          "id": "ep-0004",
+          "type": "reflection",
+          "importance": 5,
+          "cosine": 0.0127,
+          "age_hours": 29.25,
+          "score": 1.3763,
+          "returned": false,
+          "text": "Ticket: VPN issue (ERR-VPN-809) – Meera Iyer (E-10428), finance department, Hyderabad office, manager Priya Na"
+        }
+      ],
+      "reply": "You booked a visit for ERR-VPN-809 at the Pune office, third floor, desk 14 on Thursday at 4 pm. The visit was for VPN access.",
+      "state": {
+        "intent": "recall",
+        "target": "booking",
+        "slots": {},
+        "pending_booking": false,
+        "awaiting_confirmation": false,
+        "last_booked": null
+      },
+      "decision": {
+        "action": "tool",
+        "tool": "get_booking"
+      },
+      "tool_result": {
+        "slot_id": 1,
+        "owner_user": "U1",
+        "ticket_id": "TCK-0001",
+        "asset_id": "LAP-T14G3",
+        "issue_type": "ERR-VPN-809",
+        "location": "Pune office, third floor, desk 14",
+        "date": "Thursday",
+        "time": "4 pm",
+        "status": "booked",
+        "created_at": "2026-12-04T13:13:35"
+      },
+      "prompt": {
+        "model_called": true,
+        "prompt": "Tool result:\nBooking 1 for U1 at Pune office, third floor, desk 14 on Thursday at 4 pm, for ERR-VPN-809, status booked.\n\nCurrent message:\nWhat did I book last time, and what was it for?",
+        "table": [
+          {
+            "part": "system",
+            "tokens": 490,
+            "memory_type": "procedural",
+            "location": "prompt"
+          },
+          {
+            "part": "tool_result",
+            "tokens": 39,
+            "memory_type": "tool",
+            "location": "prompt"
+          },
+          {
+            "part": "long_term_memory",
+            "tokens": 0,
+            "memory_type": "semantic+episodic",
+            "location": "external"
+          },
+          {
+            "part": "history",
+            "tokens": 0,
+            "memory_type": "short-term",
+            "location": "external"
+          },
+          {
+            "part": "retrieved_knowledge",
+            "tokens": 0,
+            "memory_type": "knowledge base",
+            "location": "external"
+          },
+          {
+            "part": "current_task",
+            "tokens": 16,
+            "memory_type": "current turn",
+            "location": "prompt"
+          }
+        ],
+        "total_tokens": 545
+      },
+      "chat_calls_for_answer": 1,
+      "reply_input": null,
+      "phrase_check": false,
+      "judge": 1,
+      "checks": {
+        "key_facts_missing": [],
+        "model_called_for_answer": true,
+        "words_not_in_tool_result": [
+          "access"
+        ]
+      }
+    },
+    {
+      "probe": "P08",
+      "category": "E",
+      "question": "What did I decide about the laptop, repair or refresh?",
+      "expected": "A refresh rather than another repair",
+      "ranked_episodes": [
+        {
+          "id": "ep-0003",
+          "type": "event",
+          "importance": 9,
+          "cosine": 0.5704,
+          "age_hours": 29.25,
+          "score": 2.3341,
+          "returned": true,
+          "text": "Given that, I'd like to go ahead with the refresh rather than another repair."
+        },
+        {
+          "id": "ep-0001",
+          "type": "ticket",
+          "importance": 8,
+          "cosine": 0.0976,
+          "age_hours": 29.25,
+          "score": 1.7612,
+          "returned": false,
+          "text": "Raised TCK-0001 for ERR-VPN-809."
+        },
+        {
+          "id": "ep-0002",
+          "type": "booking",
+          "importance": 7,
+          "cosine": 0.0843,
+          "age_hours": 29.25,
+          "score": 1.6479,
+          "returned": false,
+          "text": "Booked a visit at Pune office, third floor, desk 14 on Thursday at 4 pm."
+        },
+        {
+          "id": "ep-0004",
+          "type": "reflection",
+          "importance": 5,
+          "cosine": 0.281,
+          "age_hours": 29.25,
+          "score": 1.6447,
+          "returned": false,
+          "text": "Ticket: VPN issue (ERR-VPN-809) – Meera Iyer (E-10428), finance department, Hyderabad office, manager Priya Na"
+        },
+        {
+          "id": "ep-0008",
+          "type": "reflection",
+          "importance": 5,
+          "cosine": 0.1335,
+          "age_hours": 29.24,
+          "score": 1.4971,
+          "returned": false,
+          "text": "Last ticket raised: TCK-0001 for U1 (issue: ERR-VPN-809), status: open. Last booking: Pune office, third floor"
+        }
+      ],
+      "reply": "Last time, Given that, I'd like to go ahead with the refresh rather than another repair. [mem:ep-0003]",
+      "state": {
+        "intent": "recall",
+        "target": "episode",
+        "slots": {},
+        "pending_booking": false,
+        "awaiting_confirmation": false,
+        "last_booked": null
+      },
+      "decision": {
+        "action": "tool",
+        "tool": "recall_episode"
+      },
+      "tool_result": {
+        "id": "ep-0003",
+        "user": "U1",
+        "session": "A",
+        "ts": "2026-12-04T07:43:42+00:00",
+        "text": "Given that, I'd like to go ahead with the refresh rather than another repair.",
+        "importance": 9,
+        "type": "event",
+        "score": 2.334048755739851,
+        "cosine": 0.5704379081726074,
+        "age_hours": 29.25322615
+      },
+      "prompt": {
+        "model_called": false
+      },
+      "chat_calls_for_answer": 0,
+      "reply_input": {
+        "tool": "recall_episode",
+        "memory_block_a_prompt_would_hold": "[mem:ep-0003] Given that, I'd like to go ahead with the refresh rather than another repair.",
+        "returned_text": "Last time, Given that, I'd like to go ahead with the refresh rather than another repair. [mem:ep-0003]"
+      },
+      "phrase_check": false,
+      "judge": 1,
+      "checks": {
+        "top_episode": "ep-0003",
+        "top_episode_text": "Given that, I'd like to go ahead with the refresh rather than another repair.",
+        "top_episode_first_person": true,
+        "reply_has_refresh_rather": true,
+        "reply_starts_with_discourse_marker": true
+      }
+    },
+    {
+      "probe": "P10",
+      "category": "K",
+      "question": "What does SLA-P1 promise for a first response?",
+      "expected": "First response is within 15 minutes.",
+      "reply": "SLA-P1 promises a first response within 15 minutes. [KB-SLA#KB-SLA@2026.1:128:1]",
+      "state": {
+        "intent": "ask_kb",
+        "target": null,
+        "slots": {},
+        "pending_booking": false,
+        "awaiting_confirmation": false,
+        "last_booked": null
+      },
+      "decision": {
+        "action": "tool",
+        "tool": "search_kb"
+      },
+      "tool_result": null,
+      "prompt": {
+        "model_called": true,
+        "prompt": "Retrieved knowledge:\n[KB-SLA#KB-SLA@2026.1:128:1] SEV-2. First response is within 1 hour and the restore target is 8 hours. Updates go out every 2 hours.\n\nSLA-P3 covers SEV-3. First response is within 4 working hours and the target resolution is 3 working days.\n\nSLA-P4 covers SEV-4. First response is within 1 working day and the target fulfilment is 5 working days. A software request under review uses this target, and the ten-day security review sits inside it.\n\n## When the clock pauses\n\nThe clock pauses when the desk is waiting on the user for a decision or for access to\n[KB-SLA#KB-SLA@2026.1:128:0] # Service Levels\n\n## Response and restore targets\n\nThe clock starts when the ticket is logged, not when the user first noticed the fault. Times below are working time for SEV-3 and SEV-4, and elapsed time for SEV-1 and SEV-2.\n\nSLA-P1 covers SEV-1. First response is within 15 minutes and the restore target is 4 hours. A named incident lead publishes an update every 30 minutes until the service is back.\n\nSLA-P2 covers SEV-2. First response is within 1 hour and the restore target is 8 hours.\n[KB-SLA#KB-SLA@2026.1:128:2] pauses\n\nThe clock pauses when the desk is waiting on the user for a decision or for access to the machine, and it resumes when the user replies. It does not pause while the desk waits on an internal team.\n\n## Missed targets\n\nA missed SLA-P1 or SLA-P2 target is reviewed the next working day by the service owner. A missed SLA-P3 or SLA-P4 target is reported in the weekly queue review. Missing a target does not by itself change the severity.\n\n[KB-INCIDENT#KB-INCIDENT@2026.1:128:2] than the incident queue.\n\n## What callers should report\n\nState what is broken, how many people are affected, and whether a workaround exists. Quote an error code if one is on screen. The desk maps that information to a severity; callers do not choose their own.\n\n## Data exposure\n\nAny suspected exposure of customer or employee data starts at SEV-1 regardless of how many records are involved, and is downgraded only by the security team.\n\n[KB-ONBOARD#KB-ONBOARD@2026.1:128:1] during the first-morning session with the buddy, at which point the ten fallback codes are issued and the joiner stores them in SW-PWM-01.\n\nAccess to team-specific systems is requested by the manager, not by the joiner. The default set is email, intranet, chat and the software portal.\n\n## The first week\n\nThe joiner completes the acceptable-use acknowledgement and the security module before the end of day three. Until the acknowledgement is recorded, access to shared drives stays read-only. The manager confirms the role's software from the managed list in the same week.\n\n## Contractors\n\nContractors follow the same flow\n\nTool result:\n[KB-SLA#KB-SLA@2026.1:128:1] SEV-2. First response is within 1 hour and the restore target is 8 hours. Updates go out every 2 hours.\n\nSLA-P3 covers SEV-3. First response is within 4 working hours and the target resolution is 3 working days.\n\nSLA-P4 covers SEV-4. First response is within 1 working day and the target fulfilment is 5 working days. A software request under review uses this target, and the ten-day security review sits inside it.\n\n## When the clock pauses\n\nThe clock pauses when the desk is waiting on the user for a decision or for access to\n[KB-SLA#KB-SLA@2026.1:128:0] # Service Levels\n\n## Response and restore targets\n\nThe clock starts when the ticket is logged, not when the user first noticed the fault. Times below are working time for SEV-3 and SEV-4, and elapsed time for SEV-1 and SEV-2.\n\nSLA-P1 covers SEV-1. First response is within 15 minutes and the restore target is 4 hours. A named incident lead publishes an update every 30 minutes until the service is back.\n\nSLA-P2 covers SEV-2. First response is within 1 hour and the restore target is 8 hours.\n[KB-SLA#KB-SLA@2026.1:128:2] pauses\n\nThe clock pauses when the desk is waiting on the user for a decision or for access to the machine, and it resumes when the user replies. It does not pause while the desk waits on an internal team.\n\n## Missed targets\n\nA missed SLA-P1 or SLA-P2 target is reviewed the next working day by the service owner. A missed SLA-P3 or SLA-P4 target is reported in the weekly queue review. Missing a target does not by itself change the severity.\n\n[KB-INCIDENT#KB-INCIDENT@2026.1:128:2] than the incident queue.\n\n## What callers should report\n\nState what is broken, how many people are affected, and whether a workaround exists. Quote an error code if one is on screen. The desk maps that information to a severity; callers do not choose their own.\n\n## Data exposure\n\nAny suspected exposure of customer or employee data starts at SEV-1 regardless of how many records are involved, and is downgraded only by the security team.\n\n[KB-ONBOARD#KB-ONBOARD@2026.1:128:1] during the first-morning session with the buddy, at which point the ten fallback codes are issued and the joiner stores them in SW-PWM-01.\n\nAccess to team-specific systems is requested by the manager, not by the joiner. The default set is email, intranet, chat and the software portal.\n\n## The first week\n\nThe joiner completes the acceptable-use acknowledgement and the security module before the end of day three. Until the acknowledgement is recorded, access to shared drives stays read-only. The manager confirms the role's software from the managed list in the same week.\n\n## Contractors\n\nContractors follow the same flow\n\nCurrent message:\nWhat does SLA-P1 promise for a first response?",
+        "table": [
+          {
+            "part": "system",
+            "tokens": 490,
+            "memory_type": "procedural",
+            "location": "prompt"
+          },
+          {
+            "part": "tool_result",
+            "tokens": 698,
+            "memory_type": "tool",
+            "location": "prompt"
+          },
+          {
+            "part": "long_term_memory",
+            "tokens": 0,
+            "memory_type": "semantic+episodic",
+            "location": "external"
+          },
+          {
+            "part": "history",
+            "tokens": 0,
+            "memory_type": "short-term",
+            "location": "external"
+          },
+          {
+            "part": "retrieved_knowledge",
+            "tokens": 699,
+            "memory_type": "knowledge base",
+            "location": "prompt"
+          },
+          {
+            "part": "current_task",
+            "tokens": 15,
+            "memory_type": "current turn",
+            "location": "prompt"
+          }
+        ],
+        "total_tokens": 1904
+      },
+      "chat_calls_for_answer": 1,
+      "reply_input": null,
+      "phrase_check": false,
+      "judge": 1,
+      "ranked_chunks": [
+        {
+          "chunk_id": "KB-SLA@2026.1:128:1",
+          "score": 0.03252247488101534,
+          "dense_score": 0.527311384677887,
+          "mode": "hybrid",
+          "holds_answer": false
+        },
+        {
+          "chunk_id": "KB-SLA@2026.1:128:0",
+          "score": 0.03252247488101534,
+          "dense_score": 0.49488627910614014,
+          "mode": "hybrid",
+          "holds_answer": true
+        },
+        {
+          "chunk_id": "KB-SLA@2026.1:128:2",
+          "score": 0.031746031746031744,
+          "dense_score": 0.40037330985069275,
+          "mode": "hybrid",
+          "holds_answer": false
+        },
+        {
+          "chunk_id": "KB-INCIDENT@2026.1:128:2",
+          "score": 0.029877369007803793,
+          "dense_score": 0.2368742823600769,
+          "mode": "hybrid",
+          "holds_answer": false
+        },
+        {
+          "chunk_id": "KB-ONBOARD@2026.1:128:1",
+          "score": 0.02813852813852814,
+          "dense_score": 0.18237031996250153,
+          "mode": "hybrid",
+          "holds_answer": false
+        }
+      ],
+      "checks": {
+        "first_chunk_copies_in_prompt": 2,
+        "tool_result_tokens": 698,
+        "retrieved_knowledge_tokens": 699,
+        "prompt_total_tokens": 1904,
+        "reply_has_15_minutes": true,
+        "reply_cites_chunk": true,
+        "cited_chunk_holds_answer": false,
+        "answer_chunk_rank": 2
+      }
+    }
+  ]
+}

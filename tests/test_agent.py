@@ -1698,14 +1698,14 @@ def test_share_the_details_of_booking_reads_the_visit(monkeypatch, tmp_path):
     assert len(_rows(db_path, "slots")) == 1
     assert session.pending_booking is False
 
-def test_booking_details_are_phrased_without_the_issue(monkeypatch, tmp_path):
+def test_booking_details_are_a_fixed_sentence_without_the_issue(monkeypatch, tmp_path):
     session, _db_path = _booked_visit(monkeypatch, tmp_path)
     session.slots["issue_type"] = "network_connection"
-    seen = {}
+    calls = []
 
     def fake(prompt, **kwargs):
-        seen["prompt"] = prompt
-        return "Booking 1 at Pune office on Thursday at 4 pm, status booked."
+        calls.append(prompt)
+        return "The model must not be called for a booking row."
 
     monkeypatch.setattr("src.agent.chat", fake)
     monkeypatch.setattr(
@@ -1715,12 +1715,11 @@ def test_booking_details_are_phrased_without_the_issue(monkeypatch, tmp_path):
     text = "Details of my last booking, please"
     session.ingest(text)
     said = session.reply(text, session.decide(text))
-    assert said.startswith("Booking")
-    assert "network_connection" not in seen["prompt"]
-    assert "issue" not in seen["prompt"].lower()
-    assert "Pune office" in seen["prompt"]
-    assert "Thursday" in seen["prompt"]
-    assert "4 pm" in seen["prompt"]
+    assert calls == []
+    assert said.startswith("You booked a visit at Pune office")
+    assert "network_connection" not in said
+    assert "Thursday" in said
+    assert "4 pm" in said
 
 
 
@@ -2226,3 +2225,70 @@ def test_the_booking_text_leaves_the_issue_out_for_a_plain_booking_question(ques
     shown = Session("U1", "B")._booking_text(_BOOKING_ROW, question)
     assert "ERR-VPN" not in shown
     assert "Pune office, third floor, desk 14" in shown
+
+
+# 4(b) fixes. Each one matches a fault traced in results/error_trace.before.json.
+
+
+def test_a_decision_is_stored_in_the_third_person():
+    from src.memory import decision_note
+
+    said = decision_note("Given that, I'd like to go ahead with the refresh rather than another repair.")
+    assert said == "The user decided to go ahead with the refresh rather than another repair."
+    # A sentence with no "I'd like to" is kept whole and gets a subject.
+    assert decision_note("Refresh, not repair.") == "The user said: Refresh, not repair."
+
+
+def test_a_stored_decision_is_read_back_in_the_second_person():
+    from src.agent import _second_person
+
+    assert _second_person("The user decided to go ahead with the refresh.") == (
+        "you decided to go ahead with the refresh."
+    )
+    # An episode the write step did not rephrase is returned unchanged.
+    assert _second_person("Raised TCK-1042 for the laptop screen.") == "Raised TCK-1042 for the laptop screen."
+
+
+def test_the_booking_sentence_adds_no_purpose_the_row_does_not_hold():
+    session = Session("U1", "B")
+    row = dict(_BOOKING_ROW)
+    said = session._booking_sentence(row, "What did I book last time, and what was it for?")
+    assert said == (
+        "You booked a visit at Pune office, third floor, desk 14 on Thursday at 4 pm, "
+        "for ERR-VPN-809. Booking 1, status booked."
+    )
+    plain = session._booking_sentence(row, "What is my last booking?")
+    assert "ERR-VPN" not in plain
+
+
+def test_a_kb_turn_sends_each_passage_to_the_model_once(monkeypatch, tmp_path):
+    monkeypatch.setattr(
+        "src.agent.understand",
+        _scripted({"What does ERR-VPN-809 mean?": {"intent": "ask_kb"}}),
+    )
+    monkeypatch.setattr(
+        "src.agent.search_kb",
+        lambda *args, **kwargs: [
+            {
+                "rank": 1,
+                "score": 0.9,
+                "mode": "hybrid",
+                "chunk_id": "KB-VPN@2026.1:128:0",
+                "doc_id": "KB-VPN",
+                "text": "ERR-VPN-809 means the tunnel dropped.",
+            }
+        ],
+    )
+    seen = {}
+
+    def fake(prompt, **kwargs):
+        seen["prompt"] = prompt
+        return "The tunnel dropped."
+
+    monkeypatch.setattr("src.agent.chat", fake)
+    session = Session("U1", "A", memory=Memory("U1", "A", root=tmp_path))
+    text = "What does ERR-VPN-809 mean?"
+    session.ingest(text)
+    session.reply(text, session.decide(text))
+    assert seen["prompt"].count("ERR-VPN-809 means the tunnel dropped.") == 1
+    assert seen["prompt"].count("[KB-VPN#KB-VPN@2026.1:128:0]") == 1

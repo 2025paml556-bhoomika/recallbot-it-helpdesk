@@ -1,4 +1,4 @@
-"""Dialogue state for one helpdesk session.
+﻿"""Dialogue state for one helpdesk session.
 
 Part 1 labels the latest user message with src.nlu.understand.
 Part 2 keeps the slots from earlier turns and fills them in as the user
@@ -26,7 +26,7 @@ import re
 from src.context_builder import assert_budget, assemble
 from src.history import STRATEGIES, window_text
 from src.llm import chat
-from src.memory import Memory
+from src.memory import Memory, decision_note
 from src.nlu import SLOT_NAMES, understand
 from src.search_kb import RELEVANCE_THRESHOLD
 from src.tools import (
@@ -104,13 +104,13 @@ FACT_REPLIES = {
 
 # The reply instructions live in skills/ and are read from disk on each
 # reply, so editing the file changes the next session without a code change.
-# system_prompt_v2.md is the persona. book_slot_steps_v1.md is how a visit
+# system_prompt_v3.md is the persona (v2 ran in r73). book_slot_steps_v1.md is how a visit
 # is gathered; it is included only while a booking is in progress, because
 # a password question has no use for it.
 from src.config import ABLATION_USES, ROOT
 
 SKILLS_DIR = ROOT / "skills"
-SYSTEM_PROMPT_PATH = SKILLS_DIR / "system_prompt_v2.md"
+SYSTEM_PROMPT_PATH = SKILLS_DIR / "system_prompt_v3.md"
 BOOKING_STEPS_PATH = SKILLS_DIR / "book_slot_steps_v1.md"
 
 
@@ -151,6 +151,14 @@ OPEN_TOP_P = 0.9
 # Shown to the model when retrieval found nothing above the relevance cut-off.
 # The model is not handed a weak passage it might quote as if it were an answer.
 NO_PASSAGE = "Nothing relevant was found in the knowledge base."
+
+# The passages reach the model once, under "Retrieved knowledge", where the
+# budget counts them as retrieved tokens and may cut the lowest-ranked one.
+# The tool result names them and does not copy them (r73 sent each twice).
+PASSAGES_POINTER = (
+    "The knowledge base returned the passages listed under Retrieved knowledge. "
+    "Answer from them."
+)
 
 # The sentence a question gets when neither the knowledge base nor this
 # user's memory has anything relevant. It is returned as written. The model
@@ -337,6 +345,18 @@ _RESCHEDULE = re.compile(
     r")",
     re.IGNORECASE,
 )
+
+
+def _second_person(text: str) -> str:
+    """Read a third-person episode back to the user it is about.
+
+    Only the subject the write step adds ("The user decided ...", "The user
+    said: ...") is changed. Any other episode text is returned as it stands.
+    """
+    body = (text or "").strip()
+    if body.startswith("The user "):
+        return "you " + body[len("The user "):]
+    return body
 
 
 def chunk_cite(hit: dict) -> str:
@@ -589,8 +609,10 @@ class Session:
             return False
         if not re.search(r"\brather than\b|\bgo ahead with the refresh\b", text, re.IGNORECASE):
             return False
+        # Written in the third person, so the episode reads back with a subject
+        # and without the linking phrase ("Given that,") of the user's sentence.
         self.memory.remember_event(
-            text,
+            decision_note(text),
             "event",
             self.turn,
             run_id=self.run_id,
@@ -1168,8 +1190,15 @@ class Session:
         if name == "recall_episode":
             # The episode text is already the sentence. The model is not
             # asked to rephrase it, for the same reason a fact is not.
-            said = f"Last time, {result['text']}"
+            said = f"Last time, {_second_person(result['text'])}"
             said = _with_citation(said, memory_cite(result.get("id")))
+            self._log_exchange(text, said)
+            return said
+        if name == "get_booking":
+            # A booking row is already the answer. When the model phrased it,
+            # it added a purpose the row did not hold ("for VPN access", r73
+            # P07). The sentence is built from the row, as a new booking is.
+            said = self._booking_sentence(result, text)
             self._log_exchange(text, said)
             return said
         if name == "search_kb":
@@ -1212,7 +1241,7 @@ class Session:
         # until the prompt leaves 500 tokens for the reply.
         built = assemble(
             system=reply_system(booking=booking),
-            tool_result=shown,
+            tool_result=PASSAGES_POINTER if name == "search_kb" and kept else shown,
             facts=self.recalled.get("facts") if self.uses["semantic"] else None,
             episodes=self.recalled.get("episodes") if self.uses["episodic"] else None,
             history=self._history_block(),
@@ -1416,6 +1445,22 @@ class Session:
             f"Ticket {result['ticket_id']} for {result['owner_user']}, "
             f"status {result['status']}, issue: {result['issue_type']}."
         )
+
+    def _booking_sentence(self, result, text: str = "") -> str:
+        """The reply to "what did I book?", written from the row and not by the model.
+
+        The issue is named only when the user asks what the visit was for.
+        It is copied from the row, so no word is added.
+        """
+        if result == NOT_FOUND or not isinstance(result, dict):
+            return FALLBACK
+        said = (
+            f"You booked a visit at {result['location']} on {result['date']} "
+            f"at {result['time']}"
+        )
+        if _PURPOSE.search(text or "") and result.get("issue_type"):
+            said += f", for {result['issue_type']}"
+        return f"{said}. Booking {result['slot_id']}, status {result['status']}."
 
     def _booking_text(self, result, text: str = "") -> str:
         """The booking row as the model sees it.

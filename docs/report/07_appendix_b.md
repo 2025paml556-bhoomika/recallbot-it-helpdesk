@@ -6,9 +6,9 @@ Every prompt below is copied from its source file when the report is built. The 
 
 **Extraction and importance.** These two steps are rules, not prompts (`SemanticMemory.extract` and `episodic_memory.rate`). The log shows them as `extract` and `importance` lines with the model name `rule` and 0 tokens.
 
-### System prompt (`skills/system_prompt_v2.md`)
+### System prompt (`skills/system_prompt_v3.md`)
 
-<<PROMPT:skills/system_prompt_v2.md>>
+<<PROMPT:skills/system_prompt_v3.md>>
 
 ### Booking steps (`skills/book_slot_steps_v1.md`)
 
