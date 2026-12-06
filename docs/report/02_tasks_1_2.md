@@ -2,8 +2,6 @@
 
 ### Task 1. Test data and probes
 
-`uv run python -m src.validate_data` gives PASS for all files.
-
 | File | Content |
 |---|---|
 | `data/kb/` | 18 files, 16 `doc_id` values, 4,418 words, 27 codes or IDs besides the 16 document ids (for example `ERR-VPN-809`, `SLA-P1`, `LAP-T14G5`). `KB-PASSWORD` and `KB-LAPTOP` each have a 2025.1 (superseded) and a 2026.1 (active) version. |

@@ -133,74 +133,8 @@ not use them. The log was never edited. Evidence for gate G3: in each
 <p><img src="../build/diagram_pipeline.png" alt="Architecture" /></p>
 <p>Figure 1. One turn, the four memory types and retrieval. Every label
 is a function or class in <code>src/</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Part</th>
-<th>Function</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>NLU</td>
-<td><code>nlu.understand</code></td>
-</tr>
-<tr>
-<td>State tracker</td>
-<td><code>Session._merge</code>, slots in
-<code>Session.slots</code></td>
-</tr>
-<tr>
-<td>Dialogue manager</td>
-<td><code>Session.decide</code></td>
-</tr>
-<tr>
-<td>Tools</td>
-<td><code>tools.search_kb</code>, <code>get_ticket</code>,
-<code>latest_booking</code>, <code>raise_ticket</code>,
-<code>book_it_slot</code>, <code>update_slot</code></td>
-</tr>
-<tr>
-<td>Retrieval</td>
-<td><code>search_kb.search_hybrid</code>, <code>bm25.BM25.search</code>,
-<code>vector_index.search</code>, <code>rrf.fuse</code></td>
-</tr>
-<tr>
-<td>Working memory</td>
-<td><code>history.WorkingMemory</code>,
-<code>history.window_text</code></td>
-</tr>
-<tr>
-<td>Semantic memory</td>
-<td><code>SemanticMemory.extract</code>, <code>remember</code>,
-<code>recall</code>, <code>forget</code></td>
-</tr>
-<tr>
-<td>Episodic memory</td>
-<td><code>EpisodicMemory.add</code>, <code>recall</code>,
-<code>score</code>, <code>rate</code>, <code>Memory.reflect</code></td>
-</tr>
-<tr>
-<td>Procedural memory</td>
-<td><code>skills/system_prompt_v3.md</code> (v2 in r73),
-<code>skills/book_slot_steps_v1.md</code>, read by
-<code>agent.load_skill</code></td>
-</tr>
-<tr>
-<td>NLG</td>
-<td><code>Session.reply</code>, then <code>llm.chat</code></td>
-</tr>
-<tr>
-<td>Context budget</td>
-<td><code>context_builder.assemble</code>,
-<code>assert_budget</code></td>
-</tr>
-</tbody>
-</table>
 <h2 id="3-tasks-1-to-5">3. Tasks 1 to 5</h2>
 <h3 id="task-1-test-data-and-probes">Task 1. Test data and probes</h3>
-<p><code>uv run python -m src.validate_data</code> gives PASS for all
-files.</p>
 <table>
 <thead>
 <tr>

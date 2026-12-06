@@ -31,17 +31,3 @@ Runs `r72` stopped when a tool timed out. The report does not use them. The log 
 <<DIAGRAM>>
 
 Figure 1. One turn, the four memory types and retrieval. Every label is a function or class in `src/`.
-
-| Part | Function |
-|---|---|
-| NLU | `nlu.understand` |
-| State tracker | `Session._merge`, slots in `Session.slots` |
-| Dialogue manager | `Session.decide` |
-| Tools | `tools.search_kb`, `get_ticket`, `latest_booking`, `raise_ticket`, `book_it_slot`, `update_slot` |
-| Retrieval | `search_kb.search_hybrid`, `bm25.BM25.search`, `vector_index.search`, `rrf.fuse` |
-| Working memory | `history.WorkingMemory`, `history.window_text` |
-| Semantic memory | `SemanticMemory.extract`, `remember`, `recall`, `forget` |
-| Episodic memory | `EpisodicMemory.add`, `recall`, `score`, `rate`, `Memory.reflect` |
-| Procedural memory | `skills/system_prompt_v3.md` (v2 in r73), `skills/book_slot_steps_v1.md`, read by `agent.load_skill` |
-| NLG | `Session.reply`, then `llm.chat` |
-| Context budget | `context_builder.assemble`, `assert_budget` |
